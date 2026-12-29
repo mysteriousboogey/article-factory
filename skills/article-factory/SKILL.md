@@ -1,6 +1,6 @@
 ---
 name: "article-factory"
-description: "Researches keywords and writes complete SEO articles with an FAQ, metadata and images, ready to paste into WordPress. Use it for general industry articles, articles that lead readers to a product page, keyword research, checking a draft or making article images."
+description: "Researches keywords and writes complete SEO articles with an FAQ, metadata and images, ready to paste into WordPress. Use it for general industry articles, articles that lead readers to a product page, keyword research, fixing an existing article or its metadata, or making article images."
 ---
 
 # Article Factory
@@ -21,7 +21,7 @@ A product page keyword never means writing or rewriting the product page itself.
 | Part | File |
 | --- | --- |
 | Keywords | `references/keywords.md` |
-| Article, and checking a draft | `references/article.md` |
+| Article, and fixing one | `references/article.md` |
 | How to research, plan, write and edit it | `references/writing.md` |
 | Images | `references/images.md` |
 
@@ -168,5 +168,5 @@ Never save the website, sheet link or any other setup answer, in memory or anywh
 
 ## Shortcuts
 
-- **A pasted draft to check:** apply **Check and fix** in `article.md`, and reply as in its **Reply format**.
+- **An existing article to fix, or a pasted draft to check:** follow **Fix an existing article** in `article.md`.
 - **"/article-factory setup":** do only **First-time setup** in `keywords.md`.

@@ -23,6 +23,19 @@ Run the Article Factory command, or ask Claude to use Article Factory. An app op
 
 Each article is researched, planned, written and then edited in a separate pass, following `references/writing.md`. Then the SEO checks run. If the research or editing cannot be finished, the article is still made and **To check** says so.
 
+## Fix an existing article
+
+Choose **Fix an article** and paste it in. The app reads it, shows what could be better and lists the parts it found, such as the title, headings, examples, links, FAQ and metadata. Tick anything that must stay exactly as it is, then choose:
+
+- **Fix my article:** improves the writing, structure and SEO, and writes the metadata
+- **Generate optimized metadata:** writes the metadata and leaves the article alone
+
+Both let you customise the metadata first. After a fix, **Changes** shows the text before and after. 
+
+Tick **Update old facts** to have a fix search the web first. It corrects old figures, dates and rules, and fills thin sections. The **Facts** tab lists each one with its source, so you can open it before publishing. An old fact inside a part you kept is left alone and listed under **To check**. Without this option, a fix adds no new facts.
+
+Videos and embeds cannot be read, so add them again in WordPress.
+
 ## SEO checks
 
 Articles are written and checked using targets based on Yoast SEO's guidance, including:

@@ -157,4 +157,22 @@ Send the full reply first (in Claude, with `SendUserMessage`, because text befor
 - Yes
 - No
 
-For "Yes", go to `images.md`. For "No", stop. Skip this box after checking a pasted draft.
+For "Yes", go to `images.md`. For "No", stop. Skip this box after fixing an existing article.
+
+## Fix an existing article
+
+1. **Scan it.** Work out the title, focus keyphrase, sections, FAQ, links, examples, quotes, disclaimers and any metadata pasted with it. List up to 6 things that could be better, worst first. Change nothing yet.
+2. **Ask what stays.** A clickable box where several can be picked: "What should stay the same?" with the parts that were found, such as the title, introduction, headings, links, FAQ, an example, a whole section or a metadata field. Links and disclaimers stay unless the user says otherwise.
+3. **Ask what to do.** A clickable box: "What should we do?"
+   - **Fix my article:** improves the writing, structure and SEO, then writes the metadata
+   - **Generate optimized metadata:** writes the metadata only and leaves the article alone
+4. **For a fix, offer to update old facts.** A clickable box: "Look up facts on the web?" with "Update old facts" and "Use only what is in my article".
+5. **Offer the metadata settings.** A clickable box: "Use the standard metadata settings?" with "Yes" and "Change something". Then do the work.
+
+**Fixing:** do **4. Edit** in `writing.md`, then the metadata and **Check and fix**.
+
+- Kept parts stay word for word, even when a check fails because of them. Compare them with the original before replying, and list those checks under **To check**
+- Add no facts, figures, claims or links, except as set out below. Keep the meaning, every fact and all risk wording
+- **Update old facts**, only if chosen: search the web for every figure, date, price and rule that can change. Correct the old ones and add up to 6 missing facts to thin sections. Use only what the search results show, never memory. If a kept part holds an old fact, leave it and say so. List each change with its source under **To check**, and anything that could not be confirmed
+- An article that is already over 1,500 words is not cut for length, and may have more than 7 H2 sections, unless the user asks
+- Reply as in **Reply format**, then list what changed and any number that was added or removed
