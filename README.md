@@ -27,6 +27,10 @@ Run the Article Factory command, or ask Claude to use Article Factory. An app op
 
 The skill comes with no website, sheet link or account details, and does not save the ones you enter.
 
+## Licence
+
+[MIT](LICENSE), except the third-party code below.
+
 ## Third-party code
 
 `app/purify.min.js` is DOMPurify (Apache 2.0 or MPL 2.0) and `app/motion.min.js` is Motion (MIT). Their notices are in the files.

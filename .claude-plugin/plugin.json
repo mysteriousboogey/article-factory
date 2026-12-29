@@ -1,5 +1,6 @@
 {
   "name": "article-factory",
   "description": "Researches keywords and writes complete SEO articles with an FAQ, metadata and images, ready to paste into WordPress. Use it for general industry articles, articles that lead readers to a product page, keyword research, checking a draft or making article images.",
-  "version": "2.5.2"
+  "version": "2.5.2",
+  "license": "MIT"
 }
