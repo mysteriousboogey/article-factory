@@ -19,6 +19,21 @@ A Claude skill that researches keywords and writes complete SEO articles with an
 
 Run the Article Factory command, or ask Claude to use Article Factory. An app opens beside the chat. Choose what to make, add your website link and press Start. Where the app cannot be opened, the same steps run in the chat.
 
+## SEO checks
+
+Articles are written and checked using targets based on Yoast SEO's guidance, including:
+
+- how often the keyphrase appears, and where: introduction, headings, SEO title, meta description and slug
+- meta description length
+- sentence, paragraph and section length
+- passive voice and transition words
+
+It fixes what it can and lists the counted checks that still fail under **To check**. You don't need Yoast to use the skill. If you do use it, the results won't match its score exactly. This project is not affiliated with or endorsed by Yoast.
+
+## Please check before publishing
+
+Article Factory uses AI, so it won't get everything 100% right. Facts, figures, links, keyword ideas, SEO checks and images can all contain mistakes. Read the whole article and go through **To check** before you publish. It does not guarantee rankings or traffic, and it never publishes anything for you.
+
 ## Optional setup
 
 - **Google Sheets:** connect it in Claude's connector settings, under the name "Google Sheets", to avoid repeated keywords and save new ones.
