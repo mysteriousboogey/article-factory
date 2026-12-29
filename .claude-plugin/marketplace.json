@@ -1,0 +1,11 @@
+{
+  "name": "article-factory",
+  "owner": { "name": "Article Factory" },
+  "plugins": [
+    {
+      "name": "article-factory",
+      "source": "./",
+      "description": "Researches keywords and writes complete SEO articles with an FAQ, metadata and images, ready to paste into WordPress."
+    }
+  ]
+}
