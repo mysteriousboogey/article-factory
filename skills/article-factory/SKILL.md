@@ -22,6 +22,7 @@ A product page keyword never means writing or rewriting the product page itself.
 | --- | --- |
 | Keywords | `references/keywords.md` |
 | Article, and checking a draft | `references/article.md` |
+| How to research, plan, write and edit it | `references/writing.md` |
 | Images | `references/images.md` |
 
 Read each file when its part starts and follow it fully. Where this file differs, this file wins.
@@ -49,13 +50,13 @@ The command opens the Article Factory app, and the whole run happens there: setu
 
 Always create a **new** artifact, because a new one opens beside the chat by itself and an old one does not. Never update or link to an old copy instead.
 
-1. **Keywords already written about:** if the user already has an artifact titled "Article Factory", read the document `app/settings` in the newest one's database (in Claude, `list_artifacts`, then `db_get`) and write only its `done` list to a file called `settings.json`, as `{"done": [...]}`. Never carry over a website, link or any other setup answer. If there is no list or it cannot be read, leave this file out. Never let this step hold up the next one.
+1. **Keywords already written about, and metadata settings:** if the user already has an artifact titled "Article Factory", read the document `app/settings` in the newest one's database (in Claude, `list_artifacts`, then `db_get`) and write only its `done` list and its `meta` object, if it has one, to a file called `settings.json`, as `{"done": [...], "meta": {...}}`. Copy `meta` exactly: it holds the metadata settings the user changed in the app. Never carry over a website, link or any other setup answer. If there is neither or they cannot be read, leave this file out. Never let this step hold up the next one.
 2. **Create it** from these files as they are, never rewritten or redesigned, private, with the title "Article Factory" and the icon "pencil":
 
 | Serve as | File |
 | --- | --- |
 | `index.html`, `app.js`, `purify.min.js`, `motion.min.js` | the same names in `app/` |
-| `rules/keywords.md`, `rules/article.md`, `rules/images.md`, `rules/categories.md` | the same names in `references/` |
+| `rules/keywords.md`, `rules/article.md`, `rules/writing.md`, `rules/images.md`, `rules/categories.md` | the same names in `references/` |
 | `settings.json` | from step 1, if there is one |
 
 3. **Give it these capabilities**, in the same call if the tool takes them, otherwise straight after (in Claude, `publish_files`, then `declare_capabilities`):
@@ -131,7 +132,7 @@ After the last setup box, work through every step without stopping, reporting pr
 1. **Keywords:** find, check and save them as in `keywords.md`, without its boxes. Add every keyword that passes, including those below the SV target. If the website check cannot be done, do not add the unchecked keywords to the sheet. If Google Trends is not set up, Projected SV is "-".
 2. **Pick the keyword:** the one that fits the website best and has no page about it yet (for a product page keyword, the one whose searchers are most likely to want that product), then the highest Projected SV that meets the target.
 3. **Pick the topic:** check the website as in `article.md`, work out 3 topics, and take the one that best matches what searchers want and is least covered on the website. For a product page keyword, it must also lead naturally to the product.
-4. **Write** the article, FAQ and metadata, then do **Check and fix**.
+4. **Write:** research, plan, write and edit the article as in `writing.md`. Then add the FAQ and metadata, and do **Check and fix**.
 5. **Make the images.**
 6. **Send everything** as below.
 
@@ -153,7 +154,7 @@ Send it all together, in the order it goes into WordPress (in Claude, send the t
 
 Every part must be complete. Never leave a placeholder, "[insert]" or a part to be written later. Do not show the full keyword table unless asked.
 
-Never save the website, sheet link or any other setup answer, in memory or anywhere else, and never offer to.
+Never save the website, sheet link or any other setup answer, in memory or anywhere else, and never offer to. The app keeps the metadata settings by itself.
 
 **Last box**, clickable:
 

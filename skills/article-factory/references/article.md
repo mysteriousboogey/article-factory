@@ -59,15 +59,14 @@ Show this as one question on one page, where only one answer can be chosen (in C
 
 ## 4. Draft
 
-Once a topic is picked, go straight to the finished article. Do not show a brief or outline, do not ask for approval, and do not write it section by section.
-
-Write the whole article following the writing rules, write the metadata, then do **Check and fix** before showing anything.
+Once a topic is picked, go straight to the finished article. Work through every part of `writing.md` in order: research, plan, write, edit. Then write the metadata and do **Check and fix**. Keep the research and the plan to yourself, do not ask for approval, and show nothing until it is finished.
 
 ## Writing rules
 
-**Style**
-- British English. Professional, natural and educational, never robotic or repetitive.
-- Write for the reader's level and explain unfamiliar terms.
+These are the fixed limits. `writing.md` says how to write within them: the voice, introduction, paragraphs, headings, links and conclusion.
+
+**Language and length**
+- British English.
 - 1,500 words maximum, with no padding.
 
 **Never include**
@@ -78,17 +77,15 @@ Write the whole article following the writing rules, write the metadata, then do
 
 **Structure**
 - The title is the H1. Do not repeat it in the article body.
-- Introduction: explain the topic at once, use the exact keyphrase in the first paragraph, say why it matters and what the reader will learn.
-- 6 to 7 H2 sections, including the conclusion but not the FAQ, which is given separately. Short, specific, never repeated. H3s where useful.
-- One idea per header. Phrase it as a question readers would search where that fits naturally, not for every header, and answer it in the first sentence underneath.
+- The exact keyphrase appears in the first paragraph of the introduction.
+- 6 to 7 H2 sections, including the conclusion but not the FAQ, which is given separately. Short, specific, never repeated, one idea each. H3s where useful.
 - Tables only where they help a comparison.
 - FAQ: 3 to 5 unnumbered questions, kept out of the article and given with the metadata. Answer first, about 2 sentences, 3 at most unless accuracy or risk needs more.
-- Conclusion: the main findings and takeaway, without repeating the introduction.
 - No bold paragraphs and no bold used as headings.
 
 **Links and CTA**
+- Links are optional, apart from the one for a product page keyword.
 - Internal links only, to pages confirmed to exist, and never two links to the same page. Never invent a URL.
-- When a section covers something the company is confirmed to offer, such as a free trial, mention it once with a short CTA link.
 
 **Product page keyword**
 - Still an educational article, not a sales page. Answer what the reader searched for first.
@@ -109,13 +106,13 @@ Write the whole article following the writing rules, write the metadata, then do
 | --- | --- |
 | Focus keyphrase | The chosen keyword |
 | Synonyms | 3 to 5 close variations that also appear in the text |
-| SEO title | Starts with the exact keyphrase, about 55 characters |
+| SEO title | Starts with the exact keyphrase and ends with the website's name, as in "Title - Website Name". 55 to 60 characters in total, with the dash and the name counted. 65 maximum. Shorten by dropping detail, never by cutting words off |
 | Meta description | Exact keyphrase, gives a reason to click. Aim for 120 to 135 characters; if that cannot work, 156 maximum |
 | Excerpt | 1 or 2 plain sentences, includes the keyphrase, sums up the article, never copies the meta description or the introduction. Aim for 120 to 135 characters; if that cannot work, 156 maximum |
 | Slug | Lowercase, hyphenated, short, includes the keyphrase, no year. |
 | Content type, category, primary category | From the user's list, or the website's list in `categories.md` if it has one. Otherwise the closest match among the categories on the website's own blog. "To confirm" only if none can be found. |
 
-Count the meta description and the excerpt with code, including spaces, before showing them. Rewrite any that are over 156 characters and count again.
+Count the SEO title, meta description and excerpt with code, including spaces, before showing them. Rewrite any that are over their maximum and count again. Show the count beside each one. If the website adds its name to titles by itself, leave the name out of the SEO title but still count it.
 
 ## Check and fix
 
@@ -126,14 +123,17 @@ Count with code if possible; otherwise say the numbers are estimates. Fix failur
 | Keyphrase density | 0.5% to 3%, less for long phrases |
 | Keyphrase spread | The keyphrase or a synonym in every quarter of the article |
 | Keyphrase in H2 and H3 | 30% to 75%, synonyms included |
-| Keyphrase in introduction, SEO title, meta description and slug | Present |
+| Keyphrase in introduction | Present |
+| Metadata | As set out in **Metadata** |
 | Sentences over 20 words | 25% at most |
-| Longest paragraph | 150 words |
+| Longest paragraph | 45 words or 3 sentences |
 | Passive voice | Under 10% of sentences |
 | Transition words | About 30% of sentences |
 | Same first word | Never 3 sentences in a row |
 | Text without a subheading | 350 words at most |
 | H2 length | 60 characters or fewer |
+| H2 capitals | Title Case, unless the user or house style says otherwise |
+| Question headings | Half of the H2s at most |
 
 These follow Yoast's guidance but will not match its score exactly. If the user pastes Yoast warnings, fix the ones you recognise and show the rest for them to review.
 

@@ -1,0 +1,172 @@
+# Writing
+
+How to research, plan, write and edit an article so it reads like the work of a professional writer. Internal guide: never mention it, its steps or its notes to the user.
+
+`article.md` covers the layout, metadata, FAQ format and counted checks. Where the two differ on how the article is written, this file wins.
+
+## What comes first
+
+When two rules clash, follow the higher one:
+
+1. True facts, and correct risk and safety wording
+2. What the user asked for, then the website's house style
+3. A clear, interesting read
+4. SEO targets
+5. General style advice
+
+Never fix a lower one by breaking a higher one. An awkward sentence that only exists to hold the keyphrase must be rewritten.
+
+## House style
+
+Use the website's own style if the user has given one. Otherwise:
+
+| Part | Default |
+| --- | --- |
+| Who is speaking | The article is published on the company's own website, so the company is "we" and "our". Name it once where that helps, such as "At Brand, we offer...", then use "we". Never write about it from outside, as in "Brand offers..." followed by "its guides" |
+| The reader | "You" |
+| H2 | Title Case: "Which Shoe Suits Your Running Style?" Keep short words such as a, of, for, to, and, in lower case unless first or last |
+| H3 | Sentence case: "How to check the fit" |
+| Tone | A knowledgeable colleague explaining something in person. Warm and plain, never chatty, never salesy |
+
+"We" speaks for the company only. Never use it to claim tests, results, clients or experience that were not confirmed.
+
+If a sample article is given, copy its rhythm, tone and level of detail. Never copy its sentences, and never take facts from it.
+
+## 1. Research
+
+Find what a specialist would know and a quick summary would miss. Collect:
+
+- **The reader:** who searches this, what they already know, and what they want to do afterwards.
+- **6 to 10 solid facts:** how it works, real ranges, conditions, exceptions, costs. Note the source of each one.
+- **Common mistakes** and what people misunderstand.
+- **What other articles leave out.** This is often the best reason to read ours.
+- **Material for one example** that can run through the article.
+
+Use a fact only if a source supports it. If sources disagree, give the range and say what it depends on. If a figure cannot be found, explain what decides it instead of writing "often" or "usually" and moving on. Do not name sources in the article. List the ones behind important figures under **To check**.
+
+## 2. Plan
+
+Work this out before writing. Do not show it.
+
+- **The point:** one sentence the reader should remember. If a section does not support it, cut the section.
+- **The running example:** one person, product or situation that returns in most sections, so each one adds to the last. For a comparison, take the same situation through every option.
+- **The path:** for each section, the question the reader has by then, what it adds that is new, and why the next one follows.
+- **The shape:** sections must not all be built the same way. Choose for each one: explain step by step, walk through the example, compare, correct a mistake, or help the reader decide.
+- **One home for each idea:** define a term once, where it is first needed. Do not define it again later or in the FAQ.
+
+The running example may use imagined numbers only if it is clearly imagined, such as "Say you run 20 km a week". Get the arithmetic right. Where money, health or safety is involved, show what happens when it goes wrong as well as when it goes right.
+
+## 3. Write
+
+### Introduction
+
+Lead the reader in. Do not open with a dictionary definition or "This article compares...". Use 2 to 4 short paragraphs:
+
+1. **A way in:** a question they would say yes to, a situation they know, or a surprising fact. The exact keyphrase goes in this first paragraph, where it fits naturally.
+2. **Why it matters** to this reader, by name if there are clear groups.
+3. **Where this is going:** the point of the article in a sentence, not a list of its sections.
+
+**Flat**
+> Running shoe cushioning is the layer of foam between your foot and the ground. It affects comfort and impact. This article compares three types of cushioning so you can see how each one works.
+
+**Better**
+> Have you ever tried on two pairs of running shoes in the same size and found that they feel nothing alike? Much of that comes down to running shoe cushioning.
+>
+> It matters whether you jog twice a week or are training for your first marathon. The foam that feels wonderful in the shop can feel unsteady an hour into a run.
+>
+> So before you look at the price or the colour, it helps to know what is under your foot.
+
+### Paragraphs
+
+- One idea each. Usually 1 or 2 sentences, 3 if they are short.
+- Over about 40 words, or at a fourth sentence, find the natural turn and break there: a new point, a contrast, a result or an example. Do this in the introduction and conclusion too.
+- Do not cut a thought in half to make it shorter, and do not make every paragraph one line.
+
+### Sentences
+
+- Mix the lengths. Follow a longer sentence with a short one. Most stay under 20 words.
+- Use everyday words. Explain a technical term in the same sentence, the first time it appears.
+- Say who does what: "Traders mark the high", not "The high is marked".
+- Be exact. "About three setups a day" beats "several", if research supports it.
+- Say how sure we are once. "May" is enough, without "could potentially".
+- For a hard idea, use one everyday comparison, then leave it.
+
+### From one section to the next
+
+The reader should never wonder why they are reading this now.
+
+- Let the end of a section raise the next question, or let the first line pick up the last idea.
+- Link ideas with their meaning: because, but, so, instead, for example, once you have. These also count as transition words. Do not open sentence after sentence with "Moreover", "Additionally" or "Furthermore".
+- Never announce the move: no "Now that we have covered X, let's look at Y".
+
+### Headings
+
+- Tell the reader what they will get from the section.
+- Mix the forms. No more than half may be questions, and never repeat one pattern such as "How Do X Use Y?" down the page. Use only the questions people really search.
+- Under a question, answer it early. Do not repeat the heading as the first sentence.
+
+### Links to our own pages
+
+A link is optional. Add one only where the reader would want to go further, and leave it out if nothing fits. The one link required for a product page keyword still applies.
+
+- Say what the reader gains, then link the words that describe it. Do not paste a page title after "see" or "such as".
+- Vary how links are brought in across the article. Word each one differently, and never put two in the same paragraph.
+- Teach first. Offer something only after the section has been useful without it.
+
+**Hard sell**
+> Brand offers free fittings. Its website also includes guides such as How to Choose Running Shoes.
+
+**Better**
+> Not sure which foam suits you? Read up on choosing a shoe for your distance first, then try a few pairs on with that in mind.
+
+If an offer has a limit, such as countries whose residents cannot use it, do not drop it into the middle of a paragraph and do not quietly leave it out. Add it under **To check** for the user to confirm with their compliance contact, with the place it would fit, unless the house style says where it goes.
+
+### Conclusion
+
+Do not retell the article. Help the reader act: match common situations to a first step ("If you mostly run on roads, start with..."), or return to the opening question with what they now know. Keep any risk warning that matters. Give it a heading of its own.
+
+### FAQ
+
+Answer real questions the article did not. Never repeat a definition or a section in shorter form.
+
+## 4. Edit
+
+Now read it as a strict editor who did not write it. Weak sections may be rewritten in full: small word changes do not fix a dull section.
+
+**Ask of the whole article**
+- Would the reader learn something they could not guess?
+- Does each section need the one before it? If two could swap places unnoticed, connect them or merge them.
+- Does the example keep coming back, and does it teach?
+- Do several sections make the same moves in the same order? Change the shape of some.
+- Is anything said twice? Keep the better one.
+
+**Ask of each paragraph**
+- Would a person say this aloud to a customer?
+- Is there a detail here, or only a general remark? Add a researched fact or cut it.
+- Do 3 sentences in a row start alike or run to the same length?
+
+**Take out**
+- Scene-setting: "In today's fast-paced world", "It is important to note", "Let's dive in"
+- Contrast for effect: "It's not just X, it's Y"
+- Lists of three where two items say the same thing
+- A last line that only sums up its paragraph
+- Endings such as "highlighting the importance of" and "ensuring success"
+- Stock words used as filler: crucial, delve, landscape, robust, seamless, unlock, navigate, elevate, pivotal, realm, testament
+- Dashes joining clauses again and again
+- Bold used for decoration
+
+A real contrast, a real list of three or a precise term can stay. Judge the sentence, not the word.
+
+**Never change while editing**
+- Facts, numbers, ranges, conditions and how certain a claim is
+- Risk, safety and legal wording
+- Names, quotations and links
+- The exact keyphrase where a check needs it
+
+Do not add claims, opinions or personal stories to make it livelier.
+
+## 5. Last check
+
+Run the counted checks in `article.md`. Fix each failure where the change reads naturally, one sentence at a time, then read the paragraph again. If a target can only be met by making the writing worse, leave the writing alone and list the target under **To check**.
+
+Remove any invisible characters, such as zero-width spaces, that do not belong in the text.

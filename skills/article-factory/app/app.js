@@ -37,15 +37,70 @@ const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(t
 const btn=(text,onclick,className='')=>el('button',{type:'button',textContent:text,onclick,className});
 // ---------- look: icons and small movements
 const ICONS={[FULL]:'M4 19L15 8M13 6l5 5M18 3v3M21 6h-3M5 5v3M8 6.500H3M19 15v3M21 16.500h-4',[OWN]:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',[FIND]:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',[IMAGES]:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',[DRAFT]:'M6 3h8l5 5v13H6zM14 3v5h5M9 14l2 2 4-4',
- 'What to make':'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9','Your links':'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700L12 17','Keyword type':'M4 4h7l9 9-7 7-9-9zM8 8h.01','Keyword sheet':'M4 5h16v14H4zM4 10h16M4 14.500h16M10 5v14',[CHECK]:'M9 6h11M9 12h11M9 18h11M4 6l1 1 1.500-2M4 12l1 1 1.500-2M4 18l1 1 1.500-2','Keyword targets':'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z','Images':'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01','Anything else?':'M4 5h16v11H9l-5 4zM8 9h8M8 12.500h5',
- ok:'M5 12.500l4.500 4.500L19 7.500',go:'M9 5l7 7-7 7',warn:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v5M12 16h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1',down:'M12 4v11M7 11l5 5 5-5M5 20h14',redo:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',page:'M6 3h8l5 5v13H6zM14 3v5h5',link:'M9 5H5v14h14v-4M13 4h7v7M20 4l-9 9'};
+ set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',ok:'M5 12.500l4.500 4.500L19 7.500',go:'M9 5l7 7-7 7',warn:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v5M12 16h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1',down:'M12 4v11M7 11l5 5 5-5M5 20h14',redo:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',page:'M6 3h8l5 5v13H6zM14 3v5h5',link:'M9 5H5v14h14v-4M13 4h7v7M20 4l-9 9'};
 const svg=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
 const icon=n=>{const t=document.createElement('template');t.innerHTML=svg(n);return t.content.firstChild};
 const ibtn=(n,text,onclick,c)=>{const b=btn(text,onclick,c);b.prepend(icon(n));return b};
 const chip=(t,n,c='')=>el('span',{className:'chip '+c},n?icon(n):null,t);
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const move=(e,to,o)=>{if(!calm.matches&&window.Motion)try{Motion.animate(e,to,{duration:.3,ease:[.2,.8,.2,1],...o})}catch{}};
-const enter=list=>{list=[...list].filter(e=>e.offsetParent);if(list.length)move(list,{opacity:[0,1],transform:['translateY(10px)','none']},{delay:window.Motion?.stagger(.04)})};
+const enter=list=>{list=[...list].flatMap(e=>e.matches('.box')?[...e.children].slice(1):e.matches('.hero')?[]:[e]).filter(e=>e.offsetParent);if(list.length)move(list,{opacity:[0,1],transform:['translateY(10px)','none']},{delay:window.Motion?.stagger(.04)})};
+// ---------- metadata settings
+// The standard rule for each field. Keep them the same as the Metadata table in article.md, which the chat version uses.
+// from and to are what to aim for, limit is the most allowed. Only what the user changes is saved.
+const TITLE='SEO title',ADD='Add it for me',AUTO='My website adds it',NONE='Leave it out',START='At the start',ANY='Anywhere',NEED_KEY='Include it',NO_KEY='Not needed';
+const META_DEFAULTS={
+ 'Focus keyphrase':{on:true},
+ Synonyms:{on:true,from:3,to:5,rule:'Close variations of the keyphrase that also appear in the article.'},
+ [TITLE]:{on:true,name:ADD,site:'',from:55,to:60,limit:65,key:START,rule:'Say what the reader will get. Shorten by dropping detail, never by cutting words off.'},
+ 'Meta description':{on:true,from:120,to:135,limit:156,key:NEED_KEY,rule:'Give a reason to click.'},
+ Excerpt:{on:true,from:120,to:135,limit:156,key:NEED_KEY,rule:'1 or 2 plain sentences that sum up the article. Never copy the meta description or the introduction.'},
+ Slug:{on:true,key:NEED_KEY,rule:'Lowercase, hyphenated and short, with no year.'},
+ 'Content type':{on:true,fixed:'',rule:'The closest match to what the website uses. "To confirm" only if none can be found.'},
+ Category:{on:true,fixed:'',rule:"From the website's list if there is one, otherwise the closest match on its own blog. \"To confirm\" only if none can be found."},
+ 'Primary category':{on:true,fixed:'',rule:'The chosen category that fits the topic best.'}};
+const META=Object.keys(META_DEFAULTS);
+let custom={},touched=false,siteName='';
+const ms=m=>({...META_DEFAULTS[m],...custom[m]}),metaOn=()=>META.filter(m=>ms(m).on);
+// Keeps only known settings of the right kind that differ from the standard ones
+const trimMeta=o=>{const out={};for(const m of META)for(const[k,d]of Object.entries(META_DEFAULTS[m])){const v=o?.[m]?.[k];if(typeof v===typeof d&&v!==d&&(typeof d!=='number'||(Number.isInteger(v)&&v>0)))(out[m]??={})[k]=v}return out};
+// What follows the title in search, such as " - Example"
+const tail=()=>{const s=ms(TITLE),n=clean(s.site)||siteName;return s.name===NONE||!n?'':' - '+n};
+const bareTitle=t=>{const e=tail(),s=clean(t);return e&&s.toLowerCase().endsWith(e.toLowerCase())?s.slice(0,-e.length).trim():s};
+const fullTitle=t=>bareTitle(t)+tail(),size=t=>[...(t||'')].length;
+const titleRoom=()=>{const s=ms(TITLE),n=size(tail());return{from:Math.max(10,s.from-n),to:Math.max(20,s.to-n),limit:Math.max(25,s.limit-n)}};
+const metaRules=()=>'## Metadata\n\nThe user\'s settings. They replace any other metadata rule.\n\n'+metaOn().map(m=>{const s=ms(m),r=m===TITLE?titleRoom():s;
+ return`- **${m}:** `+[m==='Focus keyphrase'?'The chosen keyword, exactly as given.':'',m==='Synonyms'?`${s.from} to ${s.to}, separated by commas.`:'',
+  s.limit?`${r.from} to ${r.to} characters, spaces included, and never over ${r.limit}.`:'',m===TITLE&&tail()?`Leave out the website name: the app counts and handles "${tail()}" itself.`:'',
+  s.key===START?'Start with the exact keyphrase.':s.key===ANY||s.key===NEED_KEY?'Include the exact keyphrase.':'',clean(s.fixed)?`Always exactly: ${clean(s.fixed)}`:s.rule].filter(Boolean).join(' ')}).join('\n');
+// The rules sent to Claude, with the Metadata part swapped for the user's settings
+const allArticle=()=>rules.article.replace(/\n## Metadata\n[\s\S]*?(?=\n## )/,()=>'\n'+metaRules()+'\n');
+// Only the parts of a rules file that a step needs. If a part was renamed, the whole file is sent.
+const parts=(t,heads)=>{const got=heads.map(h=>t.split(`\n## ${h}\n`)[1]?.split('\n## ')[0]);return got.every(Boolean)?heads.map((h,i)=>`## ${h}\n${got[i]}`).join('\n'):t};
+const FIRST=['What comes first','House style'],RULES={
+ topic:()=>parts(allArticle(),['3. Topic box','Writing rules']),article:()=>parts(allArticle(),['Writing rules','Metadata','Check and fix']),
+ limits:()=>parts(allArticle(),['Writing rules']),plan:()=>parts(rules.writing,[...FIRST,'1. Research','2. Plan']),write:()=>parts(rules.writing,[...FIRST,'3. Write']),
+ edit:()=>parts(rules.writing,[...FIRST,'3. Write','4. Edit']),fix:()=>parts(rules.writing,[...FIRST,'5. Last check'])};
+// H2s in Title Case, unless the user's notes say something about capitals
+const SMALL=new Set('a an the and but or nor for so yet at by in of on to up as per via vs'.split(' '));
+function capitals(html){if(/sentence case|title case|capital/i.test(f.notes||''))return html;const d=new DOMParser().parseFromString(html,'text/html').body;
+ for(const h of d.querySelectorAll('h2')){const w=document.createTreeWalker(h,4),all=h.textContent.match(/[\p{L}\p{N}][\p{L}\p{N}'’]*/gu)||[];let i=0,n;
+  while(n=w.nextNode())n.data=n.data.replace(/[\p{L}\p{N}][\p{L}\p{N}'’]*/gu,(x,at,s)=>{const edge=i===0||i===all.length-1||/[:?!]\s*$/.test(s.slice(0,at));i++;return x!==x.toLowerCase()||(SMALL.has(x)&&!edge)?x:x[0].toUpperCase()+x.slice(1)})}
+ return d.innerHTML}
+// The parts of the article and metadata that code can settle
+function settle(a){a.site=siteName;a.html=capitals(a.html);for(const m of META)if(!ms(m).on&&m!=='Focus keyphrase')delete a.meta[m];else if(clean(ms(m).fixed))a.meta[m]=clean(ms(m).fixed);
+ if(a.meta[TITLE])a.meta[TITLE]=ms(TITLE).name===ADD?fullTitle(a.meta[TITLE]):bareTitle(a.meta[TITLE]);return a}
+const carry=(b,a)=>{b.site=a.site;b.check=[...new Set([...a.check,...b.check])];b.meta={...a.meta,...b.meta};return b};
+function metaChecks(a,k){const out=[],low=s=>(s||'').toLowerCase(),body=low(flat(a.html));
+ for(const m of metaOn()){const s=ms(m),v=a.meta[m]||'',t=m===TITLE;if(m==='Focus keyphrase')continue;
+  if(!v){out.push(`The ${m} is missing.`);continue}
+  if(m==='Synonyms'){const l=v.split(/[,;]/).map(clean).filter(Boolean),not=l.filter(x=>!body.includes(low(x)));if(l.length<s.from||l.length>s.to)out.push(`There are ${l.length} synonyms. Use ${s.from} to ${s.to}.`);if(not.length)out.push(`Synonyms that are not in the article: ${not.join(', ')}. Use ones that are.`)}
+  if(s.limit){const n=size(t?fullTitle(v):v),r=titleRoom();if(n>s.limit||n<s.from)out.push(`${m} is ${n} characters${t&&tail()?` with "${tail()}"`:''}. Aim for ${s.from} to ${s.to}, never over ${s.limit}.${t&&tail()?` Without the name that leaves ${r.from} to ${r.to}.`:''}`)}
+  if(k&&s.key===START&&!low(v).startsWith(k))out.push(`The ${m} must start with the exact keyphrase.`);
+  if(k&&(s.key===ANY||s.key===NEED_KEY)&&!(m==='Slug'?`-${v}-`.includes(`-${slugify(k)}-`):low(v).includes(k)))out.push(`The exact keyphrase is missing from the ${m}.`)}
+ const w=m=>new Set(low(a.meta[m]).match(/[\p{L}\p{N}]+/gu)||[]),x=w('Excerpt'),y=w('Meta description'),same=[...x].filter(z=>y.has(z)).length;
+ if(x.size&&y.size&&same/Math.min(x.size,y.size)>.75)out.push('The Excerpt is too close to the Meta description. Write it another way.');return out}
+
 let f={...DEFAULTS},done=[],rules={},ctl=null,job=null,sample,db,mcp,downloads;
 const ready={};for(const n of ['sample','db','mcp','downloads'])ready[n]=window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 
@@ -53,11 +108,12 @@ const ready={};for(const n of ['sample','db','mcp','downloads'])ready[n]=window.
 const shown=x=>!x.when||x.when(f);
 const optHtml=(x,l,h,i)=>{const inp=`<input type="radio" name="${x.id}" id="${x.id}-${i}" value="${l}">`,dot=`<span class="dot">${svg('ok')}</span>`,text=`<span><b>${l}</b>${h?`<small>${h}</small>`:''}</span>`;
  return x.id==='task'?`<label>${inp}<span class="ic">${svg(l)}</span>${text}${dot}</label>`:h?`<label>${inp}${text}${dot}</label>`:`<label>${inp}<span>${l}</span></label>`};
-const head=t=>`<div class="head"><span>${svg(t)}</span><h2 tabindex="-1">${t}</h2><small></small></div>`;
+const head=t=>`<h2 class="sr" tabindex="-1">${t}</h2>`;
 $('form').innerHTML='<nav id="rail" aria-label="Steps"><ol></ol><div class="bar"><i></i></div></nav>'+GROUPS.map(([t,fs])=>`<section class="card" data-n="${t}">${head(t)}<div class="fields">${fs.map(x=>{
  const tag=`<span class="tag" id="t-${x.id}">Optional</span>`,end=`${x.hint?`<p class="soft hint" id="h-${x.id}">${x.hint}</p>`:''}<p class="err" id="e-${x.id}" role="alert" hidden></p></fieldset>`;
  return x.o?`<fieldset id="w-${x.id}"><legend>${x.ask}${tag}</legend><div class="opts ${x.id==='task'?'list':x.o[0][1]?'cards':'seg n'+x.o.length}">${x.o.map(([l,h],i)=>optHtml(x,l,h,i)).join('')}</div>${end}`
  :`<fieldset id="w-${x.id}"><label class="ask" for="${x.id}">${x.ask}${tag}</label>${x.rows?`<textarea id="${x.id}" name="${x.id}" rows="${x.rows}" placeholder="${x.p}"></textarea>`:`<input type="text" id="${x.id}" name="${x.id}" placeholder="${x.p}" autocomplete="off"${/link|website|product/i.test(x.id)?' inputmode="url"':''}>`}${end}`}).join('')}</div></section>`).join('')+`<section class="card" data-n="${CHECK}">${head(CHECK)}<div id="review"></div></section>`;
+$('lead').after($('rail'));
 // What must be answered: id, short name, message, test
 const isUrl=v=>/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(v)||/^[\w-]+(\.[\w-]+)+/.test(v),noSite=()=>f.task===IMAGES||f.task===DRAFT;
 const NEED=[['task','what to do','Choose what you want to do first.',v=>v],['type','keyword type','Pick a keyword type first.',v=>v],['mode','how it runs','Choose how it should run first.',v=>v],['website','website','Add a working link to your main website first.',v=>noSite()?!v||isUrl(v):isUrl(v)],['product','product page link','Add the product page link first.',isUrl],['keyword','your keyword','Add your keyword first.',v=>v],['article','your article','Paste your article first.',v=>v.length>200],['sheet','keyword sheet','Choose whether to use a keyword sheet first.',v=>v],['sheetLink','sheet link','Paste your Google Sheet link, or choose No sheet.',()=>sheetId()]];
@@ -82,7 +138,8 @@ const answer=x=>{const v=clean(f[x.id]);if(x.id==='article'&&v)return[`${v.slice
 const show=()=>{const must=new Set(NEED.map(n=>n[0]).filter(id=>id!=='website'||!noSite()));
  for(const x of FIELDS){$('w-'+x.id).hidden=!shown(x);$('t-'+x.id).hidden=must.has(x.id)}
  const l=steps();if(!l.includes(at))at=l[0];const i=l.indexOf(at),stop=l.findIndex(t=>t!==CHECK&&missing(t).length); // later steps open once the ones before are answered
- for(const s of $('form').querySelectorAll('section')){s.hidden=s.dataset.n!==at;s.querySelector('.head small').textContent=f.task?`Step ${i+1} of ${l.length}`:'Step 1'}
+ for(const s of $('form').querySelectorAll('section')){s.hidden=s.dataset.n!==at}
+ if(now==='form'){$('now').textContent=i?at:'What do you want to do?';$('sub').textContent=i?`Step ${i+1} of ${l.length}`:'Pick one and we’ll ask only what it needs.'}
  $('rail').firstChild.replaceChildren(...l.map((t,n)=>{const b=btn('',()=>goTo(t,at===CHECK&&t!==CHECK));b.append(el('span',{className:'n'},n<i?icon('ok'):String(n+1)),t);b.disabled=stop>=0&&n>stop&&n>i;if(n===i)b.setAttribute('aria-current','step');return el('li',{className:n<i?'ok':n===i?'on':''},b)}));
  $('rail').querySelector('i').style.transform=`scaleX(${f.task?(i+1)/l.length:.1})`;
  $('start').textContent=now!=='form'||at===CHECK?'Start':editing?'Done':'Next';$('prev').hidden=now!=='form'||(i<1&&trail.length<2);
@@ -99,17 +156,17 @@ $('form').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName===
 const screen=(key,draw)=>{const top=trail[trail.length-1];if(top?.key==='form')top.f={...f};if(top?.key===key)Object.assign(top,{draw,f:{...f}});else trail.push({key,draw,f:{...f}})};
 const redraw=()=>{const top=trail[trail.length-1];f={...top.f};fill();top.draw()};
 const back=()=>{if(now==='run')ctl?.abort();else if(trail.length>1)trail.pop();redraw()};
-const view=v=>{now=v;if(v==='form')screen('form',()=>view('form'));$('form').hidden=v!=='form';$('run').hidden=v!=='run';$('result').hidden=!['run','result'].includes(v);$('past').hidden=v!=='past';$('start').hidden=v!=='form';$('stop').hidden=v!=='run';$('b-new').hidden=v==='form';$('b-back').hidden=v==='form'||(trail.length<2&&v!=='run');show();say('');scrollTo(0,0);if(v==='past')enter($(v).children);if(v==='form')enter($('form').querySelector('section:not([hidden])').children)};
+const view=v=>{now=v;document.body.dataset.v=v;if(v==='run')$('sub').textContent='Keep this open. You can stop at any time.';if(v==='form')screen('form',()=>view('form'));$('form').hidden=v!=='form';$('run').hidden=v!=='run';$('result').hidden=!['run','result'].includes(v);$('past').hidden=v!=='past';$('settings').hidden=v!=='settings';$('b-set').hidden=v==='settings'||v==='run';$('start').hidden=v!=='form';$('stop').hidden=v!=='run';$('b-new').hidden=v==='form';$('b-back').hidden=v==='form'||(trail.length<2&&v!=='run');show();say('');scrollTo(0,0);if(v==='past'||v==='settings')enter($(v).children);if(v==='form')enter($('form').querySelector('section:not([hidden])').children)};
 
 // ---------- progress
 let t0=0,tick;
-const paint=()=>{const l=[...$('steps').children],d=l.filter(x=>x.className==='ok').length,n=l.length;$('fillbar').style.transform=`scaleX(${n?(d+(l.some(x=>x.className==='on')?.5:0))/n:0})`};
+const paint=()=>{const l=[...$('steps').children],i=l.findIndex(x=>/on|no/.test(x.className));$('count').textContent=i>=0&&l.length>1?`Step ${i+1} of ${l.length}`:'';$('fillbar').replaceChildren(...l.map(x=>el('i',{className:x.className})))};
 const row=name=>{const l=el('li',{},el('span',{className:'n'},icon('ok')),el('div',{},el('span',{textContent:name}),el('small')));l.dataset.n=name;return l};
 const step=(name,text='')=>{const l=[...$('steps').children],cur=l.find(x=>x.className==='on');if(cur?.dataset.n===name)return note(text);if(cur)cur.className='ok';
  let li=l.find(x=>x.dataset.n===name&&!x.className);if(!li){li=row(name);cur?cur.after(li):$('steps').append(li)}
  li.className='on';li.setAttribute('aria-current','step');cur?.removeAttribute('aria-current');li.querySelector('small').textContent=text;$('now').textContent=name;paint()};
 const note=t=>{const s=$('steps').querySelector('.on small');if(s)s.textContent=t};
-const STEPS=()=>f.task===IMAGES?['Planning the images','Drawing the images']:f.task===DRAFT?['Reading your draft','Checking and fixing']:[...(research(f)&&f.sheet==='Use my sheet'?['Reading your keyword sheet']:[]),...(research(f)?['Finding keywords']:[]),'Checking your website',...(f.task===FIND?[]:['Choosing a topic','Writing the article','Checking and fixing','Planning the images','Drawing the images'])];
+const STEPS=()=>f.task===IMAGES?['Planning the images','Drawing the images']:f.task===DRAFT?['Reading your draft','Checking and fixing']:[...(research(f)&&f.sheet==='Use my sheet'?['Reading your keyword sheet']:[]),...(research(f)?['Finding keywords']:[]),'Checking your website',...(f.task===FIND?[]:['Choosing a topic','Researching and planning','Writing the article','Editing the article','Checking and fixing','Planning the images','Drawing the images'])];
 const choose=(title,options,extra,lead)=>new Promise((ok,no)=>{
  const end=v=>{$('choice').replaceChildren();ok(v)};
  ctl.signal.addEventListener('abort',()=>{$('choice').replaceChildren();no({code:'cancelled'})},{once:true});
@@ -124,19 +181,19 @@ const brief=()=>'The user\'s choices:\n'+FIELDS.filter(x=>shown(x)&&x.id!=='arti
 const catLines=()=>{const h=host(f.website);for(const part of h?(rules.categories||'').split(/^## /m).slice(1):[]){const[name,...l]=part.split('\n');if(h===clean(name)||h.endsWith('.'+clean(name)))return l.filter(x=>/^\s*- /.test(x)).map(x=>x.replace(/^\s*- /,'').trim())}return[]};
 const siteCats=()=>catLines().map(x=>x.replace(/\s*\(always\)$/,''));
 // Adds the categories every new article gets, and keeps the primary one about the topic
-function addAlways(a){const must=catLines().filter(x=>/\(always\)$/.test(x)).map(x=>x.replace(/\s*\(always\)$/,''));if(!must.length)return a;
+function addAlways(a){if(!ms('Category').on)return a;const must=catLines().filter(x=>/\(always\)$/.test(x)).map(x=>x.replace(/\s*\(always\)$/,''));if(!must.length)return a;
  const topic=splitCats(a.meta.Category).filter(c=>!must.includes(c));a.meta.Category=[...topic,...must].join(', ');if(topic.length&&must.includes(a.meta['Primary category']))a.meta['Primary category']=topic[0];return a}
 const splitCats=v=>clean(v).split(/\s*[,;>]\s*/).filter(Boolean);
 // The keyword search needs only these parts of keywords.md. Setup, sheet design and buttons are done by the app. If a part was renamed, everything is sent.
 const ideaRules=t=>{const part=h=>t.split(`\n## ${h}\n`)[1]?.split('\n## ')[0],a=part('What the links are for'),b=part('Find keywords'),len=t.match(/^- (Short|Long)-tail: .+$/gm);
  return a&&b&&len?.length===2?`${t.split('\n## ')[0]}\n\n## Keyword length\n\n${len.join('\n')}\n\n## What the links are for\n${a}\n\n## Find keywords\n${b}`:t};
-const prompt=(rule,task)=>[APP,...[...rule,...(rule.includes('article')&&siteCats().length?['categories']:[])].map(r=>`<rules name="${r}">\n${rules[r]}\n</rules>`),brief(),`<task>\n${task}\n</task>`].join('\n\n');
+const prompt=(rule,task)=>[APP,...[...rule,...(rule.includes('article')&&siteCats().length?['categories']:[])].map(r=>`<rules name="${r}">\n${RULES[r]?RULES[r]():rules[r]}\n</rules>`),brief(),`<task>\n${task}\n</task>`].join('\n\n');
 let canSearch=false,searches=0,strong={};
 const learn=async()=>{const l=await sample?.limits?.().catch(()=>null);canSearch=!!l?.webSearch;searches=l?.webSearch?.maxSearches||0;const m=l?.modelTiers;strong={modelTier:m?.includes('inherit')?'inherit':!m||m.includes('complex')?'complex':'default'}};
 const opts=(search,onText)=>({cache:false,signal:ctl.signal,...strong,...(search&&canSearch?{webSearch:true}:{}),...(onText?{onText}:{})});
 const askJson=(rule,task,search)=>sample.json(prompt(rule,task),opts(search));
-const writing=({text:t})=>{const h=t.match(/<h2[^>]*>[^<]*(?=<\/h2>)/gi),last=h&&h[h.length-1].replace(/<[^>]*>/,'').trim();
- note(t.includes('===FAQ===')?'Writing the FAQ':t.includes('===METADATA===')?'Writing the metadata':last?`Writing "${last}"`:t.includes('===ARTICLE===')?'Writing the introduction':'Writing the title')};
+const writing=(verb='Writing')=>({text:t})=>{const h=t.match(/<h2[^>]*>[^<]*(?=<\/h2>)/gi),last=h&&h[h.length-1].replace(/<[^>]*>/,'').trim();
+ note(`${verb} ${t.includes('===FAQ===')?'the FAQ':t.includes('===METADATA===')?'the metadata':last?`"${last}"`:t.includes('===ARTICLE===')?'the introduction':'the title'}`)};
 const askText=async(rule,task,search,onText)=>{const r=await sample(prompt(rule,task),opts(search,onText));if(r.truncated)throw{code:'truncated'};return r.text};
 const host=u=>{try{return new URL(/^https?:/i.test(u)?u:'https://'+u).hostname.replace(/^www\./,'')}catch{return''}};
 const norm=u=>{try{const x=new URL(u);return x.hostname.replace(/^www\./,'')+x.pathname.replace(/\/$/,'')}catch{return''}};
@@ -282,7 +339,7 @@ function keywordView(r,sheet){
  const out=(href,text)=>{const a=el('a',{href,target:'_blank',rel:'noopener noreferrer',textContent:text});return a},path=u=>{try{const x=new URL(u);return decodeURIComponent(x.pathname+x.search)}catch{return u}};
  const pagesOf=k=>k.urls?.length?el('ul',{className:'pages'},...k.urls.map(u=>el('li',{},/^https?:/i.test(u)?out(u,path(u)):u))):null;
  const saveBtn=r.unsaved.length?ibtn('ok','Save to my sheet',()=>go(async()=>{const s=await openSheet();if(!s)return keywordView(r,sheet);const had=new Set([...s.words].map(sig));const fresh=r.unsaved.filter(k=>!had.has(sig(k.keyword))),dup=r.unsaved.length-fresh.length;sheet=s;if(fresh.length)await store(r,s,fresh);else{r.saved='';r.unsaved=[]}if(dup)r.saved+=` ${dup} already in your sheet.`;r.saved=r.saved.trim();keywordView(r,s)},['Reading your keyword sheet']),'main'):null;
- $('result').replaceChildren(el('section',{className:'card'},el('h2',{className:'title',textContent:'Keywords'}),el('p',{className:'hint',textContent:r.saved}),el('p',{className:'soft hint',textContent:'Projected SV needs Google Trends, which the app cannot use, so check volume in Ahrefs or Semrush.'}),
+ $('result').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'Keywords'}),el('p',{className:'hint',textContent:r.saved}),el('p',{className:'soft hint',textContent:'Projected SV needs Google Trends, which the app cannot use, so check volume in Ahrefs or Semrush.'}),
    el('div',{className:'tools',style:'margin:20px 0 0'},saveBtn,copyBtn('Copy for Ahrefs or Semrush',()=>r.list.map(k=>k.keyword).join(',')),ibtn('redo','Find 10 more',()=>go(async()=>{const n=await findKeywords(sheet,[...r.list,...r.skipped].map(k=>k.keyword));keywordView({...n,list:[...r.list,...n.list],skipped:[...r.skipped,...n.skipped],unsaved:[...r.unsaved,...n.unsaved]},sheet)},['Finding keywords','Checking your website'])))),
   el('section',{className:'card'},...r.list.map(k=>el('div',{className:'kw'},el('div',{},el('b',{textContent:k.keyword}),k.why?el('div',{className:'soft',textContent:k.why}):null,k.angle?el('div',{className:'soft',textContent:'New angle: '+k.angle}):null,el('div',{className:'chips'},k.intent?chip(k.intent):null,k.checked?chip(k.pages?`${k.pages} page(s) already`:'No page found',k.pages?'page':'ok',k.pages?'':'good'):chip('Website not checked','warn')),pagesOf(k),el('div',{className:'soft hint'},out(googleCheck(k.keyword),'See the site: search on Google'))),btn('Write this',()=>{f={...f,task:OWN,keyword:k.keyword,mode:f.mode||'Let me pick'};fill();start()})))),
   ...(r.skipped.length?[el('section',{className:'card'},el('h2',{textContent:'Skipped, already covered on your website'}),...r.skipped.map(k=>el('div',{className:'kw'},el('div',{},el('b',{textContent:k.keyword}),pagesOf(k)))))]:[]));view('result');enter($('result').children)}
@@ -291,8 +348,8 @@ function keywordView(r,sheet){
 async function findTopic(keyword,shownBefore=[],canBack){
  keyword=clean(keyword);const key=keyword.toLowerCase();if(!siteSeen.get(key)?.checked){step('Checking your website');await checkSite([key])}
  const known=siteSeen.get(key)||{pages:[]};step('Choosing a topic',`For "${keyword}"`);
- const r=await askJson(['article'],`Do "3. Topic box" up to the 3 topics for the keyword "${keyword}" and the website ${f.website}: the app already ran the website check, and its result is below. Work out 3 topics, best first (what searchers want and least covered on the website). Also collect what the writer needs, searching the web for it.\nWebsite check: ${!known.checked?'could not be done':known.pages.length?`these pages are already about it, so every topic needs an angle they do not cover: ${JSON.stringify(known.pages)}${known.angle?`. One possible angle: ${known.angle}`:''}`:'no page about it was found'}.${shownBefore.length?` Never repeat these: ${JSON.stringify(shownBefore)}`:''}
-Reply with only JSON: {"topics":[{"title":"","angle":"one line"}],"brand":"the company's name","offers":"confirmed facts about what the company offers and for whom, 1 to 4 sentences",${f.type===PRODUCT?'"productFacts":["only features, prices and claims confirmed on the product page"],':''}"links":[{"url":"pages on the website that you saw in search results and that would be useful internal links","title":""}],"colours":"brand colour hex codes only if confirmed, else empty"}`,true);
+ const r=await askJson(['topic'],`Do "3. Topic box" up to the 3 topics for the keyword "${keyword}" and the website ${f.website}: the app already ran the website check, and its result is below. Work out 3 topics, best first (what searchers want and least covered on the website). Also collect what the writer needs, searching the web for it.\nWebsite check: ${!known.checked?'could not be done':known.pages.length?`these pages are already about it, so every topic needs an angle they do not cover: ${JSON.stringify(known.pages)}${known.angle?`. One possible angle: ${known.angle}`:''}`:'no page about it was found'}.${shownBefore.length?` Never repeat these: ${JSON.stringify(shownBefore)}`:''}
+Reply with only JSON: {"topics":[{"title":"","angle":"one line"}],"brand":"the company's name","offers":"confirmed facts about what the company offers and for whom, 1 to 4 sentences, with any limits such as countries it does not serve",${f.type===PRODUCT?'"productFacts":["only features, prices and claims confirmed on the product page"],':''}"links":[{"url":"pages on the website that you saw in search results and that would be useful internal links","title":""}],"colours":"brand colour hex codes only if confirmed, else empty"}`,true);
  const topics=(r.topics||[]).filter(t=>clean(t.title)).slice(0,3);if(!topics.length)throw{code:'notopic'};
  r.links=(r.links||[]).filter(l=>host(l.url)===host(f.website));
  r.existing=known.pages;r.checked=!!known.checked;
@@ -303,19 +360,18 @@ Reply with only JSON: {"topics":[{"title":"","angle":"one line"}],"brand":"the c
  note(r.topic.title);return r}
 
 // ---------- article
-const FORMAT=`Reply in exactly this layout and nothing else:
+const FORMAT=()=>`Reply in exactly this layout and nothing else:
 ===TITLE===
 the title as plain text
 ===ARTICLE===
 clean HTML as the rules describe, starting at the introduction, without the title, the FAQ or an <h1>
 ===METADATA===
-one line for each field, as "Field: value", in this order: Focus keyphrase, Synonyms, SEO title, Meta description, Excerpt, Slug, Content type, Category, Primary category
+one line for each field, as "Field: value", in this order: ${metaOn().join(', ')||'none, leave this part empty'}
 ===FAQ===
 Q: question
 A: answer
 ===CHECK===
 one "- " line for each fact, compliance point or open check the user should verify`;
-const META=['Focus keyphrase','Synonyms','SEO title','Meta description','Excerpt','Slug','Content type','Category','Primary category'];
 // Running Shoes Guide! becomes running-shoes-guide. A pasted link keeps only its last part.
 const slugify=v=>{const s=clean(v),x=/^(https?:\/\/|\/)/i.test(s)?s.replace(/^https?:\/\/[^/]+/i,'').split(/[?#]/)[0].split('/').filter(Boolean).pop()||'':s;
  return x.normalize('NFKD').replace(/[\u0300-\u036f'’`]/g,'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'')||s};
@@ -324,7 +380,7 @@ function parse(t){
  const meta={};for(const l of p('METADATA').split('\n')){const m=/^[\s*-]*([^:]+?)\**:\**\s*(.*)$/.exec(l);const k=m&&META.find(x=>x.toLowerCase()===m[1].toLowerCase().trim());if(k)meta[k]=k==='Slug'?slugify(m[2]):clean(m[2])}
  const faq=[...p('FAQ').matchAll(/Q:\s*(.+?)\s*\nA:\s*([\s\S]*?)(?=\n\s*Q:|$)/g)].map(m=>[clean(m[1]),clean(m[2])]);
  const a={title:p('TITLE').replace(/^#+\s*/,''),html:p('ARTICLE').replace(/^```\w*\n?|```$/g,''),meta,faq,check:p('CHECK').split('\n').map(l=>l.replace(/^[-*\s]+/,'').trim()).filter(Boolean)};
- if(!a.title||!a.html||!meta['Meta description'])throw{code:'badarticle'};return a}
+ if(!a.title||!a.html||(ms('Meta description').on&&!meta['Meta description']))throw{code:'badarticle'};return a}
 const OK=new Set(['H2','H3','H4','P','UL','OL','LI','TABLE','THEAD','TBODY','TR','TD','TH','A','STRONG','EM','BR','B','I']);
 function tidy(html,links){ // keeps only plain tags and confirmed internal links, each once
  const d=new DOMParser().parseFromString(html,'text/html'),allowed=links&&new Set(links.map(norm)),used=new Set();let cut=0;
@@ -339,57 +395,76 @@ function checks(a){ // the countable part of "Check and fix"
  const plain=e=>e.textContent.replace(/\s+/g,' ').trim(),words=t=>t.match(/[\p{L}\p{N}][\p{L}\p{N}'’.,-]*/gu)||[],low=s=>(s||'').toLowerCase();
  const blocks=[...d.querySelectorAll('p,li,h2,h3,td,th')].map(plain),all=blocks.join(' ').toLowerCase(),n=words(all).length;
  const syn=[k,...low(a.meta.Synonyms).split(/[,;]/).map(s=>s.trim())].filter(Boolean),has=t=>syn.some(s=>low(t).includes(s));
- const len=(name,max,min)=>{const c=[...(a.meta[name]||'')].length;if(c>max||c<min)out.push(`${name} is ${c} characters. ${c>max?`Maximum ${max}`:`Aim for at least ${min}`}.`)};
- len('Meta description',156,120);len('Excerpt',156,120);len('SEO title',60,1);
+ out.push(...metaChecks(a,k));
  if(n>1500)out.push(`The article is ${n} words. Maximum 1,500.`);
  const h2=[...d.querySelectorAll('h2')].map(plain),hs=[...d.querySelectorAll('h2,h3')].map(plain);
  if(h2.length<6||h2.length>7)out.push(`There are ${h2.length} H2 sections. Use 6 to 7.`);
  for(const h of h2)if(h.length>60)out.push(`H2 over 60 characters: "${h}"`);
  if(k){const dens=(all.split(k).length-1)/n*100;if(dens>3||dens<(k.split(' ').length>3?.2:.5))out.push(`Keyphrase density is ${dens.toFixed(1)}%. Target 0.5% to 3%, less for long phrases.`);
   const first=d.querySelector('p');if(!first||!low(plain(first)).includes(k))out.push('The exact keyphrase is missing from the first paragraph.');
-  for(const m of ['SEO title','Meta description','Excerpt'])if(!low(a.meta[m]).includes(k))out.push(`The exact keyphrase is missing from the ${m}.`);
-  if(!low(a.meta['SEO title']).startsWith(k))out.push('The SEO title must start with the exact keyphrase.');
   const hp=hs.filter(has).length/(hs.length||1)*100;if(hp<30||hp>75)out.push(`${Math.round(hp)}% of H2 and H3 headings use the keyphrase or a synonym. Target 30% to 75%.`);
   for(let i=0;i<4;i++)if(!has(all.slice(i*all.length/4,(i+1)*all.length/4)))out.push(`Quarter ${i+1} of the article has no keyphrase or synonym.`)}
- const ps=[...d.querySelectorAll('p')].map(plain);for(const p of ps)if(words(p).length>150)out.push(`Paragraph over 150 words: "${p.slice(0,50)}..."`);
+ const ps=[...d.querySelectorAll('p')].map(plain);for(const p of ps){const n=words(p).length,s=p.split(/(?<=[.!?])\s+(?=[A-Z"“])/).length;if(n>45||(s>3&&n>30))out.push(`Paragraph of ${n} words and ${s} sentence${s>1?'s':''}. Break it at its natural turn: "${p.slice(0,50)}..."`)}
+ const asks=h2.filter(h=>h.endsWith('?')).length;if(asks>h2.length/2)out.push(`${asks} of ${h2.length} H2 headings are questions. Half at most.`);
  const ss=ps.flatMap(p=>p.split(/(?<=[.!?])\s+(?=[A-Z"“])/)),long=ss.filter(s=>words(s).length>20).length/(ss.length||1)*100;
  if(long>25)out.push(`${Math.round(long)}% of sentences are over 20 words. Maximum 25%.`);
  for(let i=2;i<ss.length;i++){const w=j=>low(words(ss[j])[0]);if(w(i)&&w(i)===w(i-1)&&w(i)===w(i-2)){out.push(`3 sentences in a row start with "${w(i)}": "${ss[i-2].slice(0,50)}..."`);i+=2}}
  let run=0;for(const e of d.children){if(/^H[23]$/.test(e.tagName))run=0;else if((run+=words(plain(e)).length)>350){out.push(`Over 350 words without a subheading, near "${plain(e).slice(0,40)}..."`);run=0}}
  if(a.faq.length<3||a.faq.length>5)out.push(`There are ${a.faq.length} FAQ questions. Use 3 to 5.`);
- const cats=siteCats(),bad=cats.length?[...new Set([...splitCats(a.meta.Category),...splitCats(a.meta['Primary category'])])].filter(c=>!cats.includes(c)):[];
+ const cats=siteCats(),free=m=>ms(m).on&&!clean(ms(m).fixed),bad=cats.length?[...new Set(['Category','Primary category'].filter(free).flatMap(m=>splitCats(a.meta[m])))].filter(c=>!cats.includes(c)):[];
  if(bad.length)out.push(`Not a category on the website: ${bad.join(', ')}. Choose from the website's list.`);
- if(cats.length&&!(a.meta.Category&&a.meta['Primary category']))out.push('The category or primary category is missing.');
  a.words=n;return out}
-const asText=a=>`===TITLE===\n${a.title}\n===ARTICLE===\n${a.html}\n===METADATA===\n${META.map(m=>`${m}: ${a.meta[m]||''}`).join('\n')}\n===FAQ===\n${a.faq.map(q=>`Q: ${q[0]}\nA: ${q[1]}`).join('\n')}\n===CHECK===\n${a.check.map(c=>'- '+c).join('\n')}`;
-async function revise(a,links,why){const b=parse(await askText(['article'],`${why}\nMake the smallest edits that work, keep everything else word for word, and return the whole thing again.\n\n${asText(a)}\n\n${FORMAT}`));const t=tidy(b.html,links);b.html=t.html;return b}
+const asText=a=>`===TITLE===\n${a.title}\n===ARTICLE===\n${a.html}\n===METADATA===\n${META.filter(m=>ms(m).on||a.meta[m]).map(m=>`${m}: ${a.meta[m]||''}`).join('\n')}\n===FAQ===\n${a.faq.map(q=>`Q: ${q[0]}\nA: ${q[1]}`).join('\n')}\n===CHECK===\n${a.check.map(c=>'- '+c).join('\n')}`;
+async function revise(a,links,why){const b=parse(await askText(['article','write'],`${why}\nMake the smallest edits that work, keep everything else word for word, and return the whole thing again.\n\n${asText(a)}\n\n${FORMAT()}`));const t=tidy(b.html,links);b.html=t.html;return carry(b,a)}
 const EDITS='"edits":[{"find":"text copied exactly from below, long enough to appear only once","replace":"the new text"}]';
 // Puts edits into the text. One whose text is not there exactly once is left out and counted.
 function putEdits(t,edits){let missed=0;for(const e of (Array.isArray(edits)?edits:[]).filter(e=>typeof e?.find==='string'&&e.find&&typeof e.replace==='string')){if(t.split(e.find).length!==2)missed++;else t=t.replace(e.find,()=>e.replace)}return{t,missed}}
 async function smallFix(a,links,why){ // asks only for the words that change; null if they do not fit
- const src=asText(a),r=await askJson(['article'],`${why}
+ const src=asText(a),r=await askJson(['article','fix'],`${why}
 Make the smallest edits that work and leave everything else alone. Keep the HTML tags and the layout, and do not add facts or links that are not already there.
 Reply with only JSON: {${EDITS}}. To remove text, use an empty replace.\n\n${src}`);
  const{t}=putEdits(src,r?.edits);if(t===src)return null;
- try{const b=parse(t);b.html=tidy(b.html,links).html;return b.faq.length<a.faq.length&&a.faq.length<=5?null:b}catch{return null}}
+ try{const b=carry(parse(t),a);b.html=tidy(b.html,links).html;return b.faq.length<a.faq.length&&a.faq.length<=5?null:b}catch{return null}}
 async function checkAndFix(a,links){ // up to 3 tries. Small edits, and the whole article again once at most, when they are not enough
  step('Checking and fixing');let bad=checks(a),stuck=false,rewritten=false;
  for(let i=0;i<3&&bad.length;i++){note(`${bad.length} to fix`);const whole=!rewritten&&(stuck||i===2);if(stuck&&!whole)break;if(whole)rewritten=true;
-  try{const b=await(whole?revise:smallFix)(a,links,`Do "Check and fix". The app counted these problems with code:\n- ${bad.join('\n- ')}\nCheck passive voice and transition words too.`),left=b&&checks(b);
+  try{const b=await(whole?revise:smallFix)(a,links,`Do "Check and fix". The app counted these problems with code:\n- ${bad.join('\n- ')}\nCheck passive voice and transition words too.`),left=b&&checks(settle(b));
    stuck=!b||left.length>=bad.length;if(b&&left.length<=bad.length){a=b;bad=left}}
   catch(e){if(['cancelled','rate_limited','not_granted'].includes(e.code))throw e;stuck=true}}
  checks(a);note(bad.length?`${bad.length} left, listed in To check`:'All counted checks pass');a.failed=bad;return a}
-async function write(keyword,t){
- step('Writing the article');
- const links=[...t.links.map(l=>l.url),...(f.type===PRODUCT&&f.product?[f.product]:[])];
- let a=parse(await askText(['article'],`Do "4. Draft": write the whole article and metadata.
-Keyword and focus keyphrase, used exactly: ${keyword}
+const noName=a=>{if(a.meta[TITLE]&&ms(TITLE).name!==NONE&&!tail())a.check.push('The website name was not found, so the SEO title was counted without it. Add the name in Metadata settings.')};
+const FATAL=['cancelled','rate_limited','not_granted','session_expired','sampling_disabled'];
+const aboutArticle=(keyword,t)=>`Keyword and focus keyphrase, used exactly: ${keyword}
 Topic: ${t.topic.title}. Angle: ${t.topic.angle}
 Company: ${t.brand||host(f.website)}. Confirmed: ${t.offers||'nothing confirmed, so make no claims about it'}
-${f.type===PRODUCT?`Product page to link once: ${f.product}\nConfirmed product facts: ${JSON.stringify(t.productFacts||[])}\n`:''}Confirmed internal links, the only URLs you may use: ${JSON.stringify(t.links)}
-${FORMAT}`,false,writing));
- const c=tidy(a.html,links);a.html=c.html;a.meta['Focus keyphrase']=keyword;
- a=addAlways(await checkAndFix(a,links));a.meta['Focus keyphrase']=keyword;
+${f.type===PRODUCT?`Product page to link once: ${f.product}\nConfirmed product facts: ${JSON.stringify(t.productFacts||[])}\n`:''}`;
+// Real facts and a plan first, so the writer is not left with a title and an angle
+async function investigate(keyword,t){
+ step('Researching and planning',canSearch?'Looking for facts, examples and common mistakes':'Web search is not available, so only well-established facts are used');
+ try{const r=await askJson(['plan','limits'],`Do "1. Research" and "2. Plan" for this article. ${canSearch?'Search the web for the facts. Every figure needs a source you opened or saw in the results.':'You cannot search the web, so use only well-established general knowledge, give no figures that need a source, and leave "source" empty.'}
+${aboutArticle(keyword,t)}These are private working notes, so keep them short: fragments are fine, with no introductions or repeats. Never drop not, never, only or a condition, and keep figures, units and names exact.
+Reply with only JSON: {"reader":"who they are, what they know and what they want next","point":"","facts":[{"fact":"","source":"page name and URL, or empty"}],"mistakes":["what people get wrong"],"missing":["what other articles leave out"],"example":"the running example, with its numbers worked out","sections":[{"heading":"","shape":"how it is built","adds":"what is new here","next":"why the next section follows"}],"faq":["questions the article does not answer"]}`,true);
+  if(!r||!Array.isArray(r.sections)||!r.sections.length)throw{code:'noplan'};note(`${r.facts?.length||0} facts, ${r.sections.length} sections`);return r}
+ catch(e){if(FATAL.includes(e?.code))throw e;note('Could not be done, so the article is written without it');return null}}
+const numbers=t=>new Set((String(t).match(/\d[\d,.]*/g)||[]).map(n=>n.replace(/,/g,'').replace(/\.$/,'')));
+// A strict second pass. The draft is kept if the edit fails, loses a lot of text or cannot be read.
+async function polish(a,links,plan,t){
+ step('Editing the article');
+ try{const b=carry(parse(await askText(['article','edit'],`Do "4. Edit" on this draft: read it as a strict editor who did not write it, and rewrite whatever is weak, whole sections if needed. Return the whole thing.
+${plan?`The research and plan behind it, the only source for new facts:\n${JSON.stringify(plan)}\n`:'There is no research to draw on, so add no facts.\n'}\n${asText(a)}\n\n${FORMAT()}`,false,writing('Editing'))),a);
+  b.html=tidy(b.html,links).html;const n=h=>flat(h).split(' ').length;if(n(b.html)<n(a.html)*.6||b.faq.length<Math.min(3,a.faq.length))throw{code:'badedit'};
+  const known=numbers(flat(a.html)+JSON.stringify([a.faq,plan,t])),added=[...numbers(flat(b.html)+' '+b.faq.flat().join(' '))].filter(x=>!known.has(x));
+  b.check=[...a.check,...(added.length?[`Numbers added while editing, so check them: ${added.join(', ')}`]:[])];return b}
+ catch(e){if(FATAL.includes(e?.code))throw e;a.check.push('The editing step could not be finished, so this is the first draft. Read it closely.');return a}}
+async function write(keyword,t){
+ siteName=clean(t.brand);const plan=await investigate(keyword,t);step('Writing the article');
+ const links=[...t.links.map(l=>l.url),...(f.type===PRODUCT&&f.product?[f.product]:[])];
+ let a=parse(await askText(['article','write'],`Do "3. Write": write the whole article and metadata.
+${aboutArticle(keyword,t)}${plan?`Research and plan. Follow the plan and use the facts that help. Under CHECK, list every researched figure you used with its source:\n${JSON.stringify(plan)}\n`:''}Confirmed internal links, the only URLs you may use: ${JSON.stringify(t.links)}
+${FORMAT()}`,false,writing()));
+ const c=tidy(a.html,links);a.html=c.html;a.meta['Focus keyphrase']=keyword;if(!plan)a.check.push('The research step could not be finished, so the facts in this article were not looked up. Check them all.');
+ a=await polish(a,links,plan,t);a.meta['Focus keyphrase']=keyword;
+ a=settle(addAlways(await checkAndFix(settle(a),links)));a.meta['Focus keyphrase']=keyword;noName(a);
  if(c.cut)a.check.push(`${c.cut} link(s) that were not confirmed or were repeated were removed.`);
  if(!t.checked)a.check.push('Repeats on your website could not be checked.');
  if(f.type===PRODUCT)a.check.push('Remove any automatic link to the product page used in the CTA.');
@@ -436,22 +511,22 @@ const val=(name,v,extra)=>{const b=copyBtn('Copy',()=>v);b.setAttribute('aria-la
 let tab=null;
 function tabsView(list){ // list: [name, count, content]
  if(!list.some(t=>t[0]===tab))tab=list[0][0];
- const line=el('i'),bar=el('div',{className:'tabs'},...list.map(([n,c],i)=>{const b=btn(n,()=>pick(n));if(c)b.append(el('span',{textContent:c}));b.id='tab-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls','panel-'+i);return b}),line);bar.setAttribute('role','tablist');
+ const bar=el('div',{className:'tabs'},...list.map(([n,c],i)=>{const b=btn(n,()=>pick(n));if(c)b.append(el('span',{textContent:c}));b.id='tab-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls','panel-'+i);return b}));bar.setAttribute('role','tablist');
  const panels=list.map(([,,k],i)=>{const p=el('div',{className:'panel',id:'panel-'+i,tabIndex:0},...k);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby','tab-'+i);return p});
- const place=()=>{const b=bar.children[list.findIndex(t=>t[0]===tab)];if(!b.offsetWidth)return;line.style.transition=calm.matches||!line.style.transform?'none':'transform .25s ease-out';line.style.transform=`translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth/100})`};
- const pick=(n,user=true)=>{tab=n;list.forEach((t,i)=>{const on=t[0]===n,b=bar.children[i];b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;panels[i].hidden=!on;if(on&&user){bar.scrollTo({left:b.offsetLeft-60});move(panels[i],{opacity:[0,1]},{duration:.2})}});place()};
+ const pick=(n,user=true)=>{tab=n;list.forEach((t,i)=>{const on=t[0]===n,b=bar.children[i];b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;panels[i].hidden=!on;if(on&&user){bar.scrollTo({left:b.offsetLeft-60});move(panels[i],{opacity:[0,1]},{duration:.2})}})};
  bar.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const i=(list.findIndex(t=>t[0]===tab)+d+list.length)%list.length;pick(list[i][0]);bar.children[i].focus()};
- pick(tab,false);new ResizeObserver(place).observe(bar);return el('section',{className:'card box'},bar,...panels)}
+ pick(tab,false);return el('section',{className:'card box'},bar,...panels)}
 function resultView(j){
  if(job!==j&&job?.id!==j.id)tab=null;
  screen(j,()=>resultView(j));job=j;const a=j.text,out=[],tabs=[],todo=[...(a.failed||[]),...(a.check||[])];
- out.push(el('section',{className:'card'},el('h2',{className:'title',textContent:a.title||'Your images'}),el('div',{className:'chips'},j.keyword?chip(j.keyword,FIND):null,a.words?chip(`${a.words.toLocaleString()} words`,'page'):null,j.images.length?chip(`${j.images.filter(m=>m.url).length} images`,IMAGES):null,todo.length?chip(`${todo.length} to check`,'warn'):chip('Nothing to check','ok','good')),j.found?el('p',{className:'soft',style:'margin-top:14px',textContent:j.found}):null));
+ out.push(el('section',{className:'hero'},el('h2',{className:'title',textContent:a.title||'Your images'}),el('div',{className:'chips'},j.keyword?chip(j.keyword,FIND):null,a.words?chip(`${a.words.toLocaleString()} words`,'page'):null,j.images.length?chip(`${j.images.filter(m=>m.url).length} images`,IMAGES):null,todo.length?chip(`${todo.length} to check`,'warn'):chip('Nothing to check','ok','good')),j.found?el('p',{className:'soft',style:'margin-top:14px',textContent:j.found}):null));
  if(a.meta){
   const art=el('div',{className:'art'}),code=el('pre',{textContent:a.html,hidden:true});
   if(window.DOMPurify)art.innerHTML=DOMPurify.sanitize(a.html,{FORBID_ATTR:['style'],FORBID_TAGS:['style','form','input','button']});else{art.hidden=true;code.hidden=false}
   const flip=btn('Show HTML',()=>{code.hidden=!code.hidden;art.hidden=!code.hidden;flip.textContent=code.hidden?'Show HTML':'Show preview'});
-  tabs.push(['Article',0,[el('div',{className:'tools'},copyBtn('Copy article',()=>a.html,true),copyBtn('Copy title',()=>a.title),copyBtn('Copy HTML',()=>a.html),flip),art,code]]);
-  tabs.push(['Metadata',0,[el('div',{className:'vals'},val('WordPress title',a.title),...META.filter(m=>a.meta[m]).map(m=>val(m,a.meta[m],/^(Meta description|Excerpt|SEO title)$/.test(m)?`${[...a.meta[m]].length} characters`:'')))]]);
+  tabs.push(['Article',0,[el('div',{className:'tools'},Object.assign(copyBtn('Copy article',()=>a.html,true),{className:'main'}),copyBtn('Copy title',()=>a.title),copyBtn('Copy HTML',()=>a.html),flip),art,code]]);
+  siteName=a.site||'';const count=m=>{const n=size(a.meta[m]),all=size(fullTitle(a.meta[m]));return`${n} characters${m===TITLE&&all!==n?`, ${all} with the website name`:''}`};
+  tabs.push(['Metadata',0,[el('div',{className:'tools'},ibtn('set','Metadata settings',openSettings)),el('div',{className:'vals'},val('WordPress title',a.title),...META.filter(m=>a.meta[m]&&(m!=='Focus keyphrase'||ms(m).on)).map(m=>val(m,a.meta[m],META_DEFAULTS[m].limit?count(m):'')))]]);
   if(a.faq.length)tabs.push(['FAQ',a.faq.length,[el('div',{className:'tools'},copyBtn('Copy the whole FAQ',()=>a.faq.map(q=>q.join('\n')).join('\n\n'))),el('div',{className:'vals'},...a.faq.map(q=>el('div',{className:'qa'},el('b',{textContent:q[0]}),el('p',{textContent:q[1]}),el('div',{className:'row'},copyBtn('Copy question',()=>q[0]),copyBtn('Copy answer',()=>q[1])))))]])}
  if(j.images.length)tabs.push(['Images',j.images.length,[el('div',{className:'pics'},...j.images.map((m,i)=>el('figure',{},m.url?el('img',{src:m.url,alt:m.alt,width:m.size[0],height:m.size[1]}):el('p',{className:'none soft',textContent:'Not drawn yet. Press Redo to try again.'}),
   el('figcaption',{},el('div',{},el('b',{textContent:i?`Image ${i+1}`:'Cover'}),el('div',{className:'soft',textContent:`${m.placement}. ${m.size.join(' x ')} px${m.blob?`, ${Math.ceil(m.blob.size/1000)} KB`:''}`})),
@@ -490,11 +565,11 @@ function compare(a,b){
  return out}
 // Swaps only the words that need to change. Falls back to a full pass if a swap does not fit.
 async function editText(j,ask){
- const a=j.text,src=asText(a);
- const r=await askJson(['article'],`The user asks for this change to the finished article below: ${ask}
+ const a=j.text;siteName=a.site||'';const src=asText(a);
+ const r=await askJson(['article','write'],`The user asks for this change to the finished article below: ${ask}
 Make the smallest edits that do it and leave everything else alone. Do not add facts or links that are not already there.
 Reply with only JSON: {${EDITS},"cannot":"one plain sentence if any part cannot be done, or empty"}. To remove text, use an empty replace. No edits if nothing needs to change.\n\n${src}`);
- const{t,missed}=putEdits(src,r.edits);let ok=!missed,b=null;if(ok)try{b=parse(t);const c=tidy(b.html,j.links);b.html=c.html}catch{ok=false}
+ const{t,missed}=putEdits(src,r.edits);let ok=!missed,b=null;if(ok)try{b=carry(parse(t),a);const c=tidy(b.html,j.links);b.html=c.html}catch{ok=false}
  if(!ok){note('Checking the whole article for this change');b=await revise(a,j.links,'The user asks for this change: '+ask)}
  b.failed=checks(b);return{b,cannot:clean(r.cannot)}}
 async function applyChange(j,ask){
@@ -522,8 +597,8 @@ Asking for a file format is never a redraw and never about the article. "The cov
 async function save(j){
  if(!db||!j.text.meta)return;
  try{if(!j.id)j.id='a'+Date.now();const{keyword,links,t,text,found}=j;await db.doc('articles/'+j.id).set(JSON.parse(JSON.stringify({keyword,links,t:t||null,text,found:found||'',at:Date.now()})));$('b-past').hidden=false}catch{say('This article could not be saved to Past articles. Copy it before you leave.')}}
-// Setup answers (website, sheet link and the rest) are never saved. Only the keywords already written about are, to avoid repeats.
-async function saveDone(){const s={done};try{localStorage.setItem('af',JSON.stringify(s))}catch{}try{await db?.doc('app/settings').set({done:[...done]})}catch{}}
+// Setup answers (website, sheet link and the rest) are never saved. Only the keywords already written about and the metadata settings the user changed are.
+async function saveDone(){const s=JSON.parse(JSON.stringify({done,meta:custom}));let ok=false;try{localStorage.setItem('af',JSON.stringify(s));ok=true}catch{}try{if(db){await db.doc('app/settings').set(s);ok=true}}catch{ok=false}return ok}
 async function finish(j){
  if(!done.includes(j.keyword))done.push(j.keyword);await saveDone();await save(j);resultView(j);view('run');
  try{await makeImages(j)}catch(e){if(['cancelled','not_granted'].includes(e.code)){resultView(j);throw e}j.text.check.push('The images could not be made: '+why(e))}
@@ -533,12 +608,12 @@ async function finish(j){
 const why=e=>({cancelled:'Stopped.',not_granted:'The app needs your permission to use Claude. Reload it and choose Allow.',sampling_disabled:'Claude is not available for this account.',session_expired:'Sign in to Claude again, then retry.',rate_limited:e.reason==='usage_limit'?'You have reached your Claude usage limit. Try again later.':'Too many requests at once. Wait a minute, then retry.',refused:'Claude declined this request. Try another topic or keyword.',truncated:'The answer was cut short. Try again.',nokeywords:'No new keywords passed the checks. Change the keyword targets and try again.'}[e.code]||'Something went wrong. Try again.');
 let last=null;
 async function go(fn,steps=[]){
- if(ctl)return;if(now==='form')trail[trail.length-1].f={...f};ctl=new AbortController();last=fn;say('');$('steps').replaceChildren(...steps.map(row));$('beam').hidden=false;$('now').textContent='Getting ready';paint();t0=Date.now();clearInterval(tick);const clock=()=>{const s=Math.floor((Date.now()-t0)/1000);$('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};clock();tick=setInterval(clock,1000);$('choice').replaceChildren();view('run');enter($('run').children);let error=null;
+ if(ctl)return;if(now==='form')trail[trail.length-1].f={...f};ctl=new AbortController();last=fn;say('');$('steps').replaceChildren(...steps.map(row));$('now').textContent='Getting ready';paint();t0=Date.now();clearInterval(tick);const clock=()=>{const s=Math.floor((Date.now()-t0)/1000);$('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};clock();tick=setInterval(clock,1000);$('choice').replaceChildren();view('run');enter($('run').children);let error=null;
  try{await fn()}catch(e){error=e;if(!['cancelled','back'].includes(e?.code))console.error(e)}
- ctl=null;clearInterval(tick);$('beam').hidden=true;
+ ctl=null;clearInterval(tick);
  if(error?.code==='back')redraw();
  else if(error?.code==='cancelled'&&$('run').hidden)say('');
- else if(error){const m=error.code==='cancelled'?'Try again starts from the first step.':why(error);for(const l of $('steps').children)if(l.className==='on')l.className='no';if(!$('run').hidden){$('now').textContent=error.code==='cancelled'?'Stopped':'This step did not finish';$('stop').hidden=true;$('choice').replaceChildren(el('div',{className:'card stack'},el('p',{id:'why',role:'alert',textContent:m}),el('div',{className:'row'},btn('Try again',()=>go(last,steps),'main'),btn('Go back',back))));bar()}else say(m)}
+ else if(error){const m=error.code==='cancelled'?'Try again starts from the first step.':why(error);for(const l of $('steps').children)if(l.className==='on')l.className='no';paint();if(!$('run').hidden){$('now').textContent=error.code==='cancelled'?'Stopped':'This step did not finish';$('sub').textContent='';$('stop').hidden=true;$('choice').replaceChildren(el('div',{className:'card stack'},el('p',{id:'why',role:'alert',textContent:m}),el('div',{className:'row'},btn('Try again',()=>go(last,steps),'main'),btn('Go back',back))));bar()}else say(m)}
  else if(!$('result').hidden)view('result')}
 async function start(){
  const m=missing()[0];if(m){if(now!=='form')view('form');return fail(m[0],m[2])}
@@ -550,7 +625,7 @@ async function start(){
  $('result').replaceChildren();
  go(async()=>{
   if(f.task===IMAGES){const t=tidy(/<\w+/.test(f.article)?f.article:f.article.split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(''));const j={keyword:'',links:null,text:{html:t.html,check:[]},images:[]};await makeImages(j);return resultView(j)}
-  if(f.task===DRAFT){step('Reading your draft');let a=parse(await askText(['article'],`The user pasted a draft to check. Apply the writing rules and "Check and fix" with the smallest edits that work. Keep its links. Focus keyphrase: ${f.keyword}\n<draft>\n${f.article}\n</draft>\n\n${FORMAT}`));a.html=tidy(a.html).html;a.meta['Focus keyphrase']=clean(f.keyword);a=addAlways(await checkAndFix(a));const j={keyword:clean(f.keyword),links:null,text:a,images:[]};await save(j);return resultView(j)}
+  if(f.task===DRAFT){step('Reading your draft');siteName='';let a=parse(await askText(['article','write'],`The user pasted a draft to check. Apply the rules and "Check and fix" with the smallest edits that work. Keep its links. Focus keyphrase: ${f.keyword}\n<draft>\n${f.article}\n</draft>\n\n${FORMAT()}`));a.html=tidy(a.html).html;a.meta['Focus keyphrase']=clean(f.keyword);a=settle(addAlways(await checkAndFix(settle(a))));noName(a);const j={keyword:clean(f.keyword),links:null,text:a,images:[]};await save(j);return resultView(j)}
   let keyword=clean(f.keyword),t;
   if(f.task===OWN)t=await findTopic(keyword);
   const sheet=f.task===OWN?null:await openSheet(),r=f.task===OWN?null:await findKeywords(sheet);if(f.task===FIND)return keywordView(r,sheet);
@@ -565,23 +640,54 @@ $('start').onclick=next;$('prev').onclick=prev;$('stop').onclick=()=>ctl?.abort(
 $('b-back').onclick=back;
 $('b-new').onclick=()=>{ctl?.abort();at=GROUPS[0][0];editing=false;view('form')};
 $('b-past').onclick=async()=>{if(ctl&&!ctl.signal.aborted)return say('Stop the current run first.');
- const page=(...k)=>{$('past').replaceChildren(el('section',{className:'card stack'},el('h2',{className:'title',textContent:'Past articles'}),...k));screen('past',()=>$('b-past').onclick());view('past')};page(el('p',{className:'soft',textContent:'Loading...'}));
+ const page=(...k)=>{$('past').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'Past articles'})),el('section',{className:'card stack'},...k));screen('past',()=>$('b-past').onclick());view('past')};page(el('p',{className:'soft',textContent:'Loading...'}));
  try{const s=await db.collection('articles').orderBy('at','desc').limit(50).get();
   if(!s.docs.length)return page(el('div',{className:'empty'},icon('page'),el('b',{textContent:'No articles yet'}),el('p',{className:'soft',textContent:'Finished articles are kept here.'}),btn('New article',()=>$('b-new').click())));
   page(...s.docs.map(d=>{const v=d.data();const b=btn('',()=>resultView({...JSON.parse(JSON.stringify(v)),id:d.id,images:[]}),'pick');b.append(el('span',{},v.text.title,el('small',{textContent:`${v.keyword} · ${new Date(v.at).toLocaleDateString()}`})),icon('go'));return b}),el('p',{className:'soft',textContent:'Images are not kept. Download them before you leave.'}))}
  catch{page(el('p',{textContent:'Past articles could not be loaded.'}))}};
 
+// ---------- metadata settings screen. Every change is saved as it is made.
+const LABELS={from:'Aim for at least',to:'Aim for at most',limit:'Never over',name:'Website name after the title',site:'Website name',key:'Exact keyphrase',fixed:'Always use this value',rule:'Instructions'};
+const HINTS={name:'Such as "Your title - Example". It is counted either way. Choose "My website adds it" if the name would show twice.',site:'Leave empty to use the name found on your website.',fixed:'Leave empty to let Claude choose.'};
+const CHOICES={name:[ADD,AUTO,NONE],key:m=>m===TITLE?[START,ANY,NO_KEY]:[NEED_KEY,NO_KEY]};
+const isChanged=m=>!!custom[m],gist=m=>{const s=ms(m);return!s.on?'Not included':clean(s.fixed)?`Always "${clean(s.fixed)}"`:m==='Focus keyphrase'?'The chosen keyword':m==='Synonyms'?`${s.from} to ${s.to} variations`:s.limit?`${s.from} to ${s.to} characters, never over ${s.limit}${m===TITLE&&s.name!==NONE?', website name included':''}`:s.rule};
+async function setMeta(next,said){custom=trimMeta(next);touched=true;const ok=await saveDone();say(ok?said:'This change works now, but it could not be saved for next time.')}
+function openSettings(){
+ if(ctl)return say('Stop the current run first.');
+ const reset=btn('Reset everything to default',()=>{const was=custom;setMeta({},'Everything is back to default.').then(()=>{draw();undo.hidden=false;undo.onclick=()=>setMeta(was,'Your settings are back.').then(()=>{draw();reset.focus()});undo.focus()})}),undo=btn('Undo','' ,'quiet');undo.hidden=true;
+ const list=el('div',{className:'stack',style:'gap:8px'});
+ const draw=()=>{const open=new Set([...list.children].filter(d=>d.open).map(d=>d.dataset.m));reset.disabled=!META.some(isChanged);list.replaceChildren(...META.map((m,i)=>field(m,i,open.has(m))))};
+ const field=(m,i,open)=>{
+  const s=ms(m),sub=el('small'),mark=chip('Changed'),one=btn('Reset this field',()=>{const n={...custom};delete n[m];setMeta(n,`${m} is back to default.`).then(()=>{draw();list.children[i].querySelector('summary').focus()})}),err=el('p',{className:'err',id:`ms-${i}-err`,hidden:true});err.setAttribute('role','alert');
+  const fresh=()=>{sub.textContent=gist(m);mark.hidden=one.hidden=!isChanged(m);reset.disabled=!META.some(isChanged);undo.hidden=true;rest.hidden=!ms(m).on};
+  const put=(k,v)=>setMeta({...custom,[m]:{...custom[m],[k]:v}},'Saved.').then(fresh);
+  const kids=[],nums=[];
+  for(const[k,d]of Object.entries(META_DEFAULTS[m])){const id=`ms-${i}-${k}`;if(k==='on')continue;
+   if(CHOICES[k]){const o=typeof CHOICES[k]==='function'?CHOICES[k](m):CHOICES[k];
+    kids.push(el('fieldset',{},el('legend',{textContent:LABELS[k]}),el('div',{className:`opts seg n${o.length}`},...o.map((v,n)=>el('label',{},el('input',{type:'radio',name:id,value:v,checked:s[k]===v,onchange:()=>put(k,v)}),el('span',{textContent:v})))),HINTS[k]?el('p',{className:'soft hint',textContent:HINTS[k]}):null))}
+   else if(typeof d==='number'){const box=el('input',{type:'text',inputMode:'numeric',id,value:s[k],autocomplete:'off'});nums.push([k,box]);box.setAttribute('aria-describedby',err.id);box.onchange=()=>{
+     const v=Object.fromEntries(nums.map(([n,b])=>[n,/^\d{1,3}$/.test(clean(b.value))?+clean(b.value):0])),bad=Object.values(v).some(x=>!x)?'Use whole numbers from 1 to 999.':v.from>v.to||(v.limit&&v.to>v.limit)?'Each number must be the same as or higher than the one before it.':'';
+     err.replaceChildren(...(bad?[icon('warn'),bad+' Not saved yet.']:[]));err.hidden=!bad;for(const[,b]of nums)b.setAttribute('aria-invalid',String(!!bad));if(!bad)setMeta({...custom,[m]:{...custom[m],...v}},'Saved.').then(fresh);else say('')}}
+   else{const box=k==='rule'?el('textarea',{id,rows:2,value:s[k]}):el('input',{type:'text',id,value:s[k],autocomplete:'off'});box.onchange=()=>put(k,clean(box.value));kids.push(el('div',{},el('label',{className:'ask',htmlFor:id,textContent:LABELS[k]}),box,HINTS[k]?el('p',{className:'soft hint',textContent:HINTS[k]}):null))}}
+  if(nums.length)kids.unshift(el('div',{},el('div',{className:'nums'},...nums.map(([k,b])=>el('div',{},el('label',{className:'ask',htmlFor:b.id,textContent:LABELS[k]}),b))),el('p',{className:'soft hint',textContent:m==='Synonyms'?'How many to give.':'Characters, spaces included.'}),err));
+  if(m==='Focus keyphrase')kids.push(el('p',{className:'soft',textContent:'This is always your exact keyword, because the SEO checks depend on it.'}));
+  const rest=el('div',{className:'fields'},...kids),on=el('input',{type:'checkbox',checked:s.on,onchange:e=>put('on',e.target.checked)});
+  const d=el('details',{className:'card set',open},el('summary',{},el('span',{},el('b',{textContent:m}),sub),mark,icon('go')),el('div',{className:'fields'},el('label',{className:'tick'},on,'Include this in the metadata'),rest,el('div',{className:'row'},one)));d.dataset.m=m;fresh.call();return d};
+ draw();$('settings').replaceChildren(el('section',{className:'hero stack'},el('h2',{className:'title',textContent:'Metadata settings'}),el('p',{className:'soft',textContent:'Open a field to change how it is written. Changes save by themselves and apply to the next article or edit.'}),el('div',{className:'row'},reset,undo)),list);
+ screen('settings',openSettings);view('settings')}
+$('b-set').onclick=openSettings;
+
 // ---------- boot
 fill();view('form');
-const use=s=>{done=[...new Set([...done,...(s?.done||[]).map(String)])]};
+const use=s=>{done=[...new Set([...done,...(s?.done||[]).map(String)])];if(s?.meta&&!touched)custom=trimMeta(s.meta)};
 window.claude?.hot?.ready?.(d=>{if(d?.f){f={...DEFAULTS,...d.f};if(d.at)at=d.at;fill()}if(d?.job)resultView(d.job)});
 $('start').disabled=true;say('Loading...');
 (async()=>{
- const files=await Promise.all(['keywords','article','images','categories'].map(async n=>{const r=await fetch(`rules/${n}.md`);if(!r.ok){if(n==='categories')return[n,''];throw 0}return[n,await r.text()]})).catch(()=>null);
+ const files=await Promise.all(['keywords','article','writing','images','categories'].map(async n=>{const r=await fetch(`rules/${n}.md`);if(!r.ok){if(n==='categories')return[n,''];throw 0}return[n,(await r.text()).replace(/\r\n/g,'\n')]})).catch(()=>null);
  if(!files){say('The app is missing its rules files. Run the command again to open a new copy.');return}
  rules=Object.fromEntries(files);rules.ideas=ideaRules(rules.keywords);$('start').disabled=false;say('');
  try{const r=await fetch('settings.json');if(r.ok)use(await r.json())}catch{}
- try{const old=JSON.parse(localStorage.getItem('af'));use(old);if(old?.form)localStorage.setItem('af',JSON.stringify({done:old.done||[]}))}catch{}
+ try{const old=JSON.parse(localStorage.getItem('af'));use(old);if(old?.form)localStorage.setItem('af',JSON.stringify({done:old.done||[],meta:custom}))}catch{}
  ready.sample.then(async s=>{sample=s;await learn()});
  ready.mcp.then(m=>{mcp=m});ready.downloads.then(d=>{downloads=d});
  db=await ready.db;if(db){try{const s=await db.doc('app/settings').get();if(s.exists){use(s.data());if(s.data().form)await saveDone()} // clears answers older versions saved
