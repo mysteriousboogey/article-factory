@@ -127,6 +127,9 @@ const siteCats=()=>catLines().map(x=>x.replace(/\s*\(always\)$/,''));
 function addAlways(a){const must=catLines().filter(x=>/\(always\)$/.test(x)).map(x=>x.replace(/\s*\(always\)$/,''));if(!must.length)return a;
  const topic=splitCats(a.meta.Category).filter(c=>!must.includes(c));a.meta.Category=[...topic,...must].join(', ');if(topic.length&&must.includes(a.meta['Primary category']))a.meta['Primary category']=topic[0];return a}
 const splitCats=v=>clean(v).split(/\s*[,;>]\s*/).filter(Boolean);
+// The keyword search needs only these parts of keywords.md. Setup, sheet design and buttons are done by the app. If a part was renamed, everything is sent.
+const ideaRules=t=>{const part=h=>t.split(`\n## ${h}\n`)[1]?.split('\n## ')[0],a=part('What the links are for'),b=part('Find keywords'),len=t.match(/^- (Short|Long)-tail: .+$/gm);
+ return a&&b&&len?.length===2?`${t.split('\n## ')[0]}\n\n## Keyword length\n\n${len.join('\n')}\n\n## What the links are for\n${a}\n\n## Find keywords\n${b}`:t};
 const prompt=(rule,task)=>[APP,...[...rule,...(rule.includes('article')&&siteCats().length?['categories']:[])].map(r=>`<rules name="${r}">\n${rules[r]}\n</rules>`),brief(),`<task>\n${task}\n</task>`].join('\n\n');
 let canSearch=false,searches=0,strong={};
 const learn=async()=>{const l=await sample?.limits?.().catch(()=>null);canSearch=!!l?.webSearch;searches=l?.webSearch?.maxSearches||0;const m=l?.modelTiers;strong={modelTier:m?.includes('inherit')?'inherit':!m||m.includes('complex')?'complex':'default'}};
@@ -239,7 +242,7 @@ const withSite=k=>{const s=siteSeen.get(k.keyword)||{pages:[],checked:false};ret
 async function findKeywords(sheet,skip=[]){
  step('Finding keywords',canSearch?'Searching the web':'Web search is not available, so ideas come from general knowledge');
  const known=[...new Set([...(sheet?.words||[]),...skip,...done])],seen=new Set(known.map(sig)),site=host(f.website);
- const ask=look=>askJson(['keywords'],`Do steps 2, 3 and 5 of "Find keywords" for ${f.website}${f.type===PRODUCT?`, leading to ${f.product}`:''}. Treat the links as "What the links are for" describes. ${look}
+ const ask=look=>askJson(['ideas'],`Do steps 2, 3 and 5 of "Find keywords" for ${f.website}${f.type===PRODUCT?`, leading to ${f.product}`:''}. Treat the links as "What the links are for" describes. ${look}
 Give 14 candidates, best first. Do not check the website for duplicates: the app does that next.
 Leave out the obvious terms every site in this industry already covers, such as the industry's or a product's plain name and basic "what is" beginner topics. Prefer subjects ${site} is unlikely to have written about yet, that people clearly search for and that fit the user's length and SV choices.
 Leave out every keyword already known, including plurals, reorderings and rewordings: ${JSON.stringify(known.slice(-2500))}
@@ -313,9 +316,12 @@ A: answer
 ===CHECK===
 one "- " line for each fact, compliance point or open check the user should verify`;
 const META=['Focus keyphrase','Synonyms','SEO title','Meta description','Excerpt','Slug','Content type','Category','Primary category'];
+// Running Shoes Guide! becomes running-shoes-guide. A pasted link keeps only its last part.
+const slugify=v=>{const s=clean(v),x=/^(https?:\/\/|\/)/i.test(s)?s.replace(/^https?:\/\/[^/]+/i,'').split(/[?#]/)[0].split('/').filter(Boolean).pop()||'':s;
+ return x.normalize('NFKD').replace(/[\u0300-\u036f'’`]/g,'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'')||s};
 function parse(t){
  const p=n=>clean(new RegExp(`===${n}===\\s*([\\s\\S]*?)(?=\\n===[A-Z]+===|$)`).exec(t)?.[1]);
- const meta={};for(const l of p('METADATA').split('\n')){const m=/^[\s*-]*([^:]+?)\**:\**\s*(.*)$/.exec(l);const k=m&&META.find(x=>x.toLowerCase()===m[1].toLowerCase().trim());if(k)meta[k]=clean(m[2])}
+ const meta={};for(const l of p('METADATA').split('\n')){const m=/^[\s*-]*([^:]+?)\**:\**\s*(.*)$/.exec(l);const k=m&&META.find(x=>x.toLowerCase()===m[1].toLowerCase().trim());if(k)meta[k]=k==='Slug'?slugify(m[2]):clean(m[2])}
  const faq=[...p('FAQ').matchAll(/Q:\s*(.+?)\s*\nA:\s*([\s\S]*?)(?=\n\s*Q:|$)/g)].map(m=>[clean(m[1]),clean(m[2])]);
  const a={title:p('TITLE').replace(/^#+\s*/,''),html:p('ARTICLE').replace(/^```\w*\n?|```$/g,''),meta,faq,check:p('CHECK').split('\n').map(l=>l.replace(/^[-*\s]+/,'').trim()).filter(Boolean)};
  if(!a.title||!a.html||!meta['Meta description'])throw{code:'badarticle'};return a}
@@ -357,11 +363,21 @@ function checks(a){ // the countable part of "Check and fix"
  a.words=n;return out}
 const asText=a=>`===TITLE===\n${a.title}\n===ARTICLE===\n${a.html}\n===METADATA===\n${META.map(m=>`${m}: ${a.meta[m]||''}`).join('\n')}\n===FAQ===\n${a.faq.map(q=>`Q: ${q[0]}\nA: ${q[1]}`).join('\n')}\n===CHECK===\n${a.check.map(c=>'- '+c).join('\n')}`;
 async function revise(a,links,why){const b=parse(await askText(['article'],`${why}\nMake the smallest edits that work, keep everything else word for word, and return the whole thing again.\n\n${asText(a)}\n\n${FORMAT}`));const t=tidy(b.html,links);b.html=t.html;return b}
-async function checkAndFix(a,links){
- step('Checking and fixing');let bad=checks(a);
- for(let i=0;i<2&&bad.length;i++){note(`${bad.length} to fix`);
-  try{const b=await revise(a,links,`Do "Check and fix". The app counted these problems with code:\n- ${bad.join('\n- ')}\nCheck passive voice and transition words too.`);const left=checks(b);if(left.length<=bad.length){a=b;bad=left}else break}
-  catch(e){if(['cancelled','rate_limited','not_granted'].includes(e.code))throw e;break}}
+const EDITS='"edits":[{"find":"text copied exactly from below, long enough to appear only once","replace":"the new text"}]';
+// Puts edits into the text. One whose text is not there exactly once is left out and counted.
+function putEdits(t,edits){let missed=0;for(const e of (Array.isArray(edits)?edits:[]).filter(e=>typeof e?.find==='string'&&e.find&&typeof e.replace==='string')){if(t.split(e.find).length!==2)missed++;else t=t.replace(e.find,()=>e.replace)}return{t,missed}}
+async function smallFix(a,links,why){ // asks only for the words that change; null if they do not fit
+ const src=asText(a),r=await askJson(['article'],`${why}
+Make the smallest edits that work and leave everything else alone. Keep the HTML tags and the layout, and do not add facts or links that are not already there.
+Reply with only JSON: {${EDITS}}. To remove text, use an empty replace.\n\n${src}`);
+ const{t}=putEdits(src,r?.edits);if(t===src)return null;
+ try{const b=parse(t);b.html=tidy(b.html,links).html;return b.faq.length<a.faq.length&&a.faq.length<=5?null:b}catch{return null}}
+async function checkAndFix(a,links){ // up to 3 tries. Small edits, and the whole article again once at most, when they are not enough
+ step('Checking and fixing');let bad=checks(a),stuck=false,rewritten=false;
+ for(let i=0;i<3&&bad.length;i++){note(`${bad.length} to fix`);const whole=!rewritten&&(stuck||i===2);if(stuck&&!whole)break;if(whole)rewritten=true;
+  try{const b=await(whole?revise:smallFix)(a,links,`Do "Check and fix". The app counted these problems with code:\n- ${bad.join('\n- ')}\nCheck passive voice and transition words too.`),left=b&&checks(b);
+   stuck=!b||left.length>=bad.length;if(b&&left.length<=bad.length){a=b;bad=left}}
+  catch(e){if(['cancelled','rate_limited','not_granted'].includes(e.code))throw e;stuck=true}}
  checks(a);note(bad.length?`${bad.length} left, listed in To check`:'All counted checks pass');a.failed=bad;return a}
 async function write(keyword,t){
  step('Writing the article');
@@ -477,10 +493,8 @@ async function editText(j,ask){
  const a=j.text,src=asText(a);
  const r=await askJson(['article'],`The user asks for this change to the finished article below: ${ask}
 Make the smallest edits that do it and leave everything else alone. Do not add facts or links that are not already there.
-Reply with only JSON: {"edits":[{"find":"text copied exactly from below, long enough to appear only once","replace":"the new text"}],"cannot":"one plain sentence if any part cannot be done, or empty"}. To remove text, use an empty replace. No edits if nothing needs to change.\n\n${src}`);
- let t=src,ok=true;const edits=(Array.isArray(r.edits)?r.edits:[]).filter(e=>typeof e?.find==='string'&&e.find&&typeof e.replace==='string');
- for(const e of edits){if(t.split(e.find).length!==2){ok=false;break}t=t.replace(e.find,()=>e.replace)}
- let b=null;if(ok)try{b=parse(t);const c=tidy(b.html,j.links);b.html=c.html}catch{ok=false}
+Reply with only JSON: {${EDITS},"cannot":"one plain sentence if any part cannot be done, or empty"}. To remove text, use an empty replace. No edits if nothing needs to change.\n\n${src}`);
+ const{t,missed}=putEdits(src,r.edits);let ok=!missed,b=null;if(ok)try{b=parse(t);const c=tidy(b.html,j.links);b.html=c.html}catch{ok=false}
  if(!ok){note('Checking the whole article for this change');b=await revise(a,j.links,'The user asks for this change: '+ask)}
  b.failed=checks(b);return{b,cannot:clean(r.cannot)}}
 async function applyChange(j,ask){
@@ -565,7 +579,7 @@ $('start').disabled=true;say('Loading...');
 (async()=>{
  const files=await Promise.all(['keywords','article','images','categories'].map(async n=>{const r=await fetch(`rules/${n}.md`);if(!r.ok){if(n==='categories')return[n,''];throw 0}return[n,await r.text()]})).catch(()=>null);
  if(!files){say('The app is missing its rules files. Run the command again to open a new copy.');return}
- rules=Object.fromEntries(files);$('start').disabled=false;say('');
+ rules=Object.fromEntries(files);rules.ideas=ideaRules(rules.keywords);$('start').disabled=false;say('');
  try{const r=await fetch('settings.json');if(r.ok)use(await r.json())}catch{}
  try{const old=JSON.parse(localStorage.getItem('af'));use(old);if(old?.form)localStorage.setItem('af',JSON.stringify({done:old.done||[]}))}catch{}
  ready.sample.then(async s=>{sample=s;await learn()});
