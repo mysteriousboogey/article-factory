@@ -89,7 +89,8 @@ These are the fixed limits. `writing.md` says how to write within them: the voic
 - The title is the H1. Do not repeat it in the article body.
 - The exact keyphrase appears in the first paragraph of the introduction.
 - 6 to 7 H2 sections, including the conclusion but not the FAQ, which is given separately. Short, specific, never repeated, one idea each. H3s where useful.
-- A list wherever a section is steps, options or matching points: `<ol>` for steps in order, `<ul>` for the rest. Never leave 3 or more parallel points buried in a paragraph.
+- A list wherever a section is steps, options or matching points: `<ol>` for steps in order, `<ul>` for the rest. Never leave 3 or more parallel points buried in a paragraph. The conclusion is the exception, below.
+- The conclusion, and any summary or takeaways section, is always written in paragraphs. Never use bullet points, numbering or a table there, however many points it has.
 - Tables only where they help a comparison.
 - FAQ: 3 to 5 questions without numbering, kept out of the article and given with the metadata. Answer first, about 2 sentences, 3 at most unless accuracy or risk needs more.
 - No bold paragraphs and no bold used as headings. A list item may start with a short bold label.
@@ -139,6 +140,7 @@ Count with code if possible; otherwise say the numbers are estimates. Fix failur
 | Sentences over 20 words | 25% at most |
 | Longest paragraph | 90 words or 6 sentences |
 | Short paragraphs | Never 2 in a row under 30 words. Join them |
+| Conclusion or summary | Paragraphs only, no bullet points or numbering |
 | Title and meta description | No shared phrase beyond the keyphrase |
 | Passive voice | Under 10% of sentences |
 | Transition words | 30% of sentences, with headings and list items counted as sentences. Aim for 35% while writing. Never force one in: a small miss is only listed under **To check** |

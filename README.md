@@ -59,6 +59,7 @@ Articles are written and checked using targets based on Yoast SEO's guidance, in
 - question H2s, and the keyphrase or a synonym in at least half of the H2s
 - numbers written as digits throughout
 - sentence and section length, and full paragraphs instead of a string of short ones
+- a conclusion written in paragraphs, never bullet points or numbering
 - a meta description that says what the article covers and does not repeat the title's phrase
 - transition words in about 30% of sentences, never forced in, and passive voice
 

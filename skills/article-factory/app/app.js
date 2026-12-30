@@ -627,6 +627,7 @@ const SOFT='Transition words',LINKS=new RegExp('\\b('+'above all|according to|ac
 const LIMITS=/\b(does not|do not|doesn['’]t|don['’]t|cannot|can['’]t|not (available|offered|intended))\b[^.]{0,80}\b(residents?|citizens|jurisdictions?|sanctioned)\b|\b(residents?|citizens) (of|in)\b[^.]{0,120}\b(cannot|can['’]t|are not|may not|not eligible)\b/i;
 const wantsLimits=()=>{const n=f.notes||'';return/disclaimer|jurisdiction|resident|restricted countr/i.test(n)&&!/\b(no|not|never|without|don['’]?t|avoid|leave out)\b[^.\n]*(disclaimer|jurisdiction|resident|restricted countr)/i.test(n)};
 function countryLimit(a){if(f.task===DRAFT||wantsLimits())return[];const s=[flat(a.html),...a.faq.flat(),...Object.values(a.meta)].flatMap(t=>String(t||'').split(/(?<=[.!?])\s+/)).find(s=>LIMITS.test(s));return s?[`Remove this sentence about who the company does not serve: "${s.trim()}"`]:[]}
+const ENDING=/\b(conclusion|summary|summing up|takeaways?|final thoughts|wrapping up|bottom line)\b/i;
 function checks(a){ // the countable part of "Check and fix"
  const d=new DOMParser().parseFromString(a.html,'text/html').body,out=[],k=(a.meta['Focus keyphrase']||'').toLowerCase();
  const plain=e=>e.textContent.replace(/\s+/g,' ').trim(),words=t=>t.match(/[\p{L}\p{N}][\p{L}\p{N}'’.,-]*/gu)||[],low=s=>(s||'').toLowerCase();
@@ -646,6 +647,10 @@ function checks(a){ // the countable part of "Check and fix"
  const ps=[...d.querySelectorAll('p')].map(plain);for(const p of ps){const n=words(p).length,s=p.split(/(?<=[.!?])\s+(?=[A-Z"“])/).length;if(n>90||(s>6&&n>60))out.push(`Paragraph of ${n} words and ${s} sentence${s>1?'s':''}. Break it at its natural turn: "${p.slice(0,50)}..."`)}
  // Thin paragraphs one after another read like notes
  for(let e=d.firstElementChild,run=[];;e=e.nextElementSibling){if(e?.tagName==='P'&&words(plain(e)).length<30){run.push(plain(e));continue}if(run.length>1)out.push(`${run.length} short paragraphs in a row. Join the ones on the same idea into full paragraphs of 2 to 5 sentences: ${run.map(t=>`"${t.slice(0,40)}..."`).join(', ')}`);run=[];if(!e)break}
+ // The conclusion or summary is always paragraphs. The last section is the conclusion, except in a pasted article, where it goes by its heading
+ const heads=[...d.querySelectorAll('h2')];for(const h of heads){if(!ENDING.test(plain(h))&&(a.lock||f.task===DRAFT||h!==heads[heads.length-1]))continue;
+  for(let e=h.nextElementSibling;e&&e.tagName!=='H2';e=e.nextElementSibling){const x=e.matches('ul,ol')?e.querySelector('li'):e.querySelector('ul li,ol li')||(e.tagName==='P'&&/^(\d+[.)]|[•●*-])\s/.test(plain(e))?e:null);
+   if(x){out.push(`The conclusion or summary has bullet points or numbering, near "${plain(x).slice(0,50)}...". Rewrite it as full paragraphs, with the same points in flowing sentences.`);break}}}
  const asks=h2.filter(h=>h.endsWith('?')).length;if(asks<h2.length/2)out.push(`${asks} of ${h2.length} H2 headings are questions. Use at least half, worded the way people search.`);
  if(k){const w=h2.filter(has).length;if(w<h2.length/2)out.push(`${w} of ${h2.length} H2 headings use the keyphrase or a synonym. Use at least half.`)}
  if(!wordNumbers()){const word=t=>COUNTED.exec(t)?.[0],say=(t,where)=>{const x=word(t);if(x)out.push(`Number written as a word (${x}) in ${where}. Use digits, or reword it if digits read badly.`)};

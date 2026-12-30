@@ -60,7 +60,7 @@ Work this out before writing. Do not show it.
 - **The point:** one sentence the reader should remember. If a section does not support it, cut the section.
 - **The running example:** one person, product or situation that returns in most sections, so each one adds to the last. For a comparison, take the same situation through every option.
 - **The path:** for each section, the question the reader has by then, what it adds that is new, and why the next one follows.
-- **The shape:** sections must not all be built the same way. Choose for each one: explain step by step, walk through the example, compare, correct a mistake, or help the reader decide. Mark the sections that are steps, options or matching points: those get a list.
+- **The shape:** sections must not all be built the same way. Choose for each one: explain step by step, walk through the example, compare, correct a mistake, or help the reader decide. Mark the sections that are steps, options or matching points: those get a list, but never the conclusion.
 - **One home for each idea:** define a term once, where it is first needed. Do not define it again later or in the FAQ.
 
 The running example may use imagined numbers only if it is clearly imagined, such as "Say you run 20 km a week". Get the arithmetic right. Where money, health or safety is involved, show what happens when it goes wrong as well as when it goes right.
@@ -130,7 +130,7 @@ The reader should never wonder why they are reading this now.
 
 ### Lists
 
-Use a list when the reader would want to scan or follow along: steps in order, options to choose from, criteria, or matching a situation to a choice. Introduce it with a sentence, keep the items alike in form, and give each one a useful detail. A short bold label can open each item. Reasoning and stories stay as paragraphs, and most sections still need some.
+Use a list when the reader would want to scan or follow along: steps in order, options to choose from, criteria, or matching a situation to a choice. Introduce it with a sentence, keep the items alike in form, and give each one a useful detail. A short bold label can open each item. Reasoning and stories stay as paragraphs, and most sections still need some. Never use a list in the conclusion or a summary.
 
 **Buried**
 > Road shoes suit pavements, trail shoes grip mud, and racing shoes trade comfort for speed.
@@ -159,7 +159,9 @@ If an offer has a limit, such as countries whose residents cannot use it, leave 
 
 ### Conclusion
 
-Do not retell the article. Help the reader act: match common situations to a first step ("If you mostly run on roads, start with..."), as a list when there are 3 or more, or return to the opening question with what they now know. Keep any risk warning that matters. Give it a heading of its own.
+Do not retell the article. Help the reader act: match common situations to a first step ("If you mostly run on roads, start with..."), or return to the opening question with what they now know. Keep any risk warning that matters. Give it a heading of its own.
+
+Always write it as 1 to 3 full paragraphs. Never use bullet points or numbering, even for 3 or more points: carry them in flowing sentences, and keep only the ones that matter most. The same goes for any summary or takeaways section.
 
 ### FAQ
 
@@ -175,7 +177,8 @@ Now read it as a strict editor who did not write it. Weak sections may be rewrit
 - Does the example keep coming back, and does it teach?
 - Do several sections make the same moves in the same order? Change the shape of some.
 - Is anything said twice? Keep the better one.
-- Is any section really a set of steps, options or matching points? Turn it into a list.
+- Is any section really a set of steps, options or matching points? Turn it into a list, unless it is the conclusion.
+- Does the conclusion or a summary have bullet points or numbering? Rewrite it as paragraphs.
 - Would people type these H2s into a search bar? Reword the ones they would not.
 
 **Ask of each paragraph**
