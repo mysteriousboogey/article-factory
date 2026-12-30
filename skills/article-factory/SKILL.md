@@ -103,9 +103,15 @@ For **Start to finish** and **Write with my keyword**, then show **Box 1b**
 - 5
 - 10
 
-"Internal links?"
-- Add internal links
-- No internal links
+Then show **Box 1c**, where several can be chosen (in Claude, `multiSelect: true`)
+
+"Leave anything out? Everything is included unless you choose it here."
+- Nothing, include everything
+- Images
+- FAQ
+- Internal links
+
+The user can type others, such as metadata, research, the editing pass or the final check. Skip every step, question and output part that was left out, and never report it as missing.
 
 Then:
 - **Start to finish:** carry on with Box 2.
@@ -141,7 +147,7 @@ Then:
 
 If they choose to connect or set one up, do **Part 1** of **First-time setup** in `keywords.md` now, before the run starts.
 
-**Box 4:** the cover box in `images.md`.
+**Box 4:** the cover box in `images.md`. Skip it if images were left out.
 
 ## Full run
 

@@ -6,7 +6,7 @@ Make the image files, ready to upload to WordPress, each with its placement and 
 
 Use the article, focus keyphrase and brand already in the chat. Work out the keyphrase and brand from the article where possible. Ask only for what is missing, in one text box, such as "Paste your article or its link". If a link does not open, ask for the article text.
 
-If the user asks for only one image, or a redo of one, give only that one.
+If the user asks for only one image, or a redo of one, give only that one. If they left images out, make none and skip the cover box.
 
 ## Cover box
 
@@ -43,7 +43,7 @@ Never assume a layout or colours from another brand. Skip the box if the chat al
 
 ## The images
 
-Make 3 images: 1 cover and 2 inside the article. For each, give:
+Make 3 images: 1 cover and 2 inside the article. They look like one set. For each, give:
 
 - **Placement:** the cover is the featured image. For the others, name the exact H2 or H3 and quote the first few words of the paragraph the image goes under. Choose places where a picture helps explain the text, spread through the article. Never draw a made-up screenshot of the product.
 - **Size:** as answered in the cover box, each under 100 KB.
@@ -58,48 +58,49 @@ Make 3 images: 1 cover and 2 inside the article. For each, give:
 
 ## Choose the idea
 
-Simple and boring is a failure. The picture should look like the cover of a good magazine: a real place or moment, full of light and detail, that makes someone stop scrolling. Before writing a prompt, think of 3 ideas, drop the most obvious one, and pick the one that says something about this article and no other.
+The picture should look like a bold editorial illustration: one strong idea, large shapes, few colours, understood in a second. Before writing a prompt, think of 3 ideas, drop the most obvious one, and pick the one that says something about this article and no other.
 
-- **A scene, not an object.** Never a single icon or object on an empty background, such as a calendar with a clock. Put the subject somewhere: a room, a street, a city at dusk, a landscape, a workshop, with a foreground, a middle and a distance.
-- **Something is happening.** Show the moment that matters: a decision, a change, a contrast between two sides, a risk about to be met.
-- **Stay in the reader's world.** Use places, tools and situations that belong to this business and its customers. A comparison from another world, such as cooking for a finance article, confuses people. If the picture needs explaining, choose another.
-- **Be dramatic.** Choose an unusual viewpoint (low, from above, very close, over a shoulder), big differences in size, strong light, and weather or a time of day that sets a mood.
-- **Avoid the stock picture of the field**, such as a glowing line over a chart, a light bulb, a handshake, a target, a rocket, floating coins or a stack of icons. If a chart is what explains the text, make it part of a scene or give it real depth, and show the exact thing the text describes.
-- **One main subject,** recognisable in a second and large in the frame, with at least 5 supporting details that tell more of the story.
-- **Vary it.** The images of one article differ in subject, place, layout, viewpoint and time of day.
-- **A redo is a new idea.** Never send the same prompt again. Change the subject, the place and the viewpoint.
+- **Show what the article is about,** not its field. For weekend gap risk, that is a price chart broken in two by a dark weekend, not a generic chart. Say the article's point in one sentence, then draw that sentence.
+- **One main subject,** half to two thirds of the frame high, with 2 to 4 supporting things that tell the rest. More than that turns to clutter at small sizes.
+- **Choose what draws well:** charts, screens, documents, buildings, streets, roads, bridges, doors, windows, weather, water, hills, tools, vehicles, clocks and calendars inside a setting. Avoid faces, hands, crowds and animals. If a person is needed, use one small simple figure seen from behind.
+- **Give it contrast:** calm against broken, day against night, before against after, big against small.
+- **Stay in the reader's world.** Use things that belong to this business and its customers. A comparison from another world, such as cooking for a finance article, confuses people.
+- **Avoid the stock picture of the field,** such as a light bulb, a handshake, a target, a rocket, floating coins or a stack of icons.
+- **Vary it.** The images of one article share the colours and style, but differ in subject, layout and scale.
+- **A redo is a new idea.** Never send the same prompt again. Change the subject, the place and the layout.
 
-The prompt names the place, the main subject and what it is doing, at least 5 supporting details, where each thing sits, the viewpoint, the light and time of day, 4 to 6 colours and the mood.
+The prompt names the main subject and what is happening to it, the 2 to 4 supporting things, where each one sits as a share of the frame, which side the light comes from, 5 or 6 colours as hex codes with what each is for, and the mood.
 
 ## Draw it well
 
-For pictures drawn with code. Work on a large canvas, at least 1,200 units wide, even if the file is shown smaller. A rich picture takes a lot of code: 18,000 to 30,000 characters is normal, and under 12,000 is almost always too plain. Save space with `<defs>`, `<use>` and patterns, so there is more to draw with.
+For pictures drawn with code. The style is flat editorial illustration: clean shapes, solid colours, confident composition. Never imitate a photo or a painting. Work on a canvas at least 1,200 units wide, even if the file is shown smaller. 5,000 to 9,000 characters is right: careful shapes matter, not the number of them.
 
-1. **At least 6 layers,** each in its own group, back to front: sky or wall with a gradient of 3 or more stops, far shapes, middle ground, main subject, supporting details, and something large and soft-edged close to the viewer that frames the picture.
-2. **Fill the frame.** Every part has something to look at, even if quiet: windows with lights in them, clouds, reflections, shelves, cables, plants, papers. A flat empty background is never finished. The part behind an overlay stays calm and dark or light enough, but still belongs to the same place, such as sky, wall or water with a soft gradient.
-3. **Build the subject from real parts,** 25 or more shapes. A laptop has a lid, bezel, screen content, screen glare, hinge, rows of keys and a visible thickness. Use curved paths, perspective and correct proportions, never a few plain rectangles and circles.
-4. **Dramatic light from one clear source,** such as a low sun, a screen or a lamp. It falls on everything: a bright edge on the side facing it, a dark side, light spilling on the floor, long soft shadows, and beams or haze in the air. Use blur filters for glow and shadow.
-5. **Depth:** overlap things, make far ones smaller, paler and hazier, use real perspective, and let front details run off the frame.
-6. **Colour with contrast:** the brand colours lead, but never fill everything. Add a warm light against a cool shade, or the other way round, and natural tones for skin, wood, paper and sky. Not only dark blue and green unless the user chose that.
-7. **Surface:** shiny things reflect, glass is see-through, wood has grain, paper has edges. A faint grain with feTurbulence can take away the flat look.
-8. **Every detail means something.** Rich is not messy: the main subject keeps the strongest contrast, and details grow quieter away from it. No scattered dots or lines.
-9. **Charts and diagrams** must be right: candles with bodies and wicks in believable, uneven sizes, and highs and lows where the text says they are.
-10. **People** have natural proportions, a believable pose, folds in their clothes and hair with shape, seen from behind or the side if faces would look odd.
+**Only solid colours and plain shapes.** Use `path`, `rect`, `circle`, `ellipse`, `polygon`, `line`, `polyline` and `g`, with colours as hex codes in plain attributes. Never use gradients, filters, blur, grain, masks, patterns, `<use>`, `<style>`, `style=""` or embedded images. Canva calls an SVG with them corrupted.
+
+1. **Plan the frame first.** Decide the horizon or base line, the box the main subject fills and the empty area that lets it stand out. Put the subject off centre unless symmetry is the idea. Every object stands on something or is clearly meant to float.
+2. **Background in 3 to 5 flat bands or large shapes** of close tones, such as a sky in steps, a low sun as one big circle, or hills in layers. It fills the whole frame and stays quieter than the subject. No tiny details in it.
+3. **Build the subject from 15 to 40 clean shapes** in correct proportion. Start from its outline, then add the parts that make it recognisable. Use smooth curves with few points, the same corner radius on like things, and repeats at even steps.
+4. **Light and shade as flat shapes.** Pick one light side. Give each main form 3 tones: light, middle and dark. Draw the shade as a hard-edged shape inside the form, and a flat shadow on the ground away from the light.
+5. **Depth from overlap and tone.** Near things are larger and stronger, far ones smaller and closer to the background colour. Let one large, dark, simple shape run off an edge at the front if the frame feels empty.
+6. **5 or 6 colours, plus lighter and darker tones of them.** The brand colours lead. Use one accent, on the thing that matters most and almost nowhere else. The subject must stand out from the background if the picture were grey.
+7. **Lines:** one or two widths, never thinner than 3 units in 1,200, with round ends.
+8. **Charts must be right:** candles share one time step and one body width, each wick passes through its body, each candle opens near the last close unless the point is a gap, and sizes vary naturally. Rising and falling candles use two clearly different colours. Grid lines are few and faint.
+9. **Leave things out.** No scattered dots, sparkles, floating rings or lines that mean nothing.
 
 By style:
-- **Illustration:** a full scene, as above.
-- **Infographic:** a clear structure of 2 to 5 parts with one reading direction. Each part is a small finished scene, not an icon in a box.
-- **Simple icons:** 1 to 3 large objects in one family, drawn with real volume, light and shadow, on a background with depth.
+- **Illustration:** a scene, as above.
+- **Infographic:** a clear structure of 2 to 5 parts of equal size with one reading direction. Each part shows one step with one simple drawing, on the same base line.
+- **Simple icons:** 1 to 3 large objects in one family, with the same corner radius, line width and light side, on a calm background with 1 large shape behind them.
 
-Then look at the finished picture at its real size. If it is plain, flat or empty, or the subject is not clear in a second, redraw it before sending.
+Before finishing, check the numbers: nothing important leaves the frame, parts that should touch do, and nothing covers the subject. Then look at the picture at its real size if you can, and correct only what is wrong.
 
 ## Make the files
 
 1. If the app has an image generator, use it with the prompt.
-2. If not, draw the image with code, such as HTML or SVG turned into a picture. Follow **Draw it well**. Make a polished illustration, not a photo. Add text only as the answers say. Numbers must come from the article.
+2. If not, draw the image with code, such as HTML or SVG turned into a picture. Follow **Draw it well**. Add text only as the answers say. Numbers must come from the article.
 3. If neither is possible, give the prompt alone and say in **To check** that the pictures still have to be made.
 
-Give the cover as an SVG file, so the user can add their own overlay by hand, and the 2 inside images as JPG at the exact size, under 100 KB. If the cover came from an image generator and cannot be a real SVG, give it as PNG and say so. Use another format if the user asks for one: SVG, JPG, PNG or WebP. Name each file after what it shows, lowercase and hyphenated, with the cover named after the slug. Look at every image before sending it, and fix anything cut off, unclear, off-brand or in the way of the overlay. Never copy an existing picture, logo or character.
+Give the cover as an SVG file, so the user can add their own overlay by hand, such as in Canva. Canva asks for SVG 1.1, 150 to 200 px wide and under 3 MB, with no gradients, textures or CSS and with text turned into shapes, so set `width="200"`, a height in the same proportion and `version="1.1"`, and keep the large `viewBox`. A cover with words on it is a PNG instead. Give the 2 inside images as JPG at the exact size, under 100 KB. If the cover came from an image generator and cannot be a real SVG, give it as PNG and say so. Use another format if the user asks for one: SVG, JPG, PNG or WebP. Name each file after what it shows, lowercase and hyphenated, with the cover named after the slug. Look at every image before sending it, and fix anything cut off, unclear, off-brand or in the way of the overlay. Never copy an existing picture, logo or character.
 
 Never put "for illustration purposes only", "illustrative", "sample", "AI-generated" or any similar disclaimer, caption or watermark on an image, or in its prompt, file name or alt text. Every prompt must also ask for no captions, disclaimers or watermarks.
 

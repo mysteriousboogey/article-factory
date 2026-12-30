@@ -3,7 +3,9 @@
 // which are copies of the skill's references, so change them there and never here.
 const FULL='Start to finish',OWN='Write with my keyword',FIND='Find keywords',IMAGES='Make images',DRAFT='Fix an article',GSC='Use my Search Console data';
 const PRODUCT='Product page keyword',TAB='Keyword Ideas',SHEETS='Google Sheets';
-const is=(...t)=>f=>t.includes(f.task),research=is(FULL,FIND),cover=is(FULL,OWN,IMAGES),several=f=>is(FULL,OWN)(f)&&+f.articles>1,ownBatch=f=>f.task===OWN&&several(f);
+const is=(...t)=>f=>t.includes(f.task),research=is(FULL,FIND),skipped=p=>(f.skip||[]).includes(p),off=p=>is(FULL,OWN)(f)&&skipped(p),cover=f=>is(FULL,OWN,IMAGES)(f)&&!off('Images'),several=f=>is(FULL,OWN)(f)&&+f.articles>1,ownBatch=f=>f.task===OWN&&several(f);
+// Everything is on unless the user unticks it. f.skip holds what is off. Internal links has its own saved setting.
+const LINKS_ON='Internal links',PARTS=[['Images','A cover and 2 inside images'],['FAQ','3 to 5 questions with answers'],['Metadata','SEO title, description, slug and the rest'],[LINKS_ON,'Links to your own pages. Kept for later articles too'],['Research','Looks up facts and sources first'],['Editing pass','A strict second read that rewrites weak parts'],['Final check','Reads every rule against the finished article']];
 const GROUPS=[
 ['What to make',[
  {id:'task',ask:'What do you want to do?',o:[[FULL,'Finds a keyword, then writes the article and makes the images'],[OWN,'Article and images for a keyword you already have'],[FIND,'Keyword research only'],[GSC,'Shows what to write and what to improve, without pages competing'],[IMAGES,'For an article you already have'],[DRAFT,'Paste an article, choose what stays, then fix it or its metadata']]}]],
@@ -28,6 +30,7 @@ const GROUPS=[
 ['Keyword sheet',[
  {id:'sheet',ask:'Keyword sheet?',o:[['Use my sheet','Avoids repeats and saves new keywords'],['No sheet','Repeats are not checked']],when:research},
  {id:'sheetLink',ask:'Google Sheet link',hint:'For a new sheet, open sheets.new and paste its link.',p:'https://docs.google.com/spreadsheets/d/...',when:f=>research(f)&&f.sheet==='Use my sheet'}]],
+['What to include',[{id:'skip',ask:'What should it include?',parts:true,hint:'Everything starts on. Untick what you do not need. Fewer parts finish sooner.',when:is(FULL,OWN)}]],
 ['Images',[
  {id:'overlay',ask:'Where does your cover overlay (logo and title) go?',o:[['No overlay'],['Left side'],['Right side'],['Bottom']],when:cover},
  {id:'coverText',ask:'Text on the cover?',o:[['No text'],['Article title'],['Short headline']],when:f=>cover(f)&&(!f.overlay||f.overlay==='No overlay')},
@@ -38,7 +41,7 @@ const GROUPS=[
  {id:'codes',ask:'Brand colour codes',p:'#0F3D2A, #B8F5D0',when:cover},
  {id:'imgNotes',ask:'Anything else for every image',p:'Always use a white background',rows:2,when:cover}]],
 ['Anything else?',[{id:'notes',ask:'Other numbers or instructions',p:'Type here',rows:3,when:f=>!!f.task&&f.task!==DRAFT&&f.task!==GSC}]]];
-const CHECK='Check your choices',SHORT={task:'Task',type:'Keyword type',mode:'How it runs',length:'Keyword length',sv:'Search volume (SV)',kd:'Keyword difficulty (KD)',sheet:'Keyword sheet',overlay:'Cover overlay',coverText:'Text on the cover',labels:'Text on inside images',style:'Image style',codes:'Colour codes',imgNotes:'Image notes',articles:'Articles',count:'Keywords for each article',colours:'Brand colours',size:'Image sizes',notes:'Notes'};
+const CHECK='Check your choices',SHORT={skip:'Included',task:'Task',type:'Keyword type',mode:'How it runs',length:'Keyword length',sv:'Search volume (SV)',kd:'Keyword difficulty (KD)',sheet:'Keyword sheet',overlay:'Cover overlay',coverText:'Text on the cover',labels:'Text on inside images',style:'Image style',codes:'Colour codes',imgNotes:'Image notes',articles:'Articles',count:'Keywords for each article',colours:'Brand colours',size:'Image sizes',notes:'Notes'};
 // Nothing is preselected or recommended. SKIPPED is what an unanswered optional question means.
 const DEFAULTS={},SKIPPED={length:'Mix of both',sv:'No preference',kd:'No preference',articles:'1',count:'1',overlay:'No overlay',coverText:'No text',labels:'No text',style:'Illustration',colours:"Use my website's colours",size:'Standard'};
 const val1=id=>clean(f[id])||SKIPPED[id]||'';
@@ -48,7 +51,7 @@ const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(t
 const btn=(text,onclick,className='')=>el('button',{type:'button',textContent:text,onclick,className});
 // ---------- look: icons and small movements
 const ICONS={[FULL]:'M4 19L15 8M13 6l5 5M18 3v3M21 6h-3M5 5v3M8 6.500H3M19 15v3M21 16.500h-4',[OWN]:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',[FIND]:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',[IMAGES]:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',[DRAFT]:'M6 3h8l5 5v13H6zM14 3v5h5M9 14l2 2 4-4',[GSC]:'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
- set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',ok:'M5 12.500l4.500 4.500L19 7.500',go:'M9 5l7 7-7 7',warn:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v5M12 16h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1',down:'M12 4v11M7 11l5 5 5-5M5 20h14',redo:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',page:'M6 3h8l5 5v13H6zM14 3v5h5','Keyword type':'M4 4h7l9 9-7 7-9-9zM8 8h.01','Your links':'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1','Keyword targets':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z','Keyword sheet':'M4 4h16v16H4zM4 10h16M10 4v16',Images:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01','Anything else?':'M4 5h16v11H9l-5 4z',link:'M9 5H5v14h14v-4M13 4h7v7M20 4l-9 9'};
+ set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',ok:'M5 12.500l4.500 4.500L19 7.500',go:'M9 5l7 7-7 7',warn:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v5M12 16h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1',down:'M12 4v11M7 11l5 5 5-5M5 20h14',redo:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',page:'M6 3h8l5 5v13H6zM14 3v5h5','Keyword type':'M4 4h7l9 9-7 7-9-9zM8 8h.01','Your links':'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1','Keyword targets':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z','Keyword sheet':'M4 4h16v16H4zM4 10h16M10 4v16','What to include':'M4 6l2 2 3-4M4 17l2 2 3-4M13 6h7M13 17h7',Images:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01','Anything else?':'M4 5h16v11H9l-5 4z',link:'M9 5H5v14h14v-4M13 4h7v7M20 4l-9 9'};
 const svg=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
 const icon=n=>{const t=document.createElement('template');t.innerHTML=svg(n);return t.content.firstChild};
 const ibtn=(n,text,onclick,c)=>{const b=btn(text,onclick,c);b.prepend(icon(n));return b};
@@ -73,7 +76,7 @@ const META_DEFAULTS={
 const META=Object.keys(META_DEFAULTS);
 let custom={},touched=false,siteName='';
 // Saved numbers can be lower than newer standard ones, so the order from, to, limit is kept
-const ms=m=>{const s={...META_DEFAULTS[m],...custom[m]};if(s.limit)s.to=Math.min(s.to,s.limit);if(s.to)s.from=Math.min(s.from,s.to);return s},metaOn=()=>META.filter(m=>ms(m).on);
+const ms=(m,saved)=>{const s={...META_DEFAULTS[m],...custom[m]};if(!saved&&off('Metadata'))s.on=false;if(s.limit)s.to=Math.min(s.to,s.limit);if(s.to)s.from=Math.min(s.from,s.to);return s},metaOn=()=>META.filter(m=>ms(m).on);
 // Keeps only known settings of the right kind that differ from the standard ones
 const trimMeta=o=>{const out={};for(const m of META)for(const[k,d]of Object.entries(META_DEFAULTS[m])){const v=o?.[m]?.[k];if(typeof v===typeof d&&v!==d&&(typeof d!=='number'||(Number.isInteger(v)&&v>0)))(out[m]??={})[k]=v}return out};
 // What follows the title in search, such as " | Example"
@@ -142,9 +145,11 @@ const linkNote=links=>links?.none||(Array.isArray(links)&&!links.length)?'\nThis
 const shown=x=>!x.when||x.when(f);
 const optHtml=(x,l,h,i)=>{const inp=`<input type="radio" name="${x.id}" id="${x.id}-${i}" value="${l}">`,dot=`<span class="dot">${svg('ok')}</span>`,text=`<span><b>${l}</b>${h?`<small>${h}</small>`:''}</span>`;
  return x.id==='task'?`<label>${inp}<span class="ic">${svg(l)}</span>${text}${dot}</label>`:h?`<label>${inp}${text}${dot}</label>`:`<label>${inp}<span>${l}</span></label>`};
+const partsBox=()=>PARTS.map(([p,h])=>el('label',{},el('input',{type:'checkbox',checked:p===LINKS_ON?!noLinks:!skipped(p),oninput:e=>e.stopPropagation(),onchange:e=>{dirty=true;if(p===LINKS_ON)setLinks(!e.target.checked);else f={...f,skip:e.target.checked?(f.skip||[]).filter(x=>x!==p):[...(f.skip||[]),p]};show();say('');keep()}}),el('span',{},el('b',{textContent:p}),el('small',{textContent:h})),el('span',{className:'dot'},icon('ok'))));
 const head=t=>`<h2 class="sr" tabindex="-1">${t}</h2>`;
 $('form').innerHTML='<nav id="rail" aria-label="Steps"><ol></ol><div class="bar"><i></i></div></nav>'+GROUPS.map(([t,fs])=>`<section class="card" data-n="${t}">${head(t)}<div class="fields">${fs.map(x=>{
  const tag=`<span class="tag" id="t-${x.id}">Optional</span>`,end=`${x.hint?`<p class="soft hint" id="h-${x.id}">${x.hint}</p>`:''}<p class="err" id="e-${x.id}" role="alert" hidden></p></fieldset>`;
+ if(x.parts)return`<fieldset id="w-${x.id}"><legend>${x.ask}${tag}</legend><div class="opts cards" id="parts"></div>${end}`;
  return x.o?`<fieldset id="w-${x.id}"><legend>${x.ask}${tag}</legend><div class="opts ${x.id==='task'?'list':x.o[0][1]?'cards':'seg n'+x.o.length}">${x.o.map(([l,h],i)=>optHtml(x,l,h,i)).join('')}</div>${end}`
  :`<fieldset id="w-${x.id}"><label class="ask" for="${x.id}">${x.ask}${tag}</label>${x.rows?`<textarea id="${x.id}" name="${x.id}" rows="${x.rows}" placeholder="${x.p}"></textarea>`:`<input type="text" id="${x.id}" name="${x.id}" placeholder="${x.p}" autocomplete="off"${/link|website|product/i.test(x.id)?' inputmode="url"':''}>`}${end}`}).join('')}</div></section>`).join('')+`<section class="card" data-n="${CHECK}">${head(CHECK)}<div id="review"></div></section>`;
 $('lead').after($('rail'));
@@ -168,7 +173,7 @@ const fail=(id,m)=>{if(stepOf(id)!==at)goTo(stepOf(id),at===CHECK);const e=$('e-
 const unfail=id=>{$('e-'+id).hidden=true;if($(id)){$(id).removeAttribute('aria-invalid');$(id).removeAttribute('aria-describedby')}};
 let now='form',onward=null; // onward: what the button under the metadata settings does, when they are a step
 const trail=[]; // finished screens, for Back
-const answer=x=>{const v=clean(f[x.id]);if(x.id==='gsc'&&v){const r=readGsc(v);return[`${r.queries.length.toLocaleString()} queries`,r.pairs?'With the page for each one':'Without the page for each one']}if(x.id==='article'&&v)return[`${v.slice(0,140)}${v.length>140?'...':''}`,`${v.split(/\s+/).length.toLocaleString()} words`];return v?[v]:SKIPPED[x.id]?[SKIPPED[x.id],'Default']:['Nothing added']};
+const answer=x=>{if(x.parts){const no=PARTS.map(p=>p[0]).filter(p=>p===LINKS_ON?noLinks:skipped(p));return no.length?[`Without ${no.join(', ')}`]:['Everything']}const v=clean(f[x.id]);if(x.id==='gsc'&&v){const r=readGsc(v);return[`${r.queries.length.toLocaleString()} queries`,r.pairs?'With the page for each one':'Without the page for each one']}if(x.id==='article'&&v)return[`${v.slice(0,140)}${v.length>140?'...':''}`,`${v.split(/\s+/).length.toLocaleString()} words`];return v?[v]:SKIPPED[x.id]?[SKIPPED[x.id],'Default']:['Nothing added']};
 const named=t=>t!=='Your links'?t:f.task===DRAFT?'Your article':f.task===GSC?'Your data':t;
 const show=()=>{const must=new Set(NEED.map(n=>n[0]).filter(id=>(id!=='website'||!noSite())&&(id!=='keyword'||f.task!==DRAFT)));
  for(const x of FIELDS){$('w-'+x.id).hidden=!shown(x);$('t-'+x.id).hidden=must.has(x.id);if(x.hintFor)$('h-'+x.id).hidden=x.hintFor!==f.task}
@@ -184,7 +189,7 @@ const show=()=>{const must=new Set(NEED.map(n=>n[0]).filter(id=>(id!=='website'|
   return el('div',{className:first?'part lead':'part'},el('span',{className:'ic'},icon(first?f.task:t)),el('h3',{textContent:first?f.task:named(t)}),b,
    !first&&given.length?el('dl',{},...given.map(([x,v,n])=>el('div',{className:v.length>60||v.includes('\n')?'long':''},el('dt',{textContent:SHORT[x.id]||x.ask}),el('dd',{},v,n?el('small',{textContent:n}):null)))):null,
    first?el('p',{className:'soft',textContent:fs[0].o.find(o=>o[0]===f.task)?.[1]||''}):empty.length?el('p',{className:'soft',textContent:'Left empty: '+empty.join(', ')}):null)}))};
-const fill=()=>{for(const x of FIELDS){if(x.o)for(const r of document.getElementsByName(x.id))r.checked=r.value===f[x.id];else $(x.id).value=f[x.id]||''}show()};
+const fill=()=>{for(const x of FIELDS){if(x.parts)$('parts').replaceChildren(...partsBox());else if(x.o)for(const r of document.getElementsByName(x.id))r.checked=r.value===f[x.id];else $(x.id).value=f[x.id]||''}show()};
 const say=t=>{$('msg').textContent=t||(now==='form'&&!$('start').disabled?left():'');bar()};
 const bar=()=>{document.querySelector('footer').hidden=!$('msg').textContent&&$('start').hidden&&$('stop').hidden};
 const keep=()=>{stash();window.claude?.hot?.snapshot(()=>({f,at,job:job&&job.text?{...job,images:[]}:null}))};
@@ -236,17 +241,19 @@ const step=(name,text='')=>{const l=[...$('steps').children],cur=l.find(x=>x.cla
  li.className='on';li.setAttribute('aria-current','step');cur?.removeAttribute('aria-current');li.querySelector('small').textContent=text;$('now').textContent=name;paint()};
 const note=t=>{const s=$('steps').querySelector('.on small');if(s)s.textContent=t};
 const STEPS=()=>f.task===IMAGES?['Planning the images','Drawing the images']:f.task===DRAFT?['Reading your article']:f.task===GSC?['Reading your Search Console data','Planning themes and articles','Checking for pages that compete']:[...(research(f)&&f.sheet==='Use my sheet'?['Reading your keyword sheet']:[]),...(research(f)?['Finding keywords']:[]),'Checking your website',...(f.task===FIND?[]:['Choosing a topic',...(several(f)?[]:WRITE_STEPS())])];
-const WRITE_STEPS=()=>[...(+val1('count')>1?['Finding related keywords']:[]),'Researching and planning','Writing the article','Editing the article','Checking and fixing','Final check','Planning the images','Drawing the images'];
+const WRITE_STEPS=()=>[...(+val1('count')>1?['Finding related keywords']:[]),...(off('Research')?[]:['Researching and planning']),'Writing the article',...(off('Editing pass')?[]:['Editing the article']),'Checking and fixing',...(off('Final check')?[]:['Final check']),...(off('Images')?[]:['Planning the images','Drawing the images'])];
 // Several can be ticked. Returns the numbers of the ones left on. A name can be [name, chip text, chip icon, chip look].
 const tick2=(title,lead,names,max)=>new Promise((ok,no)=>{
  ctl.signal.addEventListener('abort',()=>{$('choice').replaceChildren();no({code:'cancelled'})},{once:true});const on=new Set(max?[]:names.map((x,i)=>i)),use=btn('Use these',()=>{$('choice').replaceChildren();ok([...on].sort((a,b)=>a-b))},'main'),count=()=>{if(max){use.disabled=!on.size||on.size>max;use.textContent=on.size>max?`Choose ${max} at most`:`Use ${on.size}`}};count();
  $('choice').replaceChildren(el('div',{className:'card stack'},el('h2',{textContent:title}),el('p',{className:'soft',textContent:lead}),el('div',{className:'opts cards'},...names.map((x,i)=>el('label',{},el('span',{},el('input',{type:'checkbox',checked:!max,onchange:e=>{on[e.target.checked?'add':'delete'](i);count()}}),el('b',{textContent:[x].flat()[0]}),Array.isArray(x)?el('span',{className:'chips',style:'margin-top:8px'},chip(...x.slice(1))):null),el('span',{className:'dot'},icon('ok'))))),el('div',{className:'row'},use)));
  note('Waiting for your choice');$('choice').scrollIntoView({block:'nearest'})});
-const choose=(title,options,extra,lead)=>new Promise((ok,no)=>{
+// own: {ask, eg, button, value}. What the user types comes back as text instead of a number
+const ownBox=(own,end)=>{const box=el('input',{type:'text',id:'own',maxLength:200,autocomplete:'off',placeholder:own.eg,value:own.value||''}),send=()=>{const v=clean(box.value);v?end(v):box.focus()};box.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send()}};return el('div',{},el('label',{className:'ask',htmlFor:'own',textContent:own.ask}),box,el('div',{className:'row',style:'margin-top:10px'},btn(own.button,send,'main')))};
+const choose=(title,options,extra,lead,own)=>new Promise((ok,no)=>{
  const end=v=>{$('choice').replaceChildren();ok(v)};
  ctl.signal.addEventListener('abort',()=>{$('choice').replaceChildren();no({code:'cancelled'})},{once:true});
  const pack=(...k)=>el('div',{className:'card stack'},...k);
- $('choice').replaceChildren(pack(el('h2',{textContent:title}),...(lead?[el('div',{className:'soft'},lead)]:[]),...options.map((o,i)=>{const b=btn('',()=>end(i),'pick');b.append(el('span',{},o[0],el('small',{textContent:o[1]||''})),icon('go'));return b}),...(extra?[el('div',{className:'row'},ibtn('redo',extra,()=>end(-1)))]:[])));
+ $('choice').replaceChildren(pack(el('h2',{textContent:title}),...(lead?[el('div',{className:'soft'},lead)]:[]),...options.map((o,i)=>{const b=btn('',()=>end(i),'pick');b.append(el('span',{},o[0],el('small',{textContent:o[1]||''})),icon('go'));return b}),...(extra?[el('div',{className:'row'},ibtn('redo',extra,()=>end(-1)))]:[]),...(own?[ownBox(own,end)]:[])));
  note('Waiting for your choice');$('choice').scrollIntoView({block:'nearest'});enter($('choice').querySelectorAll('.pick'))});
 
 // ---------- asking Claude
@@ -285,7 +292,8 @@ Reply with only JSON: {"brand":"","industry":"the specific industry, such as CFD
  catch(e){if(['cancelled','not_granted','session_expired','sampling_disabled'].includes(e?.code)||e?.reason==='usage_limit')throw e}}
 const bizBrief=()=>{const b=biz();return b?`\n\nThe business, read from its own website: ${b.brand||host(f.website)}. Industry: ${b.industry}. Offers: ${b.offers||'not confirmed'}. Customers: ${b.customers||'not confirmed'}.${b.subjects.length?` They want to learn about: ${b.subjects.join(', ')}.`:''}
 Read every keyword in the sense it has in that industry, and keep every keyword, topic, heading and example useful to those customers. Ignore other meanings of the same words, even in searches the user pasted, unless the user's instructions ask for them.`:''};
-const brief=()=>'The user\'s choices:\n'+FIELDS.filter(x=>(shown(x)||(x.id==='notes'&&f.notes))&&!['article','sheetLink','gsc','more','count','articles','mains',...PICS].includes(x.id)).map(x=>`- ${x.ask} ${val1(x.id)||'(empty)'}`).join('\n')+bizBrief()+lane();
+const offNote=()=>{const no=['FAQ','Metadata'].filter(off);return no.length?`\n\nThe user left out: ${no.join(' and ')}. Write none and never report it as missing. This replaces every rule that asks for it, unless the task itself is the user asking for it.`:''};
+const brief=()=>'The user\'s choices:\n'+FIELDS.filter(x=>(shown(x)||(x.id==='notes'&&f.notes))&&!['article','sheetLink','gsc','more','count','articles','mains','skip',...PICS].includes(x.id)).map(x=>`- ${x.ask} ${val1(x.id)||'(empty)'}`).join('\n')+offNote()+bizBrief()+lane();
 // The website's own WordPress categories, if rules/categories.md lists them.
 const catLines=()=>{const h=host(f.website);for(const part of h?(rules.categories||'').split(/^## /m).slice(1):[]){const[name,...l]=part.split('\n');if(h===clean(name)||h.endsWith('.'+clean(name)))return l.filter(x=>/^\s*- /.test(x)).map(x=>x.replace(/^\s*- /,'').trim())}return[]};
 const siteCats=()=>catLines().map(x=>x.replace(/\s*\(always\)$/,''));
@@ -456,11 +464,11 @@ function keywordView(r,sheet){
  screen(r,()=>keywordView(r,sheet));work.list={kind:'keywords',r,sheet,f:slim(f)};stash();
  const out=(href,text)=>{const a=el('a',{href,target:'_blank',rel:'noopener noreferrer',textContent:text});return a},path=u=>{try{const x=new URL(u);return decodeURIComponent(x.pathname+x.search)}catch{return u}};
  const pagesOf=k=>k.urls?.length?el('ul',{className:'pages'},...k.urls.map(u=>el('li',{},/^https?:/i.test(u)?out(u,path(u)):u))):null;
- const bag=basket(l=>withPics('Write these',()=>launch(l)));
+ const bag=basket(l=>withParts('Write these',()=>launch(l)));
  const saveBtn=r.unsaved.length?ibtn('ok','Save to my sheet',()=>go(async()=>{const s=await openSheet();if(!s)return keywordView(r,sheet);const had=new Set([...s.words].map(sig));const fresh=r.unsaved.filter(k=>!had.has(sig(k.keyword))),dup=r.unsaved.length-fresh.length;sheet=s;if(fresh.length)await store(r,s,fresh);else{r.saved='';r.unsaved=[]}if(dup)r.saved+=` ${dup} already in your sheet.`;r.saved=r.saved.trim();keywordView(r,s)},['Reading your keyword sheet']),'main'):null;
  $('result').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'Keywords'}),el('p',{className:'hint',textContent:r.saved}),el('p',{className:'soft hint',textContent:'Press Write this for one article, or tick Select on up to 5 to write them together. The app cannot see search volume, so check it in Ahrefs or Semrush.'}),
    el('div',{className:'tools',style:'margin:20px 0 0'},bag.button,saveBtn,copyBtn('Copy for Ahrefs or Semrush',()=>r.list.map(k=>k.keyword).join(',')),ibtn('redo','Find 10 more',()=>go(async()=>{const n=await findKeywords(sheet,[...r.list,...r.skipped].map(k=>k.keyword));keywordView({...n,list:[...r.list,...n.list],skipped:[...r.skipped,...n.skipped],unsaved:[...r.unsaved,...n.unsaved]},sheet)},['Finding keywords','Checking your website'])))),
-  el('section',{className:'card'},...r.list.map(k=>el('div',{className:'kw'},el('div',{},el('b',{textContent:k.keyword}),k.why?el('div',{className:'soft',textContent:k.why}):null,k.angle?el('div',{className:'soft',textContent:'New angle: '+k.angle}):null,el('div',{className:'chips'},k.intent?chip(k.intent):null,k.checked?chip(k.pages?`${many(k.pages,'page')} already`:'No page found',k.pages?'page':'ok',k.pages?'':'good'):chip('Website not checked','warn')),pagesOf(k),el('div',{className:'soft hint'},out(googleCheck(k.keyword),'See the site: search on Google'))),adder(bag,{keyword:k.keyword,more:[]},()=>withPics('Write this',()=>{f={...f,task:OWN,articles:'1',keyword:k.keyword,more:'',asked:'',mode:f.mode||'Let me pick'};fill();start()}))))),
+  el('section',{className:'card'},...r.list.map(k=>el('div',{className:'kw'},el('div',{},el('b',{textContent:k.keyword}),k.why?el('div',{className:'soft',textContent:k.why}):null,k.angle?el('div',{className:'soft',textContent:'New angle: '+k.angle}):null,el('div',{className:'chips'},k.intent?chip(k.intent):null,k.checked?chip(k.pages?`${many(k.pages,'page')} already`:'No page found',k.pages?'page':'ok',k.pages?'':'good'):chip('Website not checked','warn')),pagesOf(k),el('div',{className:'soft hint'},out(googleCheck(k.keyword),'See the site: search on Google'))),adder(bag,{keyword:k.keyword,more:[]},()=>withParts('Write this',()=>{f={...f,task:OWN,articles:'1',keyword:k.keyword,more:'',asked:'',mode:f.mode||'Let me pick'};fill();start()}))))),
   ...(r.skipped.length?[el('section',{className:'card'},el('h2',{textContent:'Skipped, already covered on your website'}),...r.skipped.map(k=>el('div',{className:'kw'},el('div',{},el('b',{textContent:k.keyword}),pagesOf(k)))))]:[]));view('result');enter($('result').children)}
 
 // ---------- Search Console export: what to write, what to improve, and where pages compete
@@ -539,14 +547,14 @@ async function moreSearches(out){
 function searchView(r){
  screen(r,()=>searchView(r));work.list={kind:'gsc',r,f:slim(f)};stash();for(const g of r.items)if(g.intent)intents.set(g.keyword,g.intent);const n=x=>Math.round(x).toLocaleString(),link=(u,t)=>el('a',{href:/^https?:/i.test(u)?u:'https://'+u,target:'_blank',rel:'noopener noreferrer',textContent:t||u});
  const asked=g=>[g.keyword,...g.also].slice(0,20).join('\n'),focus=g=>({theme:g.theme,keyword:g.keyword,intent:g.intent,also:g.also.slice(0,20),others:r.plan.filter(x=>x.keyword!==g.keyword&&!g.also.includes(x.keyword)&&sig(x.theme)===sig(g.theme)).slice(0,12)});
- const bag=basket(l=>withPics('Write these',()=>{f={...f,type:'Article keyword',product:''};launch(l,true)}));
+ const bag=basket(l=>withParts('Write these',()=>{f={...f,type:'Article keyword',product:''};launch(l,true)}));
  const SAY={write:['Write new','ok','good','No page with this intent was found on your website.'],improve:['Improve existing page','page','','You already have a page for this intent. A second one would compete with it.'],compete:['Pages may compete','warn','','2 or more of your pages serve this intent. Merge them into the main one and redirect the others, or give each a clearly different intent. Do not write another.'],unsure:['Check first','warn','','The search could not see your website for this, so "no page" cannot be trusted. Use the Google link below. If you find no page, press No page found.']};
  const line=(name,text)=>text?el('div',{},el('span',{className:'soft',textContent:name+': '}),text):null;
  const row=(g,i)=>{const s=SAY[g.verdict],b=g.verdict==='write'?writeIt(g):g.verdict==='improve'?improve(g):g.verdict==='unsure'?el('div',{className:'stack',style:'gap:8px'},again(g),btn('No page found',()=>{g.verdict='write';g.byHand=true;siteSeen.set(g.keyword,{pages:[],angle:'',checked:true});stash();searchView(r)})):null;return el('div',{className:'kw'},el('div',{className:'stack',style:'gap:6px'},el('b',{textContent:`Blog ${i+1}: ${g.title||g.keyword}`}),line('Content intent',[g.type,g.intent].filter(Boolean).join(': ')),line('Main keyword',g.keyword),line('Other target keywords',g.also.slice(0,8).join(', ')+(g.also.length>8?` and ${g.also.length-8} more`:'')),
    el('div',{className:'chips',style:'margin-top:4px'},chip(s[0],s[1],s[2]),chip(`${n(g.impressions)} impressions`),chip(`${n(g.clicks)} clicks`),g.position?chip(`Position ${g.position.toFixed(1)}`):null,done.includes(g.keyword)?chip('Written','ok','good'):null),el('div',{className:'soft',textContent:g.byHand?'You checked this yourself and found no page.':s[3]}),
    g.pages.length?el('ul',{className:'pages',style:'margin:0'},...g.pages.map((u,i)=>el('li',{},g.verdict==='compete'&&g.known?(i?'Competes: ':'Keep as the main page: '):'',link(u)))):null,g.verdict==='write'&&g.ranks.length?el('div',{className:'soft'},'Ranks now, so link from it to the new article: ',link(g.ranks[0].url)):null,el('div',{className:'soft'},link(googleCheck(g.keyword),'See the site: search on Google'))),b)};
  const themes=[...new Set(r.items.map(g=>sig(g.theme)))].map(k=>r.items.filter(g=>sig(g.theme)===k));
- const writeIt=g=>done.includes(g.keyword)?null:adder(bag,{keyword:g.keyword,more:g.also,focus:focus(g)},()=>withPics('Write this',()=>{f={...f,task:OWN,articles:'1',type:'Article keyword',product:'',more:'',keyword:g.keyword,asked:asked(g),focus:focus(g),mode:f.mode||'Let me pick'};fill();start()}));
+ const writeIt=g=>done.includes(g.keyword)?null:adder(bag,{keyword:g.keyword,more:g.also,focus:focus(g)},()=>withParts('Write this',()=>{f={...f,task:OWN,articles:'1',type:'Article keyword',product:'',more:'',keyword:g.keyword,asked:asked(g),focus:focus(g),mode:f.mode||'Let me pick'};fill();start()}));
  const again=g=>btn('Check again',()=>go(async()=>{siteSeen.delete(g.keyword);r.items.splice(r.items.indexOf(g),1);const rest=r.todo;r.todo=[g];try{await moreSearches(r)}catch(e){if(!r.items.includes(g))r.items.push(g);throw e}finally{r.todo=rest}searchView(r)},['Checking for pages that compete']));
  const improve=g=>btn('Improve this page',()=>{f={...f,task:DRAFT,keyword:g.keyword,asked:asked(g),focus:focus(g),more:'',article:'',notes:''};at='Your links';editing=false;fill();view('form');say('Open the page, copy the whole article and paste it here.')});
  $('result').replaceChildren(...[el('section',{className:'hero'},el('h2',{className:'title',textContent:'What to do with your rankings'}),el('p',{className:'hint',textContent:'Each blog has its own intent and its own keywords. New ones are only suggested where your website has no page for that intent. Tick Select on up to 5 to write them together.'}),
@@ -557,6 +565,20 @@ function searchView(r){
  view('result');enter($('result').children)}
 
 // ---------- topic
+// A topic the user typed: polished, then put through the same website check as every keyword. why: what speaks against it, empty if nothing does
+async function ownTopic(idea,keyword){
+ note('Checking your topic');let x=null;
+ try{x=await askJson(['topic'],`The user typed their own topic for an article about the keyword "${keyword}" on ${f.website}: ${JSON.stringify(idea)}
+Keep their idea, reader and intent. Polish the title only if it needs it: correct the spelling and grammar and word it as a clear article title. If it is already good, return it unchanged. Never swap it for another topic. Then judge it by the rules for topics in "3. Topic box", except the website check, which the app runs next.
+Reply with only JSON: {"title":"","angle":"one line","search":"2 to 6 words someone would type into Google to find this article","fits":true if the company's own customers would read it,"matches":true if it suits someone searching the keyword${f.type===PRODUCT?' and leads naturally to the product':''}}`)}
+ catch(e){if(FATAL.includes(e?.code))throw e}
+ const title=clean(x?.title)||idea,own={title,angle:clean(x?.angle)||title,fits:x?.fits!==false,pages:[],checked:false,why:[]};
+ // The keyword itself was checked without this topic's intent, so it needs a phrase of its own
+ let key=(clean(x?.search)||title).toLowerCase();if(key===keyword.toLowerCase())key=title.toLowerCase();if(key!==keyword.toLowerCase())siteSeen.delete(key);
+ intents.set(key,`${title}: ${own.angle}`);await checkSite([key]);const s=siteSeen.get(key);own.checked=!!s?.checked;own.pages=(s?.pages||[]).filter(u=>norm(u)!==norm(f.product));
+ if(own.pages.length)own.why.push(`Your website already covers it, so the two would compete.${s.angle?` An angle those pages do not cover: ${s.angle}`:''}`);
+ if(!own.fits)own.why.push('It has little to do with your business.');if(x?.matches===false)own.why.push(`It does not suit people searching "${keyword}".`);if(!x)own.why.push('It could not be judged this time.');
+ return own}
 async function findTopic(keyword,shownBefore=[],canBack){
  keyword=clean(keyword);const key=keyword.toLowerCase();const ran=[...$('steps').children].some(x=>x.dataset.n==='Checking your website'&&x.className);
  if(!ran||!siteSeen.get(key)?.checked)step('Checking your website','Learning what your business does and what is already published');await Promise.all([learnBusiness(),checkSite([key])]);
@@ -571,11 +593,17 @@ Reply with only JSON: {"topics":[{"title":"","angle":"one line","fits":true}],"l
  r.links=(r.links||[]).filter(l=>host(l.url)===host(f.website));
  r.existing=known.pages;r.checked=!!known.checked;
  if(f.mode==='Let me pick'||shownBefore.length){
-  const n=r.existing?.length;const i=await choose('Pick one topic',[...topics.map(t=>[t.title,t.angle]),...(canBack?[['Back to the keywords','Pick a different keyword']]:[])],'Refresh topics',el('div',{className:'stack',style:'gap:8px'},el('div',{},b?`Matched to your business: ${b.industry}.`:'Your industry could not be confirmed from your website, so check that these fit.',r.offTopic?' This keyword has little to do with it, so consider another one.':''),
-    el('div',{},n?`Your website already has ${many(n,'page')} about this keyword. These topics take a different angle:`:r.checked?'Checked for keyword cannibalisation: no page mainly about this keyword was found on your website.':'Your website could not be checked for pages that compete.'),n?el('ul',{className:'pages',style:'margin:0'},...r.existing.map(u=>el('li',{},el('a',{href:/^https?:/i.test(u)?u:'https://'+u,target:'_blank',rel:'noopener noreferrer',textContent:u})))):null,
-    r.leftOut.length?el('div',{},'Not used, because they are about a different subject: '+r.leftOut.join(', ')):null));
-  if(i<0)return findTopic(keyword,[...shownBefore,...topics.map(t=>t.title+': '+t.angle)],canBack);if(i===topics.length)return null;
-  r.topic=topics[i]}else r.topic=topics[0];
+  const n=r.existing?.length,links=l=>el('ul',{className:'pages',style:'margin:0'},...l.map(u=>el('li',{},el('a',{href:/^https?:/i.test(u)?u:'https://'+u,target:'_blank',rel:'noopener noreferrer',textContent:u}))));let own=null,typed='';
+  while(!r.topic){
+   const list=[...(own?[['Use my topic anyway',own.title,'own']]:[]),...topics.map(t=>[t.title,t.angle,t]),...(canBack?[['Back to the keywords','Pick a different keyword','back']]:[])];
+   const i=await choose('Pick one topic',list,'Refresh topics',el('div',{className:'stack',style:'gap:8px'},own?el('div',{role:'alert'},el('b',{textContent:`Your topic "${own.title}" was not used yet. `}),own.why.join(' '),own.pages.length?links(own.pages):null):null,el('div',{},b?`Matched to your business: ${b.industry}.`:'Your industry could not be confirmed from your website, so check that these fit.',r.offTopic?' This keyword has little to do with it, so consider another one.':''),
+    el('div',{},n?`Your website already has ${many(n,'page')} about this keyword. These topics take a different angle:`:r.checked?'Checked for keyword cannibalisation: no page mainly about this keyword was found on your website.':'Your website could not be checked for pages that compete.'),n?links(r.existing):null,
+    r.leftOut.length?el('div',{},'Not used, because they are about a different subject: '+r.leftOut.join(', ')):null),{ask:'Or type your own topic',eg:'Such as: how to protect a swing trade over the weekend',button:'Check and use my topic',value:typed});
+   if(typeof i==='string'){typed=i;own=await ownTopic(i,keyword);if(own.why.length)continue}
+   else if(i<0)return findTopic(keyword,[...shownBefore,...topics.map(t=>t.title+': '+t.angle)],canBack);
+   else if(list[i][2]==='back')return null;
+   else if(list[i][2]!=='own'){r.topic=list[i][2];break}
+   r.topic={title:own.title,angle:own.angle};r.offTopic=!own.fits;r.checked=own.checked;r.existing=[...new Set([...r.existing,...own.pages])]}}else r.topic=topics[0];
  note(r.topic.title);return r}
 
 // ---------- article
@@ -685,7 +713,7 @@ function checks(a){ // the countable part of "Check and fix"
  if(share<30)out.push(`${SOFT} in ${share.toFixed(1)}% of sentences. Target 30%, so link about ${Math.ceil(said.length*.32)-linked} more to the one before with because, so, but, for example, then or similar, only where it reads naturally.`);
  for(let i=2;i<ss.length;i++){const w=j=>low(words(ss[j])[0]);if(w(i)&&w(i)===w(i-1)&&w(i)===w(i-2)){out.push(`3 sentences in a row start with "${w(i)}": "${ss[i-2].slice(0,50)}..."`);i+=2}}
  let run=0;for(const e of d.children){if(/^H[23]$/.test(e.tagName))run=0;else if((run+=words(plain(e)).length)>350){out.push(`Over 350 words without a subheading, near "${plain(e).slice(0,40)}..."`);run=0}}
- if(a.faq.length<3||a.faq.length>5)out.push(`There are ${a.faq.length} FAQ questions. Use 3 to 5.`);
+ if(!off('FAQ')&&(a.faq.length<3||a.faq.length>5))out.push(`There are ${a.faq.length} FAQ questions. Use 3 to 5.`);
  const cats=siteCats(),free=m=>ms(m).on&&!clean(ms(m).fixed),bad=cats.length?[...new Set(['Category','Primary category'].filter(free).flatMap(m=>splitCats(a.meta[m])))].filter(c=>!cats.includes(c)):[];
  if(bad.length)out.push(`Not a category on the website: ${bad.join(', ')}. Choose from the website's list.`);
  a.words=n;return out}
@@ -752,7 +780,7 @@ Reply with only JSON: {"problems":[{"rule":"the rule that is broken, in a few pl
  note(a.failed.length?`${a.failed.length} left, listed in To check`:'Everything matches the rules');return a}
 // After the user changes something. A run that made only metadata is not judged on its article.
 const rescan=(j,a)=>j.same?metaChecks(a,(a.meta['Focus keyphrase']||'').toLowerCase()):checks(a);
-const noName=a=>{if(a.meta[TITLE]&&ms(TITLE).name!==NONE&&!tail())a.check.push('The website name was not found, so the SEO title was counted without it. Add the name in Settings.')};
+const noName=a=>{if(ms(TITLE).on&&a.meta[TITLE]&&ms(TITLE).name!==NONE&&!tail())a.check.push('The website name was not found, so the SEO title was counted without it. Add the name in Settings.')};
 const FATAL=['cancelled','rate_limited','not_granted','session_expired','sampling_disabled'];
 const aboutArticle=(keyword,t)=>`Keyword and focus keyphrase, used exactly: ${keyword}
 Topic: ${t.topic.title}. Angle: ${t.topic.angle}
@@ -778,15 +806,15 @@ ${plan?`The research and plan behind it, the only source for new facts:\n${JSON.
  catch(e){if(FATAL.includes(e?.code))throw e;a.check.push('The editing step could not be finished, so this is the first draft. Read it closely.');return a}}
 async function write(keyword,t,from){ // from: a run that was stopped. Its finished steps are not done again.
  const cp=from||{keyword,t,f:slim(f)};if(from)aim=copy(from.aim)||null;else{await relate(keyword,t);cp.aim=copy(aim)}work.run=cp;stash();const mark=(k,v)=>{cp[k]=copy(v);stash()};
- if(t.biz)bizSeen.set(host(f.website),t.biz);siteName=clean(t.brand);if(!('plan'in cp))mark('plan',await investigate(keyword,t));const plan=cp.plan;
+ if(t.biz)bizSeen.set(host(f.website),t.biz);siteName=clean(t.brand);if(!('plan'in cp))mark('plan',off('Research')?null:await investigate(keyword,t));const plan=cp.plan;
  const links=noLinks?[]:[...t.links.map(l=>l.url),...(f.type===PRODUCT&&f.product?[f.product]:[])];
  let a,cut=cp.cut;if(cp.draft)a=copy(cp.draft);else{step('Writing the article');a=parse(await askText(['article','write'],`Do "3. Write": write the whole article and metadata.
 ${aboutArticle(keyword,t)}${plan?`Research and plan. Follow the plan and use the facts that help. Under CHECK, list every researched figure you used with its source, and each H2 that came from "searches" with where it was seen:\n${JSON.stringify(plan)}\n`:''}${links.length?`Confirmed internal links, the only URLs you may use: ${JSON.stringify(t.links)}
 Every link is indirect: put it on words a sentence about the topic already needs, and never tell the reader to go to a page`:linkNote(links)}
 ${FORMAT()}`,false,writing()));
- const c=tidy(a.html,links);cut=cp.cut=c.cut;a.html=c.html;a.meta['Focus keyphrase']=keyword;if(!plan)a.check.push('The research step could not be finished, so the facts in this article were not looked up. Check them all.');mark('draft',a)}
- if(cp.edited)a=copy(cp.edited);else{a=await polish(a,links,plan,t);mark('edited',a)}if(noLinks)a.html=tidy(a.html,links).html;a.meta['Focus keyphrase']=keyword;
- a=settle(addAlways(await checkAndFix(settle(a),links)));a.meta['Focus keyphrase']=keyword;a=await finalScan(a,links);noName(a);
+ const c=tidy(a.html,links);cut=cp.cut=c.cut;a.html=c.html;if(off('FAQ'))a.faq=[];a.meta['Focus keyphrase']=keyword;if(!plan)a.check.push(`The research step ${off('Research')?'was left out':'could not be finished'}, so the facts in this article were not looked up. Check them all.`);mark('draft',a)}
+ if(cp.edited)a=copy(cp.edited);else{if(!off('Editing pass'))a=await polish(a,links,plan,t);mark('edited',a)}if(noLinks)a.html=tidy(a.html,links).html;a.meta['Focus keyphrase']=keyword;
+ a=settle(addAlways(await checkAndFix(settle(a),links)));a.meta['Focus keyphrase']=keyword;if(!off('Final check'))a=await finalScan(a,links);if(off('FAQ'))a.faq=[];noName(a);
  if(t.given?.length)a.check.push(`Your website already has a page about these keywords you added, so this article may compete with it: ${t.given.join('; ')}`);if(t.unseen?.length)a.check.push(`Your website could not be checked for these keywords. Search Google for them with site: before you publish: ${t.unseen.join(', ')}`);
  if(t.taken?.length)a.check.push(`Not targeted, because your website already has a page about them: ${t.taken.join(', ')}`);if(t.short)a.check.push(`${t.short} fewer keyword(s) than you asked for: no more were found that fit this article.`);
  if(cut&&!noLinks)a.check.push(`${cut} link(s) that were not confirmed or were repeated were removed.`);
@@ -812,15 +840,42 @@ Reply with only JSON: {"keyphrase":"","brand":"","coloursConfirmed":false,"image
 Slug: ${a.meta?.Slug||'(work it out)'}\nKeyphrase: ${j.keyword||'(work it out)'}\n<article>\n${a.title||''}\n${a.html.slice(0,60000)}\n</article>`);
  const list=(r.images||[]).slice(0,3);if(list.length<3)throw{code:'noimages'};
  if(!r.coloursConfirmed&&!clean(f.codes)&&val1('colours').startsWith('Use'))a.check.push('Image colours: your website\'s exact colours could not be confirmed. Add the colour codes in Image settings and redo the images if they are off.');
- return list.map((m,n)=>({file:clean(m.file).replace(/\.\w+$/,'').replace(/[^a-z0-9-]+/gi,'-').toLowerCase()+(n?'.jpg':'.svg'),type:n?'jpg':'svg',placement:n?clean(m.placement):'Featured image',alt:n?clean(m.alt):[j.keyword||clean(r.keyphrase),clean(r.brand)].filter(Boolean).join(' - '),idea:clean(m.idea),tried,prompt:clean(m.prompt),size:n?i:c,words:(n?pic('labels')==='No text':pic('coverText')==='No text')?[]:!n&&pic('coverText')==='Article title'&&a.title?[a.title]:(Array.isArray(m.words)?m.words:[]).map(clean).filter(Boolean).slice(0,n?6:1)}))}
+ const coverType=pic('coverText')==='No text'?'.svg':'.png'; // Canva wants text as shapes, which a browser cannot make, so a cover with words is a PNG
+ return list.map((m,n)=>({file:clean(m.file).replace(/\.\w+$/,'').replace(/[^a-z0-9-]+/gi,'-').toLowerCase()+(n?'.jpg':coverType),type:n?'jpg':coverType.slice(1),placement:n?clean(m.placement):'Featured image',alt:n?clean(m.alt):[j.keyword||clean(r.keyphrase),clean(r.brand)].filter(Boolean).join(' - '),idea:clean(m.idea),tried,prompt:clean(m.prompt),size:n?i:c,words:(n?pic('labels')==='No text':pic('coverText')==='No text')?[]:!n&&pic('coverText')==='Article title'&&a.title?[a.title]:(Array.isArray(m.words)?m.words:[]).map(clean).filter(Boolean).slice(0,n?6:1)}))}
+// Canva refuses SVGs with filters, gradients, textures or CSS (canva.com/help/upload-formats-requirements), so a drawing is kept to plain shapes with plain attributes
+const plainColour=(()=>{let x;return v=>{x??=el('canvas').getContext('2d',{willReadFrequently:true});x.fillStyle='#010203';x.fillStyle=v;if(x.fillStyle==='#010203')return null;x.clearRect(0,0,1,1);x.fillRect(0,0,1,1);const[r,g,b,a]=x.getImageData(0,0,1,1).data;return{hex:'#'+[r,g,b].map(n=>n.toString(16).padStart(2,'0')).join(''),a:+(a/255).toFixed(3)}}})();
+function flatten(d){
+ const s=d.documentElement,XL='http://www.w3.org/1999/xlink',ref=e=>(e.getAttribute('href')||e.getAttributeNS(XL,'href')||'').trim(),byId=id=>[...d.querySelectorAll('[id]')].find(e=>e.id===id),idIn=v=>/url\(\s*["']?#([^"')]+)/.exec(v||'')?.[1];
+ // CSS becomes attributes: style sheets first, then style="", as a browser would apply them
+ for(const e of d.querySelectorAll('style')){try{const c=new CSSStyleSheet();c.replaceSync(e.textContent);for(const q of c.cssRules)if(q.style)for(const t of d.querySelectorAll(q.selectorText))for(const p of q.style)t.setAttribute(p,q.style.getPropertyValue(p))}catch{}}
+ for(const e of d.querySelectorAll('[style]')){for(const p of e.style)e.setAttribute(p,e.style.getPropertyValue(p));e.removeAttribute('style')}
+ // Copies become real shapes. shortcut: 500 at most, raise it if a drawing ever needs more
+ for(let n=0,u;n<500&&(u=d.querySelector('use'));n++){const t=byId(ref(u).slice(1));if(!t||t.contains(u)){u.remove();continue}
+  const g=d.createElementNS(s.namespaceURI,'g'),c=t.cloneNode(true);c.removeAttribute('id');for(const a of u.attributes)if(!/^(x|y|width|height|id|href|xlink:href|xmlns.*)$/.test(a.name))g.setAttribute(a.name,a.value);
+  const x=parseFloat(u.getAttribute('x'))||0,y=parseFloat(u.getAttribute('y'))||0;if(x||y)g.setAttribute('transform',`${u.getAttribute('transform')||''} translate(${x} ${y})`.trim());
+  if(c.localName==='symbol'){const vb=(c.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number),w=parseFloat(u.getAttribute('width')),h=parseFloat(u.getAttribute('height')),k=vb.length===4&&(w||h)?Math.min((w||Infinity)/vb[2],(h||Infinity)/vb[3]):1,q=d.createElementNS(s.namespaceURI,'g');if(vb.length===4)q.setAttribute('transform',`scale(${k}) translate(${-vb[0]} ${-vb[1]})`);q.append(...c.childNodes);g.append(q)}else g.append(c);u.replaceWith(g)}
+ d.querySelectorAll('use').forEach(e=>e.remove());
+ // A blur or grain without its filter would be a hard blob, so it goes. Anything else only loses the effect
+ for(const e of d.querySelectorAll('[filter]')){const t=byId(idIn(e.getAttribute('filter')));if(t?.querySelector('feGaussianBlur,feTurbulence')&&!t.querySelector('feMerge,feComposite,feBlend,feOffset'))e.remove();else e.removeAttribute('filter')}
+ // A gradient or pattern becomes its middle colour
+ const solid=(v,deep=0)=>{const t=byId(idIn(v));if(!t||deep>4)return null;if(t.localName==='pattern'){const c=[...t.querySelectorAll('[fill]')].map(e=>e.getAttribute('fill')).find(c=>c!=='none');return c?/^url/.test(c)?solid(c,deep+1):{c,o:1}:null}
+  const l=[...t.querySelectorAll('stop')];if(!l.length)return ref(t)?solid(`url(${ref(t)})`,deep+1):null;const m=l[l.length>>1],o=l.reduce((n,x)=>n+(parseFloat(x.getAttribute('stop-opacity')??1)),0)/l.length;return{c:m.getAttribute('stop-color')||'#000',o}};
+ for(const e of s.querySelectorAll('*'))for(const p of ['fill','stroke']){let v=e.getAttribute(p);if(!v||/^(none|currentcolor|inherit|context-)/i.test(v))continue;let o=1;
+  if(/^url/i.test(v)){const c=solid(v);if(!c){e.setAttribute(p,'none');continue}v=c.c;o=c.o}
+  const c=plainColour(v);if(!c)continue;o*=c.a;e.setAttribute(p,c.hex);if(o<1)e.setAttribute(p+'-opacity',+(o*(parseFloat(e.getAttribute(p+'-opacity')??1))).toFixed(3))}
+ d.querySelectorAll('style,script,filter,linearGradient,radialGradient,pattern,mask,symbol,image,metadata,foreignObject,animate,animateTransform,animateMotion,set').forEach(e=>e.remove());
+ for(const e of s.querySelectorAll('*'))for(const a of [...e.attributes])if(/^(mask|class|mix-blend-mode|isolation|backdrop-filter|paint-order|vector-effect|data-.*|aria-.*|role)$/.test(a.name))e.removeAttribute(a.name);
+ d.querySelectorAll('defs').forEach(e=>{if(!e.children.length)e.remove()});return d}
+// The file Canva gets: SVG 1.1 and 200 px wide, the most its rules allow. A vector scales to any size, so nothing is lost
+const svgFile=(svg,[w,h])=>{const d=flatten(new DOMParser().parseFromString(svg,'image/svg+xml')),s=d.documentElement;s.setAttribute('version','1.1');s.setAttribute('width',200);s.setAttribute('height',+(200*h/w).toFixed(2));return'<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(d)};
 const TYPES={svg:'image/svg+xml',jpg:'image/jpeg',png:'image/png',webp:'image/webp'};
 function cleanSvg(svg,[w,h]){
  const d=new DOMParser().parseFromString(/xmlns=/.test(svg)?svg:svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml'),s=d.documentElement;if(s.nodeName!=='svg'||d.querySelector('parsererror'))throw{code:'badsvg'};
  for(const e of [...d.querySelectorAll('*')]){if(/^(script|foreignObject|iframe)$/i.test(e.localName)){e.remove();continue}for(const a of [...e.attributes])if(/^on/i.test(a.name)||(/href$/i.test(a.name)&&!/^(#|data:image\/)/i.test(a.value.trim())))e.removeAttribute(a.name)}
- if(!s.getAttribute('viewBox'))s.setAttribute('viewBox',`0 0 ${parseFloat(s.getAttribute('width'))||w} ${parseFloat(s.getAttribute('height'))||h}`);s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('preserveAspectRatio','xMidYMid slice');
+ if(!s.getAttribute('viewBox'))s.setAttribute('viewBox',`0 0 ${parseFloat(s.getAttribute('width'))||w} ${parseFloat(s.getAttribute('height'))||h}`);s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('preserveAspectRatio','xMidYMid slice');flatten(d);
  return new XMLSerializer().serializeToString(d)}
 async function render(svg,[w,h],type){
- if(type==='svg')return new Blob([svg],{type:TYPES.svg});
+ if(type==='svg')return new Blob([svgFile(svg,[w,h])],{type:TYPES.svg});
  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode().catch(()=>{throw{code:'badsvg'}});
  const c=el('canvas',{width:w,height:h}),x=c.getContext('2d');if(type==='jpg'){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(img,0,0,w,h);
  for(let q=.92;;q-=.08){const b=await new Promise(r=>c.toBlob(r,TYPES[type],q));if(!b||b.type!==TYPES[type])throw{code:'badformat'};if(type==='png'||b.size<1e5||q<.3)return b}}
@@ -838,13 +893,13 @@ function wordProblems(svg,m){
 // How far apart two drawings look, from 0 (the same) to 255
 async function apartBy(p,q,size){const px=async s=>{const b=await render(s,size,'png'),i=new Image(),u=URL.createObjectURL(b);i.src=u;await i.decode();URL.revokeObjectURL(u);const c=el('canvas',{width:48,height:32}),x=c.getContext('2d');x.drawImage(i,0,0,48,32);return x.getImageData(0,0,48,32).data};
  try{const[a,b]=[await px(p),await px(q)];let n=0;for(let i=0;i<a.length;i++)if(i%4<3)n+=Math.abs(a[i]-b[i]);return n/(48*32*3)}catch{return 255}}
-// Claude looks at the finished picture, as the user will see it, and improves it once. The first drawing stays if that fails.
+// Claude looks at the finished picture once and sends small edits, never the whole drawing again. The first drawing stays if that fails.
 async function refine(m){
- if(!canSee)return;const was=m.svg,before=wordProblems(was,m).length;
- try{const r=await sample(prompt(['images'],`The attached picture is how the SVG below looks now. Judge it as a strict art director, using "Draw it well": is the main subject clear at a glance at ${m.size.join(' x ')} px, is it well drawn and in proportion, does it have depth and dramatic light, is the frame filled with a real place, and is anything clumsy, floating, cut off, muddy or generic?
-Then return the whole improved SVG, with the same viewBox. Fix what is weak, redraw a poor subject completely and keep what already works. Keep the idea, the colours and the words on it. The most common fault is that it is too simple and boring: an object on an empty background, flat light, too few details. If so, build a full scene around it with more layers, light, shadow and detail.${was.length<12000?' This one is too short to be rich, so do that now.':''} Self-contained, up to 32,000 characters. Only if it would already stop someone scrolling, reply with only the word KEEP.
-${picBrief()}\nPlacement: ${m.placement}\nPrompt: ${m.prompt}\nWords on it: ${m.words.length?m.words.map(w=>`"${w}"`).join(', '):'none, so add none'}\n\n${was}`),{...opts(false),images:[await render(was,artboard(m),'png')]});
-  if(r.truncated)return;await useSvg(m,r.text);if(wordProblems(m.svg,m).length>before)throw 0}
+ const bad=wordProblems(m.svg,m);if(!canSee&&!bad.length)return;const was=m.svg;
+ try{const r=await sample(prompt(['images'],`${canSee?`The attached picture is how the SVG below looks now, at ${m.size.join(' x ')} px. Judge it as a strict art director, using "Draw it well": is the main subject clear in a second and in proportion, and is anything floating, cut off, overlapping by mistake, too faint or in the wrong place?`:'Fix the SVG below.'}${bad.length?`\nThe app measured these problems with the words, so fix them all: ${bad.join('; ')}.`:''}
+Reply with only JSON: {"edits":[{"find":"text copied exactly from the SVG, long enough to appear only once","replace":"the new text"}],"redraw":""}. Give at most 12 small edits, for real faults only. To add shapes on top, replace "</svg>". Use an empty list if it is already good. Only if the main subject cannot be recognised, leave "edits" empty and say in "redraw", in one line, what to draw differently.
+${picBrief()}\nPlacement: ${m.placement}\nPrompt: ${m.prompt}\nWords on it: ${m.words.length?m.words.map(w=>`"${w}"`).join(', '):'none, so add none'}\n\n${was}`),{...opts(false),...(canSee?{images:[await render(was,artboard(m),'png')]}:{})}),x=parseJson(r.text);
+  if(clean(x.redraw))await drawOnce(m,'',clean(x.redraw));else{const{t}=putEdits(was,x.edits);if(t===was)return;await useSvg(m,t)}if(wordProblems(m.svg,m).length>bad.length)throw 0}
  catch(e){if(FATAL.includes(e?.code))throw e;if(m.svg!==was){m.svg=was;await setFormat(m,m.type)}}}
 // A redo gets a new idea first. The old picture stays until the new one is finished.
 const FRESH=/\b(re-?do|re-?draw|re-?generate|re-?make|start (over|again)|try again|from scratch|(another|different|new|other) (one|image|picture|cover|drawing|idea|concept|design|version|illustration))\b/i;
@@ -869,12 +924,10 @@ async function changeImage(j,m,ask){
 const artboard=m=>{const k=Math.max(1,1200/m.size[0]);return m.size.map(v=>Math.round(v*k))};
 async function useSvg(m,t){const s=/<svg[\s\S]*<\/svg>/i.exec(t)?.[0];if(!s)throw{code:'badsvg'};const svg=cleanSvg(s,m.size);await render(svg,m.size,'jpg');m.svg=svg;await setFormat(m,m.type)}
 async function drawImage(m,change){
- m.words??=[];if(change)return drawOnce(m,change);await drawOnce(m);await refine(m);let bad=wordProblems(m.svg,m);
- if(bad.length){const was=m.svg;try{await drawOnce(m,`Fix the words on it: ${bad.join('; ')}.`);const left=wordProblems(m.svg,m);if(left.length>bad.length){m.svg=was;await setFormat(m,m.type)}else bad=left}catch(e){if(FATAL.includes(e?.code))throw e}}
- m.bad=bad}
-async function drawOnce(m,change){
+ m.words??=[];if(change)return drawOnce(m,change);await drawOnce(m);await refine(m);m.bad=wordProblems(m.svg,m)}
+async function drawOnce(m,change,avoid=''){
  const own=change&&/viewBox="[\d.-]+[ ,]+[\d.-]+[ ,]+([\d.]+)[ ,]+([\d.]+)"/.exec(m.svg||''),[W,H]=own?[+own[1],+own[2]]:artboard(m);
- const t=await askText(['images'],`Do step 2 of "Make the files" for this one image: draw it as a single SVG, ${change?'with the same viewBox as the current drawing':`viewBox="0 0 ${W} ${H}"`}. It is shown at ${m.size.join(' x ')} px, so keep the shapes that matter large. Follow "Draw it well" closely. Self-contained: no scripts, foreignObject, external images or fonts. Aim for 18,000 to 30,000 characters, and never under 12,000: a short drawing is a plain one. Reply with only the SVG.\n${picBrief()}\n${m.words?.length?`Write exactly these words on it, spelled as they are, and no others: ${m.words.map(w=>`"${w}"`).join(', ')}. Use <text> elements with font-family="Arial, Helvetica, sans-serif", at least ${Math.ceil(H/16)} units tall, strong contrast with what is behind them, at least ${Math.round(W/25)} units from every edge. Break long lines with <tspan>. Words must never overlap each other or cover the subject, and a label sits beside the part it names.`:'No words, letters or numbers on it, unless the user asks for them below.'}\nPlacement: ${m.placement}\nPrompt: ${m.prompt}${change?`\nThe user asks for this change to the current drawing: ${change}\nMake that change so it is easy to see, and keep the rest as it is.\nCurrent drawing:\n${m.svg||'(none)'}`:''}`);
+ const t=await askText(['images'],`Do step 2 of "Make the files" for this one image: draw it as a single SVG, ${change?'with the same viewBox as the current drawing':`viewBox="0 0 ${W} ${H}"`}. It is shown at ${m.size.join(' x ')} px, so keep the shapes that matter large. Follow "Draw it well" closely. Only plain shapes with solid colours: no gradients, filters, masks, patterns, <use>, <style>, style attributes, scripts or images. 5,000 to 9,000 characters. Reply with only the SVG.${avoid?`\nThe last drawing failed: ${avoid}`:''}\n${picBrief()}\n${m.words?.length?`Write exactly these words on it, spelled as they are, and no others: ${m.words.map(w=>`"${w}"`).join(', ')}. Use <text> elements with font-family="Arial, Helvetica, sans-serif", at least ${Math.ceil(H/16)} units tall, strong contrast with what is behind them, at least ${Math.round(W/25)} units from every edge. Break long lines with <tspan>. Words must never overlap each other or cover the subject, and a label sits beside the part it names.`:'No words, letters or numbers on it, unless the user asks for them below.'}\nPlacement: ${m.placement}\nPrompt: ${m.prompt}${change?`\nThe user asks for this change to the current drawing: ${change}\nMake that change so it is easy to see, and keep the rest as it is.\nCurrent drawing:\n${m.svg||'(none)'}`:''}`);
  await useSvg(m,t)}
 async function makeImages(j){
  j.images=await planImages(j);step('Drawing the images','0 of 3 drawn');let n=0;
@@ -1017,7 +1070,7 @@ function resultView(j){
  if(j.images.length)tabs.push(['Images',j.images.length,[el('div',{className:'tools'},ibtn('set','Image settings',()=>imagesView({text:'Redo all images',run:()=>redoImages(j)}))),el('div',{className:'pics'},...j.images.map((m,i)=>{const spot=el('div'),label=i?`Image ${i+1}`:'Cover',done1=()=>{shut=null;spot.replaceChildren()},fig=el('figure',{},m.url?el('img',{src:m.url,alt:m.alt,width:m.size[0],height:m.size[1]}):el('p',{className:'none soft',textContent:'Not drawn yet. Press Redo to try again.'}),
   el('figcaption',{},el('div',{},el('b',{textContent:i?`Image ${i+1}`:'Cover'}),el('div',{className:'soft',textContent:`${m.placement}. ${m.size.join(' x ')} px${m.blob?`, ${Math.ceil(m.blob.size/1000)} KB`:''}`})),
    el('div',{className:'row'},m.url&&downloads?ibtn('down','Download',async()=>{try{await downloads.save({filename:m.file,data:m.blob})}catch(e){if(e.code!=='declined')say('That image could not be saved here. Right-click it to save it.')}}):null,m.svg?btn('Edit',()=>{opening(done1);spot.replaceChildren(editor(()=>label,{close:done1,eg:'Such as: make the background lighter, or replace the bull with a chart',ask:w=>runPart(j,label,w,'img'+i,async()=>{await changeImage(j,m,w);j.undo=null;j.changed={ask:w,notes:[],list:[{what:`${label} redrawn`,before:'',after:w}]}})}));spot.scrollIntoView({block:'nearest'})}):null,ibtn('redo','Redo',()=>go(async()=>{step(`Redrawing ${m.file}`);await redoImage(j,m);tab='Images';resultView(j)})))),spot,
-  m.svg?el('div',{className:'row',role:'group',ariaLabel:'Format'},el('b',{className:'soft',textContent:'Format'}),...Object.keys(TYPES).map(k=>{const b=btn(k.toUpperCase(),async()=>{const y=scrollY;try{await setFormat(m,k);resultView(j);scrollTo(0,y)}catch{say(`This browser cannot make a ${k.toUpperCase()} file.`)}},'fmt');b.setAttribute('aria-pressed',String(m.type===k));return b})):null,
+  m.svg?el('div',{className:'row',role:'group',ariaLabel:'Format'},el('b',{className:'soft',textContent:'Format'}),...Object.keys(TYPES).map(k=>{const b=btn(k.toUpperCase(),async()=>{const y=scrollY;try{await setFormat(m,k);resultView(j);scrollTo(0,y)}catch{say(`This browser cannot make a ${k.toUpperCase()} file.`)}},'fmt');b.setAttribute('aria-pressed',String(m.type===k));return b}),m.type==='svg'?el('span',{className:'soft',textContent:m.words?.length?'For Canva, use PNG when the image has words.':'Made to open in Canva. It is 200 px wide, as Canva asks, and stays sharp at any size.'}):null):null,
   el('div',{className:'vals'},val('File name',m.file),m.words?.length?val('Words on it',m.words.join(', ')):null,textRow('Alt text',m.alt,'alt'+i,{eg:'Such as: mention the 4-hour chart',save:async v=>{m.alt=v;stay(j,'Alt text saved.')},ask:w=>runPart(j,`${label} alt text`,w,'alt'+i,async()=>{const r=await askFields(j,'the alt text of an image',{alt:m.alt},w);const was=m.alt;m.alt=r.now.alt;j.undo=null;j.changed={ask:w,notes:r.notes,list:was===m.alt?[]:[{what:'Alt text changed',before:was,after:m.alt}]}})}),val('Prompt',m.prompt)));fig.dataset.part='img'+i;return fig})),el('p',{className:'soft',style:'margin-top:24px',textContent:'Download the images you want to keep. Only those of the last article are kept here, and Past articles has none.'})]]);
  if(todo.length)tabs.push(['To check',todo.length,[el('ul',{className:'todo'},...todo.map(t=>el('li',{},icon('warn'),el('span',{textContent:t}))))]]);
  if(j.fix)tabs.push(['Changes',j.fix.list.length,[j.fix.kept.length?el('p',{className:'soft',style:'margin-bottom:16px',textContent:`Kept as you wrote it: ${j.fix.kept.join(', ')}.`}):null,j.fix.list.length?diffList(j.fix.list):el('p',{textContent:'Nothing needed to change.'})].filter(Boolean)]);
@@ -1074,7 +1127,7 @@ Asking for a file format is never a redraw and never about the article. "The cov
  const words=clean(r.article);let text=null;
  if(words){if(!has)notes.push('There is no article text to change in this run.');else{step('Changing the article',`"${words.slice(0,140)}"`);text=await editText(j,words);if(text.cannot)notes.push(text.cannot)}}
  const asks=new Map();for(const x of Array.isArray(r.metadata)?r.metadata:[]){const m=META.find(m=>m.toLowerCase()===clean(x?.field).toLowerCase()),s=m&&ms(m);if(!m||!clean(x.ask))continue;
-  if(!has)notes.push('There is no metadata in this run.');else if(m==='Focus keyphrase')notes.push('The focus keyphrase is always your exact keyword. Start a new article to use another one.');else if(!s.on)notes.push(`${m} is turned off. Turn it on in Settings first.`);else if(clean(s.fixed))notes.push(`${m} always uses a fixed value. Change it in Settings.`);
+  if(!has)notes.push('There is no metadata in this run.');else if(m==='Focus keyphrase')notes.push('The focus keyphrase is always your exact keyword. Start a new article to use another one.');else if(!s.on)notes.push(`${m} is turned off. Turn it on in Settings or under What to include first.`);else if(clean(s.fixed))notes.push(`${m} always uses a fixed value. Change it in Settings.`);
   else asks.set(m,{ask:clean(x.ask),max:+x.max>0?+x.max:0});if(s.limit&&+x.max>s.limit)notes.push(`${m} stays within ${s.limit} characters, the most your settings allow.`)}
  if(asks.size){step('Changing the metadata',[...asks.keys()].join(', '));siteName=j.text.site||'';const b=await fixMeta({...copy(text?text.b:j.text)},asks);b.failed=rescan(j,b);
   for(const m of asks.keys())if(b.meta[m]===j.text.meta[m])notes.push(`${m} could not be rewritten this time. Try again, or press Edit beside it in the Metadata tab.`);text={b}}
@@ -1094,7 +1147,7 @@ async function save(j){
 async function saveDone(){const s=JSON.parse(JSON.stringify({done,meta:custom,images:pics,internalLinks:noLinks?'off':'on'}));let ok=false;try{localStorage.setItem('af',JSON.stringify(s));ok=true}catch{}try{if(db){await db.doc('app/settings').set(s);ok=true}}catch{ok=false}return ok}
 async function keepDone(j){for(const k of [j.keyword,...(j.aim?.list||[])])if(!done.includes(k))done.push(k);work.run=null;await saveDone();await save(j);stash()}
 async function finish(j){
- await keepDone(j);resultView(j);view('run');
+ await keepDone(j);resultView(j);if(off('Images'))return;view('run');
  try{await makeImages(j)}catch(e){if(['cancelled','not_granted'].includes(e.code)){resultView(j);throw e}j.text.check.push('The images could not be made: '+why(e))}
  await save(j);resultView(j)}
 
@@ -1141,7 +1194,7 @@ async function runBatch(){
    if(!x.j){const half=work.run?.batch&&work.run.keyword===x.keyword?work.run:{keyword:x.keyword,t:x.t,f:slim(f),aim:x.aim,batch:true},j=await write(x.keyword,x.t,half);j.found=b.found;
     if(x.rival)j.text.check.push(`You kept this separate from another article with the same intent, so they may compete: ${x.rival.join(', ')}`);if(x.unsure)j.text.check.push('The app could not check that the articles written together do not compete. Compare their keywords.');
     x.j=j;await keepDone(j)}
-   try{await makeImages(x.j)}catch(e){if(FATAL.includes(e?.code))throw e;x.j.text.check.push('The images could not be made: '+why(e))}x.pics=true;await save(x.j)});
+   if(!off('Images'))try{await makeImages(x.j)}catch(e){if(FATAL.includes(e?.code))throw e;x.j.text.check.push('The images could not be made: '+why(e))}x.pics=true;await save(x.j)});
  part='';batchView(b)}
 function batchView(b){
  screen(b,()=>batchView(b));const ready1=b.items.filter(x=>x.j).length,left=b.items.filter(waiting).length;
@@ -1338,7 +1391,7 @@ async function start(){
 $('start').onclick=()=>{if(now==='form')return next();const bad=$('settings').querySelector('[aria-invalid=true]');if(bad){bad.closest('details').open=true;return bad.focus()}onward?.run()};$('prev').onclick=prev;$('stop').onclick=()=>ctl?.abort();
 $('b-back').onclick=()=>now==='run'?leave(back):back();
 $('b-new').onclick=()=>leave(()=>{ctl?.abort();at=GROUPS[0][0];editing=false;if(f.task===DRAFT)f={...f,notes:''};fill();view('form')});
-$('b-past').onclick=async()=>{if(ctl&&!ctl.signal.aborted)return say('Stop the current run first.');
+$('b-past').onclick=async()=>{if(ctl&&!ctl.signal.aborted)return say('Stop the current run first.');f={...f,skip:[]};
  const page=(...k)=>{$('past').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'Past articles'})),el('section',{className:'card stack'},...k));screen('past',()=>$('b-past').onclick());view('past')};page(el('p',{className:'soft',textContent:'Loading...'}));
  try{const s=await db.collection('articles').orderBy('at','desc').limit(50).get();
   if(!s.docs.length)return page(el('div',{className:'empty'},icon('page'),el('b',{textContent:'No articles yet'}),el('p',{className:'soft',textContent:'Finished articles are kept here.'}),btn('New article',()=>$('b-new').click())));
@@ -1349,6 +1402,12 @@ $('b-past').onclick=async()=>{if(ctl&&!ctl.signal.aborted)return say('Stop the c
 const redoImages=j=>go(async()=>{await makeImages(j);resultView(j)},['Planning the images','Drawing the images']);
 // Asks for the image settings the first time pictures are about to be made. After that they are used as they are.
 const withPics=(text,run)=>pics.asked?run():imagesView({text,run});
+// The same choice for articles started from a keyword list or a Search Console plan
+const withParts=(text,run)=>partsView({text,run:()=>skipped('Images')?run():withPics(text,run)});
+function partsView(next){
+ if(ctl)return say('Stop the current run first.');onward={text:next.text,run:()=>{if(trail.length>1&&trail[trail.length-1].key==='partstep')trail.pop();fill();next.run()}};
+ $('settings').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'What to include'}),el('p',{className:'soft hint',textContent:`Everything starts on. Untick what you do not need, then press ${next.text}.`})),el('fieldset',{className:'card'},el('legend',{className:'sr',textContent:'What to include'}),el('div',{className:'opts cards'},...partsBox())));
+ screen('partstep',()=>partsView(next));view('settings')}
 function imagesView(next){ // next: {text, run} when this comes before making pictures
  if(ctl)return say('Stop the current run first.');onward=next&&{text:next.text,run:()=>{picsAsked();if(trail.length>1&&trail[trail.length-1].key==='picstep')trail.pop();fill();next.run()}};
  const box=el('div',{className:'card fields'});
@@ -1362,7 +1421,7 @@ function imagesView(next){ // next: {text, run} when this comes before making pi
 const LABELS={from:'Aim for at least',to:'Aim for at most',limit:'Never over',name:'Website name after the title',sep:'Sign between the title and the website name',site:'Website name',key:'Exact keyphrase',fixed:'Always use this value',rule:'Instructions'};
 const HINTS={name:'Such as "Your title | Example". It is counted either way. Choose "My website adds it" if the name would show twice.',site:'Leave empty to use the name found on your website.',fixed:'Leave empty to let Claude choose.'};
 const CHOICES={name:[ADD,AUTO,NONE],sep:['|','-'],key:m=>m===TITLE?[START,ANY,NO_KEY]:[NEED_KEY,NO_KEY]};
-const isChanged=m=>!!custom[m],gist=m=>{const s=ms(m);return!s.on?'Not included':clean(s.fixed)?`Always "${clean(s.fixed)}"`:m==='Focus keyphrase'?'The chosen keyword':m==='Synonyms'?`${s.from} to ${s.to} variations`:s.limit?`${s.from} to ${s.to} characters, never over ${s.limit}${m===TITLE&&s.name!==NONE?', website name included':''}`:s.rule};
+const isChanged=m=>!!custom[m],gist=m=>{const s=ms(m,true);return!s.on?'Not included':clean(s.fixed)?`Always "${clean(s.fixed)}"`:m==='Focus keyphrase'?'The chosen keyword':m==='Synonyms'?`${s.from} to ${s.to} variations`:s.limit?`${s.from} to ${s.to} characters, never over ${s.limit}${m===TITLE&&s.name!==NONE?', website name included':''}`:s.rule};
 async function setMeta(next,said){custom=trimMeta(next);touched=true;const ok=await saveDone();say(ok?said:'This change works now, but it could not be saved for next time.')}
 const openSettings=()=>settingsView(null);
 function settingsView(next){ // next: {text, run, kept} when this is the step before a fix
@@ -1371,8 +1430,8 @@ function settingsView(next){ // next: {text, run, kept} when this is the step be
  const list=el('div',{className:'stack',style:'gap:8px'});
  const draw=()=>{const open=new Set([...list.children].filter(d=>d.open).map(d=>d.dataset.m));reset.disabled=!META.some(isChanged);list.replaceChildren(...META.map((m,i)=>field(m,i,open.has(m))))};
  const field=(m,i,open)=>{
-  const s=ms(m),sub=el('small'),mark=chip('Changed'),one=btn('Reset this field',()=>{const n={...custom};delete n[m];setMeta(n,`${m} is back to default.`).then(()=>{draw();list.children[i].querySelector('summary').focus()})}),err=el('p',{className:'err',id:`ms-${i}-err`,hidden:true});err.setAttribute('role','alert');
-  const fresh=()=>{const own=next?.kept.get(m);sub.textContent=own&&ms(m).on?`Kept from your article: ${own}`:gist(m);mark.hidden=one.hidden=!isChanged(m);reset.disabled=!META.some(isChanged);undo.hidden=true;rest.hidden=!ms(m).on};
+  const s=ms(m,true),sub=el('small'),mark=chip('Changed'),one=btn('Reset this field',()=>{const n={...custom};delete n[m];setMeta(n,`${m} is back to default.`).then(()=>{draw();list.children[i].querySelector('summary').focus()})}),err=el('p',{className:'err',id:`ms-${i}-err`,hidden:true});err.setAttribute('role','alert');
+  const fresh=()=>{const own=next?.kept.get(m);sub.textContent=own&&ms(m,true).on?`Kept from your article: ${own}`:gist(m);mark.hidden=one.hidden=!isChanged(m);reset.disabled=!META.some(isChanged);undo.hidden=true;rest.hidden=!ms(m,true).on};
   const put=(k,v)=>setMeta({...custom,[m]:{...custom[m],[k]:v}},'Saved.').then(fresh);
   const kids=[],nums=[];
   for(const[k,d]of Object.entries(META_DEFAULTS[m])){const id=`ms-${i}-${k}`;if(k==='on')continue;
@@ -1392,7 +1451,7 @@ $('b-set').onclick=openSettings;
 
 // ---------- boot
 fill();view('form');
-const use=s=>{done=[...new Set([...done,...(s?.done||[]).map(String)])];if(s?.meta&&!touched)custom=trimMeta(s.meta);if(s?.images&&!picsTouched){pics=trimPics(s.images);f={...f,...picVals()};fill()}if(['on','off'].includes(s?.internalLinks)&&!linksTouched)noLinks=s.internalLinks==='off'};
+const use=s=>{done=[...new Set([...done,...(s?.done||[]).map(String)])];if(s?.meta&&!touched)custom=trimMeta(s.meta);if(s?.images&&!picsTouched){pics=trimPics(s.images);f={...f,...picVals()};fill()}if(['on','off'].includes(s?.internalLinks)&&!linksTouched){noLinks=s.internalLinks==='off';fill()}};
 window.claude?.hot?.ready?.(d=>{if(d?.f){f={...DEFAULTS,...d.f};if(d.at)at=d.at;fill()}if(d?.job)resultView(d.job)});
 $('start').disabled=true;say('Loading...');
 (async()=>{

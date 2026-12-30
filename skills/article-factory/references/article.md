@@ -64,7 +64,10 @@ Start with one line on the business, "Matched to your business: [industry]", and
 Show this as one question on one page, where only one answer can be chosen (in Claude, `multiSelect: false`). Never split the topics over two questions. Use short titles as button labels.
 
 - **Refresh topics:** suggest 3 new topics and show the box again. Never repeat a topic or angle already shown. Keep going until the user picks one.
-- **The user types their own topic or a direction:** draft their topic, or refresh using their direction.
+- **The user types their own topic:** they can always do this instead of picking one. Correct its spelling and grammar and word it as a clear title if it needs that, but keep their idea. Then put it through the same website check as the suggested topics.
+  - Nothing competes, and it fits the business and the keyword: use it and go on.
+  - Otherwise do not use it yet. Say why in one line, with links to the pages that already cover it and an angle they miss, and show the box again with "Use my topic anyway" as the first choice.
+- **The user types a direction, not a topic:** refresh using their direction.
 
 ## 4. Draft
 

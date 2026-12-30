@@ -88,13 +88,25 @@ More articles take longer and use more of your Claude limit.
 
 Choose how many keywords one article should target: 1, 3, 5 or 10. The app researches the extra ones. It keeps only those with the same intent that your website has no page about. With **Let me pick**, you can untick any before it writes. If you already have them, add them under **Other keywords for the same topic**.
 
+## Choose what to include
+
+Before a run, **What to include** lists every part: images, FAQ, metadata, internal links, research, the editing pass and the final check. Everything is on. Untick what you do not need. Fewer parts finish sooner. Images can still be made later with **Make the images**.
+
+## Use your own topic
+
+With **Let me pick**, type your own topic under the suggested ones. The app polishes the title if needed and runs the same website check. If nothing competes, it is used. If something does, the app shows which pages and lets you use it anyway.
+
+## Covers in Canva
+
+The cover is an SVG made to Canva's upload rules: SVG 1.1, 200 px wide, with solid colours and no gradients, filters or CSS. It stays sharp at any size. A cover with words is a PNG, because Canva wants text turned into shapes.
+
 ## Image settings
 
 The app asks once about your cover overlay, text on the cover, text or labels on the inside images, style, colours, colour codes and sizes. It then uses the same answers for every article, in new copies of the app too. Change them under **Settings > Image settings**, or in the **Images** tab.
 
 When there is text on an image, the app checks that every word is there, inside the frame, large enough and not overlapping. It redraws once if not. Still look at each image before you publish.
 
-Claude plans an idea for each image, draws it as vector art, then looks at the finished picture and improves it once. These are illustrations, not photos. For a photo, copy the prompt into an image generator.
+Claude plans an idea for each image, draws it as flat editorial vector art, then looks at the finished picture once and corrects what is wrong. These are illustrations, not photos. For a photo, copy the prompt into an image generator.
 
 **Redo** starts from a new idea, so the whole picture changes. The old one stays until the new one is ready. To keep a picture and change one thing, press **Edit** and describe it.
 
