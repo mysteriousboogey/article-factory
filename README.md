@@ -23,6 +23,14 @@ Run the Article Factory command, or ask Claude to use Article Factory. An app op
 
 Each article is researched, planned, written and then edited in a separate pass, following `references/writing.md`. Then the SEO checks run. If the research or editing cannot be finished, the article is still made and **To check** says so.
 
+## Estimated SV and KD
+
+Every suggested keyword shows an estimated search volume (SV) and keyword difficulty (KD), such as "Est. SV 1k-5k" and "Est. KD 20-40". If you set a target, the ones estimated to meet it come first.
+
+These are only estimates made by Claude, not figures from Ahrefs or Semrush, and they can be wrong. Double-check them in Ahrefs, Semrush or any tool of your choice before you decide.
+
+A new Keyword Ideas tab has a Projected KD column. In a tab you already have, add a column with that name if you want KD saved too.
+
 ## Use Search Console data
 
 Choose **Use my Search Console data** and add the zip from **Performance > Search results > Export > Download CSV**. The app sorts your searches into themes. Each theme can have several blogs, such as "What is X" and "X vs Y", and each blog gets its own content intent, main keyword and other target keywords. No keyword is given to two blogs. When one is written, it is told to leave the other blogs' keywords alone.

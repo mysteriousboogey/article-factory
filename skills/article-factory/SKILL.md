@@ -153,7 +153,7 @@ If they choose to connect or set one up, do **Part 1** of **First-time setup** i
 
 After the last setup box, work through every step without stopping, reporting progress or asking for approval.
 
-1. **Keywords:** find, check and save them as in `keywords.md`, without its boxes. Add every keyword that passes, including those below the SV target. If the website check cannot be done, do not add the unchecked keywords to the sheet. If Google Trends is not set up, Projected SV is "-".
+1. **Keywords:** find, check and save them as in `keywords.md`, without its boxes. Add every keyword that passes, including those below the SV target. If the website check cannot be done, do not add the unchecked keywords to the sheet. If Google Trends is not set up, estimate SV as in **Estimated SV and KD**. Wherever keywords are offered or listed, show their estimated SV and KD with the note from that part.
 2. **Pick the keyword:** the one that fits the website best and has no page about it yet (for a product page keyword, the one whose searchers are most likely to want that product), then the highest Projected SV that meets the target.
 3. **Pick the topic:** check the website as in `article.md`, work out what the business does and 3 topics that suit its customers, and take the one that best matches what searchers want and is least covered on the website. For a product page keyword, it must also lead naturally to the product.
 4. **Write:** research, plan, write and edit the article as in `writing.md`. Then add the FAQ and metadata, and do **Check and fix**, then **Final check**.
