@@ -829,12 +829,108 @@ const copyRich=async html=>{const text=el('div',{innerHTML:DOMPurify.sanitize(ht
 const copyBtn=(label,get,rich)=>{const b=ibtn('copy',label,async()=>{let t='Copied',n='ok';try{await(rich?copyRich(get()):navigator.clipboard.writeText(get()))}catch{t='Copy failed';n='warn'}b.replaceChildren(icon(n),t);setTimeout(()=>b.replaceChildren(icon('copy'),label),1500)});return b};
 const val=(name,v,extra)=>{const b=copyBtn('Copy',()=>v);b.setAttribute('aria-label','Copy '+name);return el('div',{className:'val'},el('b',{},name,extra?el('em',{textContent:extra}):null),el('span',{textContent:v}),b)};
 let tab=null;
-// A metadata field the user can also type into. It saves only within the maximum in their settings.
+
+// ---------- editing one part of a finished article
+// Every part has an Edit button. The user says what to change or types it, and only that part is replaced: the rest is never sent back, so it cannot change.
+const PLAIN=/^(P|H[2-4])$/,WHOLE=/^(P|H[2-6]|UL|OL|TABLE|FIGURE|BLOCKQUOTE|PRE|HR|IMG)$/;
+const blocksOf=html=>{const d=new DOMParser().parseFromString(html,'text/html').body;return{d,list:[...d.childNodes].filter(n=>n.nodeType===1||(n.nodeType===3&&clean(n.data)))}};
+const sectionsOf=list=>{const out=[];list.forEach((n,i)=>{if(!out.length||n.tagName==='H2')out.push([]);out[out.length-1].push(i)});return out};
+const htmlOf=n=>n.nodeType===1?n.outerHTML:`<p>${esc(clean(n.data))}</p>`,safe=h=>DOMPurify.sanitize(h,{FORBID_ATTR:['style'],FORBID_TAGS:['style','form','input','button']});
+const KIND={H2:'Heading',H3:'Subheading',H4:'Subheading',UL:'List',OL:'Numbered list',TABLE:'Table'},kindOf=n=>KIND[n.tagName]||'Paragraph';
+// Links the user gives are theirs to use, so they count as confirmed from then on
+const allow=(j,urls)=>{if(!urls.length)return;if(Array.isArray(j.links))j.links=[...new Set([...j.links,...urls])];else if(j.links?.hrefs)j.links={...j.links,hrefs:[...new Set([...j.links.hrefs,...urls])]}};
+// Tidies new HTML for a part. Loose words become a paragraph, and a heading that was changed on its own stays a heading.
+function shape(html,links,only){
+ const d=new DOMParser().parseFromString(tidy(html.replace(/<(\/?)div\b/gi,'<$1p'),links).html,'text/html').body,out=[];let p=null;
+ for(const n of [...d.childNodes]){if(n.nodeType===8)continue;if(n.nodeType===1&&WHOLE.test(n.tagName)){p=null;if(clean(n.textContent)||/^(HR|IMG|FIGURE)$/.test(n.tagName))out.push(n);continue}
+  if(!p){if(!clean(n.textContent))continue;out.push(p=document.createElement('p'))}p.append(n)}
+ if(/^H\d$/.test(only)&&out.length===1&&out[0].tagName==='P'){const h=document.createElement(only);h.append(...out[0].childNodes);out[0]=h}
+ return out}
+function swapPart(html,idx,nodes){const{d,list}=blocksOf(html),first=list[idx[0]];first.before(...nodes);for(const i of idx)list[i].remove();return d.innerHTML.trim()}
+// Puts a change in place, keeps the version before it for Undo and counts the rules again
+async function commit(j,next,info){const was=j.text;siteName=was.site||'';aim=j.aim||null;const b={...was,...next};b.failed=rescan(j,b);j.undo=was;j.text=b;j.changed={ask:'',notes:[],...info,list:compare(was,b)};await save(j)}
+const undoIt=async j=>{j.text=j.undo;j.undo=null;j.changed=null;await save(j);resultView(j);say('The change was undone.')};
+const changedCard=j=>el('section',{className:'card stack',id:'changed'},el('div',{},el('h2',{textContent:j.changed.list.length?'What changed':'Nothing was changed'}),el('p',{className:'soft',textContent:j.changed.ask?`You asked: ${j.changed.ask}`:'You typed this change yourself.'})),
+ j.changed.list.length?diffList(j.changed.list):null,...j.changed.notes.map(n=>el('p',{className:'soft',textContent:n})),
+ j.undo&&j.changed.list.length?el('div',{className:'row'},ibtn('redo','Undo this change',()=>undoIt(j),'fmt')):null);
+const land=key=>{if(now!=='result')return;const e=$('result').querySelector(`[data-part="${key}"]`);if(!e||!e.offsetParent)return;e.scrollIntoView({block:'start'});const c=e.querySelector('#changed');c?.scrollIntoView({block:'nearest'})};
+// Runs a change the user described, then returns to the part it was for
+const runPart=(j,name,ask,key,job)=>{if(ctl)return say('Wait for the current step to finish, or press Stop.');go(async()=>{step('Changing this part',`${name}: "${short(ask,120)}"`);await job();resultView(j)}).then(()=>land(typeof key==='function'?key():key))};
+const EXACT='Do exactly what the user asks, all of it, and change nothing they did not ask about. If the request goes against a style rule, the request wins. If they give exact words, use them letter for letter. Never invent facts, figures or links: if the request needs a fact that is not in the article, search the web for it and give its source, or say under "cannot" that it could not be found.';
+async function askPart(j,name,idx,ask){
+ siteName=j.text.site||'';aim=j.aim||null;allow(j,(ask.match(/https?:\/\/[^\s"'<>)]+/g)||[]).map(u=>u.replace(/[.,;:!?]+$/,'')));
+ const{list}=blocksOf(j.text.html),only=idx.length===1?list[idx[0]].tagName||'P':'',r=await askJson(['article','write'],`The user wants one part of a finished article changed. ${EXACT}
+Their request: ${JSON.stringify(ask)}
+
+The part to change (${name}):
+${idx.map(i=>htmlOf(list[i])).join('\n')}
+
+Reply with only JSON: {"html":"the complete new HTML of this part and nothing outside it, using the same kinds of tags","remove":true only if they want the whole part deleted, else false,"sources":["fact and page URL, only for facts you looked up"],"cannot":"one plain sentence if any of it cannot be done, or empty"}
+
+The whole article, only so the part still fits it. Never return any of the rest:
+${j.text.title}
+${j.text.html}`,true);
+ const notes=[clean(r?.cannot)].filter(Boolean),src=(Array.isArray(r?.sources)?r.sources:[]).map(clean).filter(Boolean);let nodes=r?.remove===true?[]:shape(String(r?.html||''),j.links,only);
+ if(!nodes.length&&r?.remove!==true){if(!notes.length)notes.push('No new text came back. Try again, or type it yourself.');nodes=idx.map(i=>list[i])}
+ // A whole section keeps its heading unless the user asked about it
+ const head=list[idx[0]];if(nodes.length&&idx.length>1&&head.tagName==='H2'&&!nodes.some(n=>n.tagName==='H2')&&!/heading|title|merge|join|combine/i.test(ask))nodes.unshift(head.cloneNode(true));
+ await commit(j,{html:swapPart(j.text.html,idx,nodes),check:[...j.text.check,...src.map(x=>`Added at your request, so check it: ${x}`)]},{ask,notes})}
+// The same for short texts: a title, a question and its answer, or alt text
+async function askFields(j,name,now1,ask){
+ const r=await askJson(['article'],`The user wants one part of a finished article changed. ${EXACT}
+Their request: ${JSON.stringify(ask)}
+The part to change (${name}): ${JSON.stringify(now1)}
+Reply with only JSON: {"new":the same object with the new plain text,"remove":true only if they want it deleted, else false,"cannot":"one plain sentence if any of it cannot be done, or empty"}
+
+The article it belongs to, for reference only:
+${j.text.title||''}
+${j.text.html}`,true);
+ return{remove:r?.remove===true,now:Object.fromEntries(Object.entries(now1).map(([k,v])=>[k,clean(r?.new?.[k]).replace(/\s+/g,' ')||v])),notes:[clean(r?.cannot)].filter(Boolean)}}
+// The box itself. form gives the fields to type into: {node, save, ok}. ask is what runs when the user describes the change.
+function editor(name,{ask,form,eg,typed,close}){
+ const box=el('div',{className:'edit'}),title=()=>el('b',{className:'what',textContent:`Edit: ${name()}`}),cancel=()=>btn('Cancel',close,'quiet');
+ const asking=()=>{const t=el('textarea',{rows:3,placeholder:eg||'Write exactly what should change'}),lab=el('label',{className:'soft',textContent:'What should change? Only this part will be touched.'});t.id='ask-'+Math.random().toString(36).slice(2);lab.htmlFor=t.id;
+  box.replaceChildren(title(),lab,t,el('div',{className:'row'},btn('Apply change',()=>{const w=clean(t.value);if(!w){say('Type what should change first.');return t.focus()}ask(w)},'main'),...(form?[btn('Type it myself',typing)]:[]),cancel()));t.focus({preventScroll:true})};
+ const typing=()=>{const x=form(),keepB=btn('Save',()=>x.save(),'main');x.check?.(ok=>{keepB.disabled=!ok});box.replaceChildren(title(),x.node,el('div',{className:'row'},keepB,...(ask?[btn('Describe a change instead',asking)]:[]),cancel()));(x.first||x.node).focus({preventScroll:true})};
+ box.rename=()=>{const b=box.querySelector('.what');if(b)b.textContent=`Edit: ${name()}`};box.again=()=>{if(box.querySelector('[contenteditable]'))typing()};(typed?typing:asking)();return box}
+let shut=null;const opening=close=>{const old=shut;shut=null;old?.();shut=close}; // one box open at a time
+const line=(label,value,rows=2)=>{const t=el('textarea',{rows,value});t.setAttribute('aria-label',label);return t},one=t=>clean(t.value).replace(/\s+/g,' ');
+const stay=(j,said)=>{const y=scrollY;resultView(j);scrollTo(0,y);say(said)};
+// One section of the article. A click on a paragraph, heading, list or table narrows the edit to it.
+function sectionView(j,list,idx,no){
+ const name=list[idx[0]].tagName==='H2'?`"${short(flat(htmlOf(list[idx[0]])),60)}"`:'Introduction',body=el('div',{className:'sec-body'}),slot=el('div'),sec=el('section',{className:'sec'});sec.dataset.part='sec'+no;let chosen=null,box=null;
+ const parts1=idx.map(i=>{const t=document.createElement('template');t.innerHTML=safe(htmlOf(list[i]));const e=t.content.firstElementChild||el('p');e.dataset.i=i;return e});body.append(...parts1);
+ const which=()=>chosen===null?`the whole section ${name}`:`${kindOf(list[chosen]).toLowerCase()} "${short(flat(htmlOf(list[chosen])),50)}"`,now2=()=>chosen===null?idx:[chosen];
+ const mark=()=>{for(const e of parts1){const on=chosen===null||+e.dataset.i===chosen;e.classList.toggle('on',on);e.setAttribute('aria-pressed',String(chosen===+e.dataset.i))}box?.rename();box?.again()};
+ const pick=e=>{const p=e.target.closest('[data-i]');if(!p||!box)return;e.preventDefault();chosen=chosen===+p.dataset.i?null:+p.dataset.i;mark()},key=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.i)pick(e)};
+ const close=()=>{box=null;chosen=null;shut=null;slot.replaceChildren();sec.classList.remove('open');body.removeEventListener('click',pick);body.removeEventListener('keydown',key);for(const e of parts1){e.classList.remove('on');for(const a of ['role','tabindex','aria-pressed'])e.removeAttribute(a)}edit.hidden=false};
+ const form=()=>{const at=now2(),node=el('div',{className:'type art',innerHTML:safe(at.map(i=>htmlOf(list[i])).join(''))});node.contentEditable='true';node.setAttribute('role','textbox');node.setAttribute('aria-multiline','true');node.setAttribute('aria-label','New text');try{document.execCommand('defaultParagraphSeparator',false,'p')}catch{}
+  return{node,save:async()=>{allow(j,[...node.querySelectorAll('a[href]')].map(x=>x.getAttribute('href')).filter(u=>/^https?:/i.test(u)));const nodes=shape(node.innerHTML,j.links,at.length===1?list[at[0]].tagName:'');if(!nodes.length&&at.length===list.length)return say('The article cannot be empty.');
+   await commit(j,{html:swapPart(j.text.html,at,nodes)},{part:'sec'+no});stay(j,'Saved.')}}};
+ const edit=btn('Edit',()=>{if(box)return;opening(close);sec.classList.add('open');edit.hidden=true;box=editor(which,{form,close,eg:'Such as: make this shorter, add an example about gold, or change "4-hour" to "1-hour"',ask:w=>{const at=now2(),n=which();runPart(j,n,w,'sec'+no,async()=>{await askPart(j,n,at,w);j.changed.part='sec'+no})}});
+   slot.replaceChildren(el('p',{className:'soft tip',textContent:parts1.length>1?'Click one paragraph, heading, list or table above to change only that. Click it again for the whole section.':''}),box);for(const e of parts1){e.setAttribute('role','button');e.tabIndex=0}body.addEventListener('click',pick);body.addEventListener('keydown',key);mark();slot.scrollIntoView({block:'nearest'})},'fmt');
+ edit.setAttribute('aria-label',`Edit section: ${name}`);sec.append(el('div',{className:'sec-bar'},edit),body,slot);if(j.changed?.part==='sec'+no)sec.append(changedCard(j));return sec}
+const articleView=j=>{const{list}=blocksOf(j.text.html);return sectionsOf(list).map((idx,no)=>sectionView(j,list,idx,no))};
+// A row with one text in it: the title or an image's alt text
+function textRow(name,value,part,{ask,save:put,eg}){
+ const row=val(name,value),copyB=row.lastChild,fresh=()=>{shut=null;row.replaceWith(textRow(name,value,part,{ask,save:put,eg}))};row.dataset.part=part;
+ const edit=btn('Edit',()=>{opening(fresh);row.className='val editing';row.replaceChildren(editor(()=>name,{eg,typed:true,close:fresh,ask,form:()=>{const t=line(name,value);return{node:t,save:()=>one(t)?put(one(t)):t.focus()}}}))});
+ edit.setAttribute('aria-label','Edit '+name);row.append(el('div',{className:'row'},edit,copyB));return row}
+const titleRow=j=>textRow('WordPress title',j.text.title,'title',{eg:'Such as: make it a question, or mention beginners',save:async v=>{await commit(j,{title:v},{});stay(j,'Title saved.')},
+ ask:w=>runPart(j,'WordPress title',w,'title',async()=>{const r=await askFields(j,'the title',{title:j.text.title},w);await commit(j,{title:r.now.title},{ask:w,notes:r.notes})})});
+function faqRow(j,i){
+ const q=j.text.faq[i],row=el('div',{className:'qa'}),part='faq'+i,name=`question ${i+1}`,fresh=()=>{shut=null;row.replaceWith(faqRow(j,i))},put=(v,info)=>commit(j,{faq:j.text.faq.flatMap((x,n)=>n!==i?[x]:v?[v]:[])},info);row.dataset.part=part;
+ const edit=btn('Edit',()=>{opening(fresh);row.replaceChildren(editor(()=>name,{close:fresh,eg:'Such as: shorten the answer, or ask about gold instead',ask:w=>runPart(j,name,w,part,async()=>{const r=await askFields(j,'a FAQ question and its answer',{question:q[0],answer:q[1]},w);await put(r.remove?null:[r.now.question,r.now.answer],{ask:w,notes:r.notes})}),
+   form:()=>{const x=line('Question',q[0]),y=line('Answer',q[1],4);return{node:el('div',{className:'stack',style:'gap:8px'},x,y),first:x,save:async()=>{if(!one(x)!==!one(y))return say('Fill in both, or empty both to remove this question.');await put(one(x)?[one(x),one(y)]:null,{});stay(j,'FAQ saved.')}}}}))});edit.setAttribute('aria-label',`Edit ${name}`);
+ row.append(el('b',{textContent:q[0]}),el('p',{textContent:q[1]}),el('div',{className:'row'},edit,copyBtn('Copy question',()=>q[0]),copyBtn('Copy answer',()=>q[1])));return row}
+// A metadata field. What is typed saves only within the maximum in the user's settings.
 function metaVal(j,m,extra){
- const a=j.text,s=ms(m),row=val(m,a.meta[m],extra),copyB=row.lastChild,n=v=>s.limit?fullSize(m,v):0;if(s.limit&&n(a.meta[m])>s.limit)row.querySelector('em')?.classList.add('over');if(m==='Focus keyphrase')return row;
- const edit=btn('Edit',()=>{const box=el('textarea',{rows:s.limit?3:2,value:a.meta[m]}),info=el('p',{className:'soft hint',role:'status'}),keepB=btn('Save',async()=>{const v=m==='Slug'?slugify(box.value):clean(box.value.replace(/\s+/g,' '));if(!v||(s.limit&&n(v)>s.limit))return;
-    siteName=a.site||'';a.meta={...a.meta,[m]:v};a.failed=rescan(j,a);await save(j);const y=scrollY;resultView(j);scrollTo(0,y);say(`${m} saved.`)},'main'),draw=()=>{const c=n(clean(box.value)),over=s.limit&&c>s.limit;info.textContent=s.limit?`${c} of ${s.limit} characters${m===TITLE&&tail()?', with the website name':''}${over?`. ${c-s.limit} too many.`:c<s.from?`. Aim for ${s.from} to ${s.to}.`:''}`:'';info.classList.toggle('over',!!over);keepB.disabled=!clean(box.value)||!!over};
-   box.setAttribute('aria-label',m);box.oninput=draw;draw();row.className='val editing';row.replaceChildren(el('b',{textContent:m}),box,info,el('div',{className:'row'},keepB,btn('Cancel',()=>row.replaceWith(metaVal(j,m,extra)))));box.focus()});
+ const a=j.text,s=ms(m),row=val(m,a.meta[m],extra),copyB=row.lastChild,n=v=>s.limit?fullSize(m,v):0,fresh=()=>{shut=null;row.replaceWith(metaVal(j,m,extra))};if(s.limit&&n(a.meta[m])>s.limit)row.querySelector('em')?.classList.add('over');if(m==='Focus keyphrase')return row;row.dataset.part='meta-'+m;
+ const form=()=>{const box=line(m,a.meta[m],s.limit?3:2),info=el('p',{className:'soft hint',role:'status'});let tell=()=>{};
+  const draw=()=>{const c=n(clean(box.value)),over=s.limit&&c>s.limit;info.textContent=s.limit?`${c} of ${s.limit} characters${m===TITLE&&tail()?', with the website name':''}${over?`. ${c-s.limit} too many.`:c<s.from?`. Aim for ${s.from} to ${s.to}.`:''}`:'';info.classList.toggle('over',!!over);tell(!!clean(box.value)&&!over)};box.oninput=draw;
+  return{node:el('div',{},box,info),first:box,check:f=>{tell=f;draw()},save:async()=>{const v=m==='Slug'?slugify(box.value):one(box);if(!v||(s.limit&&n(v)>s.limit))return;await commit(j,{meta:{...a.meta,[m]:v}},{});stay(j,`${m} saved.`)}}};
+ const ask=clean(s.fixed)?null:w=>runPart(j,m,w,'meta-'+m,async()=>{siteName=a.site||'';const max=+(/(\d{2,3})\s*(characters|chars?)\b/i.exec(w)?.[1]||0),b=await fixMeta(copy(a),new Map([[m,{ask:w,max}]]));await commit(j,{meta:b.meta,check:b.check},{ask:w,notes:b.meta[m]===a.meta[m]?['It could not be rewritten this time. Try again, or type it yourself.']:[]})});
+ const edit=btn('Edit',()=>{opening(fresh);row.className='val editing';row.replaceChildren(editor(()=>m,{form,ask,typed:true,close:fresh,eg:'Such as: shorter, and mention gold'}))});
  edit.setAttribute('aria-label','Edit '+m);row.append(el('div',{className:'row'},edit,copyB));return row}
 const srcLink=u=>el('p',{className:'soft'},'Source: ',el('a',{href:/^https?:/i.test(u)?u:'#',target:'_blank',rel:'noopener noreferrer',textContent:host(u)||u}));
 const diffList=list=>el('ul',{className:'diff'},...list.map(c=>el('li',{},el('b',{textContent:c.what}),c.before?el('p',{},el('span',{className:'soft',textContent:'Before: '}),el('del',{textContent:c.before})):null,c.after?el('p',{},el('span',{className:'soft',textContent:'Now: '}),el('ins',{textContent:c.after})):null)));
@@ -846,31 +942,29 @@ function tabsView(list){ // list: [name, count, content]
  bar.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const i=(list.findIndex(t=>t[0]===tab)+d+list.length)%list.length;pick(list[i][0]);bar.children[i].focus()};
  pick(tab,false);return el('section',{className:'card box'},bar,...panels)}
 function resultView(j){
- if(job!==j&&job?.id!==j.id)tab=null;
+ shut=null;if(job!==j&&job?.id!==j.id)tab=null;
  screen(j,()=>resultView(j));job=j;work.last={j,f:slim(f)};aim=j.aim||null;const a=j.text,out=[],tabs=[],todo=[...(a.failed||[]),...(a.check||[])];
- out.push(el('section',{className:'hero'},el('h2',{className:'title',textContent:a.title||'Your images'}),el('div',{className:'chips'},j.keyword?chip(j.keyword,FIND):null,a.words?chip(`${a.words.toLocaleString()} words`,'page'):null,j.images.length?chip(`${j.images.filter(m=>m.url).length} images`,IMAGES):null,todo.length?chip(`${todo.length} to check`,'warn'):chip('Nothing to check','ok','good')),j.found||j.same?el('p',{className:'soft',style:'margin-top:14px',textContent:j.found||'Your article was not changed. Only the metadata is new.'}):null));
+ out.push(el('section',{className:'hero'},el('h2',{className:'title',textContent:a.title||'Your images'}),el('div',{className:'chips'},j.keyword?chip(j.keyword,FIND):null,a.words?chip(`${a.words.toLocaleString()} words`,'page'):null,j.images.length?chip(`${j.images.filter(m=>m.url).length} images`,IMAGES):null,todo.length?chip(`${todo.length} to check`,'warn'):chip('Nothing to check','ok','good')),j.found||(j.same&&!j.changed)?el('p',{className:'soft',style:'margin-top:14px',textContent:j.found||'Your article was not changed. Only the metadata is new.'}):null));
  if(a.meta){
   const art=el('div',{className:'art'}),code=el('pre',{textContent:wide(a.html),hidden:true});
-  if(window.DOMPurify)art.innerHTML=DOMPurify.sanitize(a.html,{FORBID_ATTR:['style'],FORBID_TAGS:['style','form','input','button']});else{art.hidden=true;code.hidden=false}
+  if(window.DOMPurify)art.append(...articleView(j));else{art.hidden=true;code.hidden=false}
   const flip=btn('Show HTML',()=>{code.hidden=!code.hidden;art.hidden=!code.hidden;flip.textContent=code.hidden?'Show HTML':'Show preview'});
-  tabs.push(['Article',0,[el('div',{className:'tools'},Object.assign(copyBtn('Copy article',()=>wide(a.html),true),{className:'main'}),copyBtn('Copy title',()=>a.title),copyBtn('Copy HTML',()=>wide(a.html)),flip),art,code]]);
+  tabs.push(['Article',0,[el('div',{className:'tools'},Object.assign(copyBtn('Copy article',()=>wide(a.html),true),{className:'main'}),copyBtn('Copy title',()=>a.title),copyBtn('Copy HTML',()=>wide(a.html)),flip),el('p',{className:'soft',style:'margin:-8px 0 18px',textContent:'Press Edit beside any section to change only that part.'}),el('div',{className:'vals only'},titleRow(j)),art,code]]);
   siteName=a.site||'';const count=m=>{const n=size(a.meta[m]),all=size(fullTitle(a.meta[m]));return`${n} characters${m===TITLE&&all!==n?`, ${all} with the website name`:''}`};
   tabs.push(['Metadata',0,[el('div',{className:'tools'},ibtn('set','Metadata settings',openSettings),(l=>l.length?chip(`${many(l.length,'problem')}, listed in To check`,'warn'):chip('Every field meets your settings','ok','good'))(metaChecks(a,(a.meta['Focus keyphrase']||'').toLowerCase()))),el('div',{className:'vals'},val('WordPress title',a.title),j.aim?.list?.length?val('Target keywords',[j.aim.keyword,...j.aim.list].join(', ')):null,...META.filter(m=>a.meta[m]&&(m!=='Focus keyphrase'||ms(m).on)).map(m=>metaVal(j,m,META_DEFAULTS[m].limit?count(m):'')))]]);
-  if(a.faq.length)tabs.push(['FAQ',a.faq.length,[el('div',{className:'tools'},copyBtn('Copy the whole FAQ',()=>a.faq.map(q=>q.join('\n')).join('\n\n'))),el('div',{className:'vals'},...a.faq.map(q=>el('div',{className:'qa'},el('b',{textContent:q[0]}),el('p',{textContent:q[1]}),el('div',{className:'row'},copyBtn('Copy question',()=>q[0]),copyBtn('Copy answer',()=>q[1])))))]])}
- if(j.images.length)tabs.push(['Images',j.images.length,[el('div',{className:'tools'},ibtn('set','Image settings',()=>imagesView({text:'Redo all images',run:()=>redoImages(j)}))),el('div',{className:'pics'},...j.images.map((m,i)=>el('figure',{},m.url?el('img',{src:m.url,alt:m.alt,width:m.size[0],height:m.size[1]}):el('p',{className:'none soft',textContent:'Not drawn yet. Press Redo to try again.'}),
+  if(a.faq.length)tabs.push(['FAQ',a.faq.length,[el('div',{className:'tools'},copyBtn('Copy the whole FAQ',()=>a.faq.map(q=>q.join('\n')).join('\n\n'))),el('div',{className:'vals'},...a.faq.map((q,i)=>faqRow(j,i)))]])}
+ if(j.images.length)tabs.push(['Images',j.images.length,[el('div',{className:'tools'},ibtn('set','Image settings',()=>imagesView({text:'Redo all images',run:()=>redoImages(j)}))),el('div',{className:'pics'},...j.images.map((m,i)=>{const spot=el('div'),label=i?`Image ${i+1}`:'Cover',done1=()=>{shut=null;spot.replaceChildren()},fig=el('figure',{},m.url?el('img',{src:m.url,alt:m.alt,width:m.size[0],height:m.size[1]}):el('p',{className:'none soft',textContent:'Not drawn yet. Press Redo to try again.'}),
   el('figcaption',{},el('div',{},el('b',{textContent:i?`Image ${i+1}`:'Cover'}),el('div',{className:'soft',textContent:`${m.placement}. ${m.size.join(' x ')} px${m.blob?`, ${Math.ceil(m.blob.size/1000)} KB`:''}`})),
-   el('div',{className:'row'},m.url&&downloads?ibtn('down','Download',async()=>{try{await downloads.save({filename:m.file,data:m.blob})}catch(e){if(e.code!=='declined')say('That image could not be saved here. Right-click it to save it.')}}):null,ibtn('redo','Redo',()=>go(async()=>{step(`Redrawing ${m.file}`);await drawImage(m);resultView(j)})))),
+   el('div',{className:'row'},m.url&&downloads?ibtn('down','Download',async()=>{try{await downloads.save({filename:m.file,data:m.blob})}catch(e){if(e.code!=='declined')say('That image could not be saved here. Right-click it to save it.')}}):null,m.svg?btn('Edit',()=>{opening(done1);spot.replaceChildren(editor(()=>label,{close:done1,eg:'Such as: make the background lighter, or replace the bull with a chart',ask:w=>runPart(j,label,w,'img'+i,async()=>{await drawImage(m,w);j.undo=null;j.changed={ask:w,notes:[],list:[{what:`${label} redrawn`,before:'',after:w}]}})}));spot.scrollIntoView({block:'nearest'})}):null,ibtn('redo','Redo',()=>go(async()=>{step(`Redrawing ${m.file}`);await drawImage(m);resultView(j)})))),spot,
   m.svg?el('div',{className:'row',role:'group',ariaLabel:'Format'},el('b',{className:'soft',textContent:'Format'}),...Object.keys(TYPES).map(k=>{const b=btn(k.toUpperCase(),async()=>{const y=scrollY;try{await setFormat(m,k);resultView(j);scrollTo(0,y)}catch{say(`This browser cannot make a ${k.toUpperCase()} file.`)}},'fmt');b.setAttribute('aria-pressed',String(m.type===k));return b})):null,
-  el('div',{className:'vals'},val('File name',m.file),m.words?.length?val('Words on it',m.words.join(', ')):null,val('Alt text',m.alt),val('Prompt',m.prompt))))),el('p',{className:'soft',style:'margin-top:24px',textContent:'Download the images you want to keep. Only those of the last article are kept here, and Past articles has none.'})]]);
+  el('div',{className:'vals'},val('File name',m.file),m.words?.length?val('Words on it',m.words.join(', ')):null,textRow('Alt text',m.alt,'alt'+i,{eg:'Such as: mention the 4-hour chart',save:async v=>{m.alt=v;stay(j,'Alt text saved.')},ask:w=>runPart(j,`${label} alt text`,w,'alt'+i,async()=>{const r=await askFields(j,'the alt text of an image',{alt:m.alt},w);const was=m.alt;m.alt=r.now.alt;j.undo=null;j.changed={ask:w,notes:r.notes,list:was===m.alt?[]:[{what:'Alt text changed',before:was,after:m.alt}]}})}),val('Prompt',m.prompt)));fig.dataset.part='img'+i;return fig})),el('p',{className:'soft',style:'margin-top:24px',textContent:'Download the images you want to keep. Only those of the last article are kept here, and Past articles has none.'})]]);
  if(todo.length)tabs.push(['To check',todo.length,[el('ul',{className:'todo'},...todo.map(t=>el('li',{},icon('warn'),el('span',{textContent:t}))))]]);
  if(j.fix)tabs.push(['Changes',j.fix.list.length,[j.fix.kept.length?el('p',{className:'soft',style:'margin-bottom:16px',textContent:`Kept as you wrote it: ${j.fix.kept.join(', ')}.`}):null,j.fix.list.length?diffList(j.fix.list):el('p',{textContent:'Nothing needed to change.'})].filter(Boolean)]);
  const fx=j.fix?.facts;if(fx&&fx.old.length+fx.add.length)tabs.push(['Facts',fx.old.length+fx.add.length,[el('ul',{className:'diff'},...fx.old.map(o=>el('li',{},el('b',{textContent:o.state}),el('p',{},el('span',{className:'soft',textContent:'In your article: '}),el('del',{textContent:o.text})),el('p',{},el('span',{className:'soft',textContent:'Found: '}),el('ins',{textContent:o.now})),srcLink(o.source))),...fx.add.map(o=>el('li',{},el('b',{textContent:o.section?`Found for "${o.section}"`:'New fact found'}),el('p',{textContent:o.fact}),srcLink(o.source))))]]);
- if(j.changed)out.push(el('section',{className:'card stack',id:'changed'},el('div',{},el('h2',{textContent:j.changed.list.length?'What changed':'Nothing was changed'}),el('p',{className:'soft',textContent:`You asked: ${j.changed.ask}`})),
-  j.changed.list.length?diffList(j.changed.list):null,
-  ...j.changed.notes.map(n=>el('p',{className:'soft',textContent:n}))));
+ if(j.changed&&!(a.meta&&/^sec/.test(j.changed.part||'')))out.push(changedCard(j));
  if(tabs.length)out.push(tabsView(tabs));
  const act=[],more=[];
- if(a.meta||j.images.length){const box=el('textarea',{rows:2,id:'change',placeholder:a.meta?'Make the introduction shorter, shorten the meta description, or give image 2 as PNG':'Give image 2 as PNG'}),lab=el('label',{className:'ask',htmlFor:'change',textContent:'Ask for a change to the article, the metadata or the images'});
+ if(a.meta||j.images.length){const box=el('textarea',{rows:2,id:'change',placeholder:a.meta?'Make the introduction shorter, shorten the meta description, or give image 2 as PNG':'Give image 2 as PNG'}),lab=el('label',{className:'ask',htmlFor:'change',textContent:'Ask for a change to anything, or press Edit beside one part above'});
   act.push(el('div',{},lab,box,el('div',{className:'row',style:'margin-top:10px'},btn('Apply change',()=>{const w=clean(box.value);if(!w){say('Type what should change first.');return box.focus()}go(()=>applyChange(j,w))},'main'))))}
  if(a.meta){
   if(j.t)more.push(btn('Choose another topic',()=>go(async()=>{const t=await findTopic(j.keyword,[j.t.topic.title]);const n=await write(j.keyword,t);n.found=j.found;await finish(n)})))}
@@ -929,7 +1023,7 @@ Asking for a file format is never a redraw and never about the article. "The cov
    else if(x.format&&x.format!==x.m.type){step('Changing the image format',`${name} to ${x.format.toUpperCase()}`);const was=x.m.type.toUpperCase();await setFormat(x.m,x.format);list.push({what:`${name} format changed`,before:was,after:x.format.toUpperCase()})}
    else if(x.format)notes.push(`${name} is already ${x.format.toUpperCase()}.`)}
   catch(e){if(['cancelled','not_granted','session_expired','rate_limited'].includes(e.code))throw e;notes.push(`${name} could not be changed. Try again.`)}}
- if(text){list.unshift(...compare(j.text,text.b));j.text=text.b;await save(j)}
+ if(text){list.unshift(...compare(j.text,text.b));j.undo=j.text;j.text=text.b;await save(j)}else j.undo=null;
  if(!list.length&&!notes.length)notes.push('Nothing in your request needed a change. Try saying it another way.');
  j.changed={ask,list,notes};if(jobs.length&&!words&&!asks.size)tab='Images';if(asks.size&&!words)tab='Metadata';resultView(j)}
 async function save(j){

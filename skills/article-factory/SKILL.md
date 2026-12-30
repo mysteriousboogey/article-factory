@@ -184,7 +184,7 @@ Never save the website, sheet link or any other setup answer, in memory or anywh
 - Change something
 - Done
 
-"Another article, same settings" runs straight away with the next best keyword, never one already written about. For a product page keyword, it leads to the same product page. "Another product page" shows the product page box, then runs with the same settings. "Change something" shows a box: Topic, Article, Images, Title and metadata. Redo only that part.
+"Another article, same settings" runs straight away with the next best keyword, never one already written about. For a product page keyword, it leads to the same product page. "Another product page" shows the product page box, then runs with the same settings. "Change something" shows a box: Topic, Article, Images, Title and metadata. For Article, then show a box with its sections, the FAQ and "Whole article", and a text box for exactly what should change. Do exactly what the user asks, to that part only, and leave every other word alone.
 
 ## Shortcuts
 

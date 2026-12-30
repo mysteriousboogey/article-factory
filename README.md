@@ -97,11 +97,20 @@ When there is text on an image, the app checks that every word is there, inside 
 
 Leaving while an article is being made asks first. **Pick up where you left off** on the first screens opens your last article, keyword list or Search Console plan, or carries on a stopped article from its last finished step. It also works after a reload. **Clear** removes it.
 
+## Edit one part
+
+Every part of a finished article has its own **Edit** button: the title, each section, each FAQ question, each metadata field, each image and its alt text.
+
+- **Describe it:** write exactly what should change and press **Apply change**. Your request comes before the style rules.
+- **Type it myself:** change the words directly. Images can only be described.
+
+In a section, click one paragraph, heading, list or table to change only that. Nothing outside the part you chose is touched. **What changed** shows the text before and after, and **Undo this change** puts the last text change back. Metadata still cannot go over the maximum in your settings.
+
+To change several things at once, ask under **What next?**.
+
 ## Metadata settings
 
 Press **Settings** in the app to change how each field is written: length, website name, keyphrase, instructions, a fixed value, or whether to include it at all. By default the SEO title is 55 to 60 characters with the website's name counted, as in "Title | Website Name". You can switch the sign to a dash.
-
-To change the metadata of a finished article, press **Edit** beside a field in the **Metadata** tab, or ask under **What next?**, such as "shorten the meta description".
 
 Tables are copied at full width, because many WordPress themes shrink them. If your theme or editor removes that, set the table to full width in WordPress.
 
