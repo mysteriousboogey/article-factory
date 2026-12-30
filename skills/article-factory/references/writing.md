@@ -48,7 +48,7 @@ Find what a specialist would know and a quick summary would miss. Collect:
 Collect 5 to 10 real questions and phrases people search about the keyword. They become the H2s and FAQ, which gives the article a better chance in "People also ask" and AI Overviews.
 
 - Start with any the user pasted from Google. Then search the keyword on its own and with what, how, why, which and the industry name, and note the questions and wording that come back.
-- Keep only those that mean the same thing as the article. "Market structure" in economics is a different topic from market structure in trading.
+- Keep only those that mean the same thing as the article. "Market structure" in economics is a different topic from market structure in trading, and the company's industry decides which one is meant.
 - Note where each one was seen. Never say something is a Google suggestion or a "People also ask" question unless it was seen there or the user pasted it. If none can be found, use natural questions and claim nothing about them.
 
 Use a fact only if a source supports it. If sources disagree, give the range and say what it depends on. If a figure cannot be found, explain what decides it instead of writing "often" or "usually" and moving on. Do not name sources in the article. List the ones behind important figures under **To check**.
@@ -105,7 +105,7 @@ Lead the reader in. Do not open with a dictionary definition or "This article co
 The reader should never wonder why they are reading this now.
 
 - Let the end of a section raise the next question, or let the first line pick up the last idea.
-- Link ideas with their meaning: because, but, so, instead, for example, once you have. These also count as transition words. Do not open sentence after sentence with "Moreover", "Additionally" or "Furthermore".
+- Link ideas with their meaning: because, but, so, instead, for example, once you have. These also count as transition words, so about 1 sentence in 3 should have one. Do not open sentence after sentence with "Moreover", "Additionally" or "Furthermore".
 - Never announce the move: no "Now that we have covered X, let's look at Y".
 
 ### Headings
@@ -142,7 +142,7 @@ A link is optional. Add one only where the reader would want to go further, and 
 **Better**
 > Not sure which foam suits you? Read up on choosing a shoe for your distance first, then try a few pairs on with that in mind.
 
-If an offer has a limit, such as countries whose residents cannot use it, do not drop it into the middle of a paragraph and do not quietly leave it out. Add it under **To check** for the user to confirm with their compliance contact, with the place it would fit, unless the house style says where it goes.
+If an offer has a limit, such as countries whose residents cannot use it, leave it out of the article and list it under **To check**, so the user can decide. Write it in the article only if the user or the house style asks for it. Never claim the offer is open to everyone. Risk warnings about the subject itself, such as losses with leverage, still belong in the article.
 
 ### Conclusion
 

@@ -181,7 +181,7 @@ Apply the design to about 1,000 rows so new keywords look right without formatti
 
 ## What the links are for
 
-The links are a reference that shows what to suggest keywords for. Read them before researching. If one cannot be opened, say so and ask the user to describe the page or company in a line or two.
+The links are a reference that shows what to suggest keywords for. Read them before researching, and work out the exact industry, what the company sells and who buys it. Read every keyword in the sense it has in that industry, and leave out keywords that belong to another field. If one cannot be opened, say so and ask the user to describe the page or company in a line or two.
 
 | | Product page keyword | Article keyword |
 | --- | --- | --- |

@@ -28,7 +28,7 @@ If a needed link is empty or does not work, show the box again. Read the links q
 
 Use it exactly as given. It is the focus keyphrase.
 
-**More than one keyword.** One article can target up to 10 keywords on the same topic. Use the ones the user gives, and research the rest up to the number they asked for. Each must have the same intent as the main keyword and be fully answered by this article. Leave out any that needs an article of its own, or that the website already has a page about. The first keyword stays the focus keyphrase. Answer what each of the others asks in a heading, a paragraph or an FAQ answer, in natural wording. Never list them or repeat them for their own sake. If too few fit, use fewer and say so.
+**More than one keyword.** One article can target up to 10 keywords on the same topic. Use the ones the user gives, and research the rest up to the number they asked for. Each must have the same intent as the main keyword and be fully answered by this article. Leave out any that needs an article of its own, or that the website already has a page about. When showing them, say they were checked for keyword cannibalisation and name any that could not be checked. The first keyword stays the focus keyphrase. Answer what each of the others asks in a heading, a paragraph or an FAQ answer, in natural wording. Never list them or repeat them for their own sake. If too few fit, use fewer and say so.
 
 ## 3. Topic box
 
@@ -41,11 +41,18 @@ Use it exactly as given. It is the focus keyphrase.
 
 If the check cannot be done, say that repeats could not be checked.
 
+**Know the business first.** Read the website and work out its exact industry, what it sells and who buys it, such as "CFD and forex brokerage for retail traders". Never guess from its name.
+
+- Read the keyword in the sense it has in that industry. For a CFD broker, "market structure" means highs, lows and trends on a price chart, not monopolies and competition.
+- Every topic must be one the company's own customers would read. Drop any that belongs to another field, however popular it is.
+- Questions the user pasted from Google can mix meanings. Leave out those about another subject, and say which ones.
+- Go outside the industry only if the user asks for it. If the keyword has little to do with the business, say so with the topics.
+
 Suggest 3 topics, each with a clearly different angle, such as a different audience, question, level, comparison or use. Each must match what people searching the keyword want and must not repeat an existing page.
 
 **For a product page keyword**, each topic must also lead naturally to the chosen product page. That page does not count as a repeat.
 
-Start with one line on the check: "Already on your website:" with links to the pages found, or "No page mainly about this keyword was found on your website." Then show the topics in the chat as a numbered list, with the title and one line on the angle (in Claude, send it with `SendUserMessage`, because text before a box can be shortened).
+Start with one line on the business, "Matched to your business: [industry]", and one on the check: "Already on your website:" with links to the pages found, or "Checked for keyword cannibalisation: no page mainly about this keyword was found on your website." Say the second only if the check really ran. Then show the topics in the chat as a numbered list, with the title and one line on the angle (in Claude, send it with `SendUserMessage`, because text before a box can be shortened).
 
 **Box 4**, clickable: "Pick one topic"
 
@@ -75,6 +82,7 @@ These are the fixed limits. `writing.md` says how to write within them: the voic
 - Third-party websites, platforms, brands, products or services, including in the title, FAQs and examples, unless the user allowed the name.
 - External links or citations.
 - Invented facts, figures, authors, forecasts, regulatory approvals or company features.
+- Notices about who the company does not serve, such as "does not serve residents of certain jurisdictions", in the article, FAQ or metadata. Add one only if the user asks for it, and never remove one from an article the user is fixing. List the limit under **To check** instead.
 - Promises of results or profit, or claims that something is safe or risk-free.
 
 **Structure**
@@ -131,7 +139,7 @@ Count with code if possible; otherwise say the numbers are estimates. Fix failur
 | Sentences over 20 words | 25% at most |
 | Longest paragraph | 45 words or 3 sentences |
 | Passive voice | Under 10% of sentences |
-| Transition words | About 30% of sentences |
+| Transition words | 30% of sentences, with headings and list items counted as sentences. Aim for 35% while writing. Never force one in: a small miss is only listed under **To check** |
 | Same first word | Never 3 sentences in a row |
 | Text without a subheading | 350 words at most |
 | H2 length | 60 characters or fewer |

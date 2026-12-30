@@ -59,12 +59,13 @@ Articles are written and checked using targets based on Yoast SEO's guidance, in
 - question H2s, and the keyphrase or a synonym in at least half of the H2s
 - numbers written as digits throughout
 - sentence, paragraph and section length
-- passive voice and transition words
+- transition words in about 30% of sentences, never forced in, and passive voice
 
 It fixes what it can and lists the counted checks that still fail under **To check**. You don't need Yoast to use the skill. If you do use it, the results won't match its score exactly. This project is not affiliated with or endorsed by Yoast.
 
 ## How it checks for competing pages
 
+- **Your business:** the app first reads your website to learn your industry, and keeps keywords and topics to it. Pasted Google questions about another subject are left out and listed.
 - **Your website:** each keyword gets its own `site:` search. "No page" counts only if the search showed at least one page from your website. Otherwise it says the website could not be checked. Pages listed in your Search Console export are compared too, and a page counts only if a search or the export really showed it.
 - **Articles written together:** keywords with the same intent are never given to two articles without asking you. Each finished article is then checked for the others' keywords in its title, headings, FAQ questions and metadata, and reworded if needed.
 
@@ -72,7 +73,7 @@ The search runs through Claude, not Google itself, so confirm important ones wit
 
 ## Several articles in one go
 
-Choose 1 to 5 under **How many articles?** The app picks a keyword with a different intent for each, or you add one line for each article. In a keyword list or Search Console plan, press **Add** on the ones you want, then **Write articles**.
+Choose 1 to 5 under **How many articles?** The app picks a keyword with a different intent for each, or you add one line for each article. In a keyword list or Search Console plan, tick **Select** on the ones you want, then press **Write articles**.
 
 Every article is planned first, so any questions come at the start. Then they are written one after the other, and each is told which keywords belong to the others. If two would compete, the app asks whether to combine them. If one fails, the rest carry on. If you stop, it carries on from the last finished step.
 

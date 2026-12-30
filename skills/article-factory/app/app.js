@@ -48,7 +48,7 @@ const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(t
 const btn=(text,onclick,className='')=>el('button',{type:'button',textContent:text,onclick,className});
 // ---------- look: icons and small movements
 const ICONS={[FULL]:'M4 19L15 8M13 6l5 5M18 3v3M21 6h-3M5 5v3M8 6.500H3M19 15v3M21 16.500h-4',[OWN]:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',[FIND]:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',[IMAGES]:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',[DRAFT]:'M6 3h8l5 5v13H6zM14 3v5h5M9 14l2 2 4-4',[GSC]:'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
- set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',ok:'M5 12.500l4.500 4.500L19 7.500',go:'M9 5l7 7-7 7',warn:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v5M12 16h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1',down:'M12 4v11M7 11l5 5 5-5M5 20h14',redo:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',page:'M6 3h8l5 5v13H6zM14 3v5h5',link:'M9 5H5v14h14v-4M13 4h7v7M20 4l-9 9'};
+ set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',ok:'M5 12.500l4.500 4.500L19 7.500',go:'M9 5l7 7-7 7',warn:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v5M12 16h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1',down:'M12 4v11M7 11l5 5 5-5M5 20h14',redo:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',page:'M6 3h8l5 5v13H6zM14 3v5h5','Keyword type':'M4 4h7l9 9-7 7-9-9zM8 8h.01','Your links':'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1','Keyword targets':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z','Keyword sheet':'M4 4h16v16H4zM4 10h16M10 4v16',Images:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01','Anything else?':'M4 5h16v11H9l-5 4z',link:'M9 5H5v14h14v-4M13 4h7v7M20 4l-9 9'};
 const svg=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
 const icon=n=>{const t=document.createElement('template');t.innerHTML=svg(n);return t.content.firstChild};
 const ibtn=(n,text,onclick,c)=>{const b=btn(text,onclick,c);b.prepend(icon(n));return b};
@@ -167,8 +167,12 @@ const show=()=>{const must=new Set(NEED.map(n=>n[0]).filter(id=>(id!=='website'|
  $('rail').firstChild.replaceChildren(...l.map((t,n)=>{const b=btn('',()=>goTo(t,at===CHECK&&t!==CHECK));b.append(el('span',{className:'n'},n<i?icon('ok'):String(n+1)),named(t));b.disabled=stop>=0&&n>stop&&n>i;if(n===i)b.setAttribute('aria-current','step');return el('li',{className:n<i?'ok':n===i?'on':''},b)}));
  $('rail').querySelector('i').style.transform=`scaleX(${f.task?(i+1)/l.length:.1})`;
  $('start').textContent=now==='settings'&&onward?onward.text:now!=='form'||at===CHECK?'Start':editing?'Done':i&&i===l.length-1?'Scan my article':'Next';$('prev').hidden=now!=='form'||(i<1&&trail.length<2);
- if(at===CHECK)$('review').replaceChildren(...GROUPS.filter(g=>g[1].some(shown)).map(([t,fs])=>{const b=btn('Change',()=>goTo(t,true));b.setAttribute('aria-label','Change '+t);
-  return el('div',{className:'part'},el('h3',{textContent:t}),b,el('dl',{},...fs.filter(shown).flatMap(x=>{const[v,n]=answer(x);return[el('dt',{textContent:SHORT[x.id]||x.ask}),el('dd',{},v,n?el('small',{textContent:n}):null)]})))}))};
+ if(at===CHECK)$('review').replaceChildren(...GROUPS.filter(g=>g[1].some(shown)).map(([t,fs])=>{const b=btn('Change',()=>goTo(t,true),'fmt');b.setAttribute('aria-label','Change '+t);
+  // The task leads the page. Answers left empty share one line, so the real ones stand out.
+  const first=t===GROUPS[0][0],l=fs.filter(shown).map(x=>[x,...answer(x)]),empty=l.filter(x=>x[1]==='Nothing added').map(([x])=>SHORT[x.id]||x.ask),given=l.filter(x=>x[1]!=='Nothing added');
+  return el('div',{className:first?'part lead':'part'},el('span',{className:'ic'},icon(first?f.task:t)),el('h3',{textContent:first?f.task:named(t)}),b,
+   !first&&given.length?el('dl',{},...given.map(([x,v,n])=>el('div',{className:v.length>60||v.includes('\n')?'long':''},el('dt',{textContent:SHORT[x.id]||x.ask}),el('dd',{},v,n?el('small',{textContent:n}):null)))):null,
+   first?el('p',{className:'soft',textContent:fs[0].o.find(o=>o[0]===f.task)?.[1]||''}):empty.length?el('p',{className:'soft',textContent:'Left empty: '+empty.join(', ')}):null)}))};
 const fill=()=>{for(const x of FIELDS){if(x.o)for(const r of document.getElementsByName(x.id))r.checked=r.value===f[x.id];else $(x.id).value=f[x.id]||''}show()};
 const say=t=>{$('msg').textContent=t||(now==='form'&&!$('start').disabled?left():'');bar()};
 const bar=()=>{document.querySelector('footer').hidden=!$('msg').textContent&&$('start').hidden&&$('stop').hidden};
@@ -217,20 +221,21 @@ const paint=()=>{const l=[...$('steps').children],i=l.findIndex(x=>/on|no/.test(
 const row=name=>{const l=el('li',{},el('span',{className:'n'},icon('ok')),el('div',{},el('span',{textContent:name}),el('small')));l.dataset.n=name;return l};
 const step=(name,text='')=>{const l=[...$('steps').children],cur=l.find(x=>x.className==='on');if(cur?.dataset.n===name)return note(text);if(cur)cur.className='ok';
  let li=l.find(x=>x.dataset.n===name&&!x.className);if(!li){li=row(name);cur?cur.after(li):$('steps').append(li)}
+ for(const x of l.slice(0,Math.max(0,l.indexOf(li))))if(!x.className){x.className='ok';x.querySelector('small').textContent='Already done'}
  li.className='on';li.setAttribute('aria-current','step');cur?.removeAttribute('aria-current');li.querySelector('small').textContent=text;$('now').textContent=name;paint()};
 const note=t=>{const s=$('steps').querySelector('.on small');if(s)s.textContent=t};
 const STEPS=()=>f.task===IMAGES?['Planning the images','Drawing the images']:f.task===DRAFT?['Reading your article']:f.task===GSC?['Reading your Search Console data','Planning themes and articles','Checking for pages that compete']:[...(research(f)&&f.sheet==='Use my sheet'?['Reading your keyword sheet']:[]),...(research(f)?['Finding keywords']:[]),'Checking your website',...(f.task===FIND?[]:['Choosing a topic',...(several(f)?[]:WRITE_STEPS())])];
 const WRITE_STEPS=()=>[...(+val1('count')>1?['Finding related keywords']:[]),'Researching and planning','Writing the article','Editing the article','Checking and fixing','Planning the images','Drawing the images'];
-// Several can be ticked. Returns the numbers of the ones left on.
+// Several can be ticked. Returns the numbers of the ones left on. A name can be [name, chip text, chip icon, chip look].
 const tick2=(title,lead,names,max)=>new Promise((ok,no)=>{
  ctl.signal.addEventListener('abort',()=>{$('choice').replaceChildren();no({code:'cancelled'})},{once:true});const on=new Set(max?[]:names.map((x,i)=>i)),use=btn('Use these',()=>{$('choice').replaceChildren();ok([...on].sort((a,b)=>a-b))},'main'),count=()=>{if(max){use.disabled=!on.size||on.size>max;use.textContent=on.size>max?`Choose ${max} at most`:`Use ${on.size}`}};count();
- $('choice').replaceChildren(el('div',{className:'card stack'},el('h2',{textContent:title}),el('p',{className:'soft',textContent:lead}),el('div',{className:'opts cards'},...names.map((x,i)=>el('label',{},el('span',{},el('input',{type:'checkbox',checked:!max,onchange:e=>{on[e.target.checked?'add':'delete'](i);count()}}),el('b',{textContent:x})),el('span',{className:'dot'},icon('ok'))))),el('div',{className:'row'},use)));
+ $('choice').replaceChildren(el('div',{className:'card stack'},el('h2',{textContent:title}),el('p',{className:'soft',textContent:lead}),el('div',{className:'opts cards'},...names.map((x,i)=>el('label',{},el('span',{},el('input',{type:'checkbox',checked:!max,onchange:e=>{on[e.target.checked?'add':'delete'](i);count()}}),el('b',{textContent:[x].flat()[0]}),Array.isArray(x)?el('span',{className:'chips',style:'margin-top:8px'},chip(...x.slice(1))):null),el('span',{className:'dot'},icon('ok'))))),el('div',{className:'row'},use)));
  note('Waiting for your choice');$('choice').scrollIntoView({block:'nearest'})});
 const choose=(title,options,extra,lead)=>new Promise((ok,no)=>{
  const end=v=>{$('choice').replaceChildren();ok(v)};
  ctl.signal.addEventListener('abort',()=>{$('choice').replaceChildren();no({code:'cancelled'})},{once:true});
  const pack=(...k)=>el('div',{className:'card stack'},...k);
- $('choice').replaceChildren(pack(el('h2',{textContent:title}),...(lead?[el('p',{className:'soft',textContent:lead})]:[]),...options.map((o,i)=>{const b=btn('',()=>end(i),'pick');b.append(el('span',{},o[0],el('small',{textContent:o[1]||''})),icon('go'));return b}),...(extra?[el('div',{className:'row'},ibtn('redo',extra,()=>end(-1)))]:[])));
+ $('choice').replaceChildren(pack(el('h2',{textContent:title}),...(lead?[el('div',{className:'soft'},lead)]:[]),...options.map((o,i)=>{const b=btn('',()=>end(i),'pick');b.append(el('span',{},o[0],el('small',{textContent:o[1]||''})),icon('go'));return b}),...(extra?[el('div',{className:'row'},ibtn('redo',extra,()=>end(-1)))]:[])));
  note('Waiting for your choice');$('choice').scrollIntoView({block:'nearest'});enter($('choice').querySelectorAll('.pick'))});
 
 // ---------- asking Claude
@@ -255,10 +260,21 @@ Best first. Reply with only JSON: {"keywords":["lower case"]}`,true);
   const found=uniq((Array.isArray(r?.keywords)?r.keywords:[]).map(k=>clean(k?.keyword??k).toLowerCase().replace(/,/g,'')).filter(Boolean),[aim.keyword,...aim.list,...others,...done]).slice(0,need+4);
   for(const k of found)intents.set(k,`${t.topic.title}: ${t.topic.angle}`);note('Checking them on your website');await checkSite(found);
   const taken=found.filter(k=>siteSeen.get(k)?.pages.length);let fine=found.filter(k=>!taken.includes(k)).sort((a,b)=>!!siteSeen.get(b)?.checked-!!siteSeen.get(a)?.checked).slice(0,need);
-  if(fine.length&&f.mode==='Let me pick')fine=(await tick2('Which keywords should this article also target?','All of them fit the same article. Untick any you do not want.',fine)).map(i=>fine[i]);
-  aim.list.push(...fine);t.unseen=[...(t.unseen||[]),...fine.filter(k=>!siteSeen.get(k)?.checked)];t.taken=taken;t.short=fine.length<need&&f.mode!=='Let me pick'?need-fine.length:0;note(fine.length?fine.join(', '):'No more that fit this article')}
+  const clear=k=>!!siteSeen.get(k)?.checked,unsure=fine.filter(k=>!clear(k)).length,safe=unsure?`${fine.length-unsure} of ${fine.length} checked for keyword cannibalisation`:'Checked for keyword cannibalisation: no competing page found';
+  if(fine.length&&f.mode==='Let me pick')fine=(await tick2('Which keywords should this article also target?',`${unsure?`${safe}. The rest could not be checked on your website.`:`${safe} on your website for any of these.`}${taken.length?` Left out because you already have a page: ${taken.join(', ')}.`:''} Untick any you do not want.`,fine.map(k=>clear(k)?[k,'No competing page','ok','good']:[k,'Not checked','warn']))).map(i=>fine[i]);
+  aim.list.push(...fine);t.unseen=[...(t.unseen||[]),...fine.filter(k=>!siteSeen.get(k)?.checked)];t.taken=taken;t.short=fine.length<need&&f.mode!=='Let me pick'?need-fine.length:0;note(fine.length?`${fine.join(', ')}. ${safe}`:'No more that fit this article')}
  catch(e){if(FATAL.includes(e?.code))throw e;t.short=need;note('Could not be done, so the article is written without them')}}
-const brief=()=>'The user\'s choices:\n'+FIELDS.filter(x=>(shown(x)||(x.id==='notes'&&f.notes))&&!['article','sheetLink','gsc','more','count','articles','mains',...PICS].includes(x.id)).map(x=>`- ${x.ask} ${val1(x.id)||'(empty)'}`).join('\n')+lane();
+// What the business is, read from its own website. It goes into every prompt, so keywords, topics and articles stay in its industry.
+const bizSeen=new Map(),biz=()=>noSite()?null:bizSeen.get(host(f.website));
+async function learnBusiness(){
+ const site=host(f.website);if(!site||!canSearch||biz())return;
+ try{const r=await sample(`${APP}\n\n<task>\nWork out what the business that runs ${f.website} does, from its own website. Run web searches such as: site:${site} ; ${site} about us ; ${site} products. Read what its own pages say it sells and to whom. Never guess from its name, and never answer from memory.
+Reply with only JSON: {"brand":"","industry":"the specific industry, such as CFD and forex brokerage, never a broad word such as finance","offers":"what it sells, in one short line","customers":"who buys it, in a few words","subjects":["5 to 8 subjects its customers want to learn about"]}\n</task>`,{cache:false,signal:ctl.signal,...strong,webSearch:true}),x=parseJson(r.text);
+  if((r.sources||[]).some(s=>ownPage(s.url))&&clean(x.industry))bizSeen.set(site,{brand:clean(x.brand),industry:clean(x.industry),offers:clean(x.offers),customers:clean(x.customers),subjects:(Array.isArray(x.subjects)?x.subjects:[]).map(clean).filter(Boolean).slice(0,8)})}
+ catch(e){if(['cancelled','not_granted','session_expired','sampling_disabled'].includes(e?.code)||e?.reason==='usage_limit')throw e}}
+const bizBrief=()=>{const b=biz();return b?`\n\nThe business, read from its own website: ${b.brand||host(f.website)}. Industry: ${b.industry}. Offers: ${b.offers||'not confirmed'}. Customers: ${b.customers||'not confirmed'}.${b.subjects.length?` They want to learn about: ${b.subjects.join(', ')}.`:''}
+Read every keyword in the sense it has in that industry, and keep every keyword, topic, heading and example useful to those customers. Ignore other meanings of the same words, even in searches the user pasted, unless the user's instructions ask for them.`:''};
+const brief=()=>'The user\'s choices:\n'+FIELDS.filter(x=>(shown(x)||(x.id==='notes'&&f.notes))&&!['article','sheetLink','gsc','more','count','articles','mains',...PICS].includes(x.id)).map(x=>`- ${x.ask} ${val1(x.id)||'(empty)'}`).join('\n')+bizBrief()+lane();
 // The website's own WordPress categories, if rules/categories.md lists them.
 const catLines=()=>{const h=host(f.website);for(const part of h?(rules.categories||'').split(/^## /m).slice(1):[]){const[name,...l]=part.split('\n');if(h===clean(name)||h.endsWith('.'+clean(name)))return l.filter(x=>/^\s*- /.test(x)).map(x=>x.replace(/^\s*- /,'').trim())}return[]};
 const siteCats=()=>catLines().map(x=>x.replace(/\s*\(always\)$/,''));
@@ -370,7 +386,7 @@ async function checkSite(keys){
  const site=host(f.website);if(site!==seenHost){siteSeen.clear();seenHost=site}
  const todo=[...new Set(keys)].filter(k=>!siteSeen.get(k)?.checked);if(!todo.length)return;
  if(!canSearch||!site){todo.forEach(k=>siteSeen.set(k,{pages:[],angle:'',checked:false}));return}
- let n=0;const total=todo.length;note(`Searching site:${site} for ${total} keyword(s)`);
+ let n=0;const total=todo.length;note(`Searching site:${site} for ${many(total,'keyword')}`);
  const one=async k=>{
   const need=sig(k).split(' ').filter(Boolean),intent=intents.get(k),near=knownPages().map(p=>({...p,hits:need.filter(w=>p.w.includes(w)).length})).filter(p=>p.hits).sort((a,b)=>b.hits-a.hits).slice(0,40),real=new Map(near.map(p=>[norm(p.u),p.u]));let x=null,sawSite=false,lost=false;
   const look=async how=>{try{const r=await sample(`${APP}\n\n<rules>\n${rules.keywords.split("## Check the company's website for duplicates")[1].split('\n## ')[0]}\n</rules>\n\n<task>\nFind the pages on ${site} that are already about the keyword "${k}". ${how}
@@ -388,6 +404,7 @@ Reply with only JSON: {"results":[{"keyword":"${k.replace(/"/g,'')}","searched":
 const withSite=k=>{const s=siteSeen.get(k.keyword)||{pages:[],checked:false};return{...k,urls:s.pages,pages:s.pages.length,checked:s.checked,angle:s.pages.length?s.angle:''}};
 async function findKeywords(sheet,skip=[]){
  step('Finding keywords',canSearch?'Searching the web':'Web search is not available, so ideas come from general knowledge');
+ await learnBusiness();if(biz())note(`Searching for ${biz().industry} keywords`);
  const known=[...new Set([...(sheet?.words||[]),...skip,...done])],seen=new Set(known.map(sig)),site=host(f.website);
  const ask=look=>askJson(['ideas'],`Do steps 2, 3 and 5 of "Find keywords" for ${f.website}${f.type===PRODUCT?`, leading to ${f.product}`:''}. Treat the links as "What the links are for" describes. ${look}
 Give 14 candidates, best first. Do not check the website for duplicates: the app does that next.
@@ -405,7 +422,7 @@ Reply with only JSON: {"keywords":[{"keyword":"lower case","intent":"Information
  while(list.length<10&&pool.length){const next=pool.splice(0,10-list.length);await checkSite(next.map(k=>k.keyword));
   for(const k of next.map(withSite)){if(k.checked&&(k.pages>3||(k.pages&&!k.angle)))skipped.push(k);else list.push(k)}}
  const un=list.filter(k=>!k.checked);
- if(un.length){const i=await choose(`${un.length} keyword(s) could not be checked on your website`,[['Try again','Search your website for them once more'],['Keep them anyway','They are marked "Website not checked"'],['Skip them','Only checked keywords stay']],null,un.map(k=>k.keyword).join(', '));
+ if(un.length){const i=await choose(`${many(un.length,'keyword')} could not be checked on your website`,[['Try again','Search your website for them once more'],['Keep them anyway','They are marked "Website not checked"'],['Skip them','Only checked keywords stay']],null,un.map(k=>k.keyword).join(', '));
   if(i===0){step('Checking your website');await checkSite(un.map(k=>k.keyword));for(const k of un){const x=withSite(k),at=list.indexOf(k);if(x.checked&&(x.pages>3||(x.pages&&!x.angle))){list.splice(at,1);skipped.push(x)}else list[at]=x}}
   if(i===2)for(const k of un)list.splice(list.indexOf(k),1)}
  if(!list.length)throw{code:'nokeywords'};
@@ -430,9 +447,9 @@ function keywordView(r,sheet){
  const pagesOf=k=>k.urls?.length?el('ul',{className:'pages'},...k.urls.map(u=>el('li',{},/^https?:/i.test(u)?out(u,path(u)):u))):null;
  const bag=basket(l=>withPics('Write these',()=>launch(l)));
  const saveBtn=r.unsaved.length?ibtn('ok','Save to my sheet',()=>go(async()=>{const s=await openSheet();if(!s)return keywordView(r,sheet);const had=new Set([...s.words].map(sig));const fresh=r.unsaved.filter(k=>!had.has(sig(k.keyword))),dup=r.unsaved.length-fresh.length;sheet=s;if(fresh.length)await store(r,s,fresh);else{r.saved='';r.unsaved=[]}if(dup)r.saved+=` ${dup} already in your sheet.`;r.saved=r.saved.trim();keywordView(r,s)},['Reading your keyword sheet']),'main'):null;
- $('result').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'Keywords'}),el('p',{className:'hint',textContent:r.saved}),el('p',{className:'soft hint',textContent:'Projected SV needs Google Trends, which the app cannot use, so check volume in Ahrefs or Semrush.'}),
+ $('result').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'Keywords'}),el('p',{className:'hint',textContent:r.saved}),el('p',{className:'soft hint',textContent:'Press Write this for one article, or tick Select on up to 5 to write them together. The app cannot see search volume, so check it in Ahrefs or Semrush.'}),
    el('div',{className:'tools',style:'margin:20px 0 0'},bag.button,saveBtn,copyBtn('Copy for Ahrefs or Semrush',()=>r.list.map(k=>k.keyword).join(',')),ibtn('redo','Find 10 more',()=>go(async()=>{const n=await findKeywords(sheet,[...r.list,...r.skipped].map(k=>k.keyword));keywordView({...n,list:[...r.list,...n.list],skipped:[...r.skipped,...n.skipped],unsaved:[...r.unsaved,...n.unsaved]},sheet)},['Finding keywords','Checking your website'])))),
-  el('section',{className:'card'},...r.list.map(k=>el('div',{className:'kw'},el('div',{},el('b',{textContent:k.keyword}),k.why?el('div',{className:'soft',textContent:k.why}):null,k.angle?el('div',{className:'soft',textContent:'New angle: '+k.angle}):null,el('div',{className:'chips'},k.intent?chip(k.intent):null,k.checked?chip(k.pages?`${k.pages} page(s) already`:'No page found',k.pages?'page':'ok',k.pages?'':'good'):chip('Website not checked','warn')),pagesOf(k),el('div',{className:'soft hint'},out(googleCheck(k.keyword),'See the site: search on Google'))),adder(bag,{keyword:k.keyword,more:[]},()=>withPics('Write this',()=>{f={...f,task:OWN,articles:'1',keyword:k.keyword,more:'',asked:'',mode:f.mode||'Let me pick'};fill();start()}))))),
+  el('section',{className:'card'},...r.list.map(k=>el('div',{className:'kw'},el('div',{},el('b',{textContent:k.keyword}),k.why?el('div',{className:'soft',textContent:k.why}):null,k.angle?el('div',{className:'soft',textContent:'New angle: '+k.angle}):null,el('div',{className:'chips'},k.intent?chip(k.intent):null,k.checked?chip(k.pages?`${many(k.pages,'page')} already`:'No page found',k.pages?'page':'ok',k.pages?'':'good'):chip('Website not checked','warn')),pagesOf(k),el('div',{className:'soft hint'},out(googleCheck(k.keyword),'See the site: search on Google'))),adder(bag,{keyword:k.keyword,more:[]},()=>withPics('Write this',()=>{f={...f,task:OWN,articles:'1',keyword:k.keyword,more:'',asked:'',mode:f.mode||'Let me pick'};fill();start()}))))),
   ...(r.skipped.length?[el('section',{className:'card'},el('h2',{textContent:'Skipped, already covered on your website'}),...r.skipped.map(k=>el('div',{className:'kw'},el('div',{},el('b',{textContent:k.keyword}),pagesOf(k)))))]:[]));view('result');enter($('result').children)}
 
 // ---------- Search Console export: what to write, what to improve, and where pages compete
@@ -521,7 +538,7 @@ function searchView(r){
  const writeIt=g=>done.includes(g.keyword)?null:adder(bag,{keyword:g.keyword,more:g.also,focus:focus(g)},()=>withPics('Write this',()=>{f={...f,task:OWN,articles:'1',type:'Article keyword',product:'',more:'',keyword:g.keyword,asked:asked(g),focus:focus(g),mode:f.mode||'Let me pick'};fill();start()}));
  const again=g=>btn('Check again',()=>go(async()=>{siteSeen.delete(g.keyword);r.items.splice(r.items.indexOf(g),1);const rest=r.todo;r.todo=[g];try{await moreSearches(r)}catch(e){if(!r.items.includes(g))r.items.push(g);throw e}finally{r.todo=rest}searchView(r)},['Checking for pages that compete']));
  const improve=g=>btn('Improve this page',()=>{f={...f,task:DRAFT,keyword:g.keyword,asked:asked(g),focus:focus(g),more:'',article:'',notes:''};at='Your links';editing=false;fill();view('form');say('Open the page, copy the whole article and paste it here.')});
- $('result').replaceChildren(...[el('section',{className:'hero'},el('h2',{className:'title',textContent:'What to do with your rankings'}),el('p',{className:'hint',textContent:'Each blog has its own intent and its own keywords. New ones are only suggested where your website has no page for that intent.'}),
+ $('result').replaceChildren(...[el('section',{className:'hero'},el('h2',{className:'title',textContent:'What to do with your rankings'}),el('p',{className:'hint',textContent:'Each blog has its own intent and its own keywords. New ones are only suggested where your website has no page for that intent. Tick Select on up to 5 to write them together.'}),
    el('p',{className:'soft hint',textContent:(r.pairs?'Your data shows which page ranks for each search, so competing pages were found in it and on your website.':'This export does not say which page ranks for which search, so pages were found by searching your website'+(knownPages().length?` and in the ${knownPages().length.toLocaleString()} pages your export lists`:'')+'. Hidden or unindexed pages can be missed.')+(r.loose?' The searches could not be planned into themes, so check the list for repeats.':'')}),
    el('div',{className:'tools',style:'margin:20px 0 0'},bag.button,!r.todo.length?null:ibtn('redo',`Check ${Math.min(PER,r.todo.length)} more`,()=>go(async()=>{const back=[...r.todo];try{await moreSearches(r)}catch(e){r.todo=back;throw e}searchView(r)},['Checking for pages that compete'])))),
   ...themes.map(l=>el('section',{className:'card'},el('h2',{style:'margin-bottom:16px',textContent:`Theme: ${l[0].theme}`}),...l.map(row))),
@@ -530,15 +547,22 @@ function searchView(r){
 
 // ---------- topic
 async function findTopic(keyword,shownBefore=[],canBack){
- keyword=clean(keyword);const key=keyword.toLowerCase();if(!siteSeen.get(key)?.checked){step('Checking your website');await checkSite([key])}
- const known=siteSeen.get(key)||{pages:[]};step('Choosing a topic',`For "${keyword}"`);
- const r=await askJson(['topic'],`Do "3. Topic box" up to the 3 topics for the keyword "${keyword}" and the website ${f.website}: the app already ran the website check, and its result is below. Work out 3 topics, best first (what searchers want and least covered on the website). Also collect what the writer needs, searching the web for it.\nWebsite check: ${!known.checked?'could not be done':known.pages.length?`these pages are already about it, so every topic needs an angle they do not cover: ${JSON.stringify(known.pages)}${known.angle?`. One possible angle: ${known.angle}`:''}`:'no page about it was found'}.${shownBefore.length?` Never repeat these: ${JSON.stringify(shownBefore)}`:''}
-Reply with only JSON: {"topics":[{"title":"","angle":"one line"}],"brand":"the company's name","offers":"confirmed facts about what the company offers and for whom, 1 to 4 sentences, with any limits such as countries it does not serve",${f.type===PRODUCT?'"productFacts":["only features, prices and claims confirmed on the product page"],':''}"links":[{"url":"pages on the website that you saw in search results and that would be useful internal links","title":""}],"colours":"brand colour hex codes only if confirmed, else empty"}`,true);
- const topics=(r.topics||[]).filter(t=>clean(t.title)).slice(0,3);if(!topics.length)throw{code:'notopic'};
+ keyword=clean(keyword);const key=keyword.toLowerCase();const ran=[...$('steps').children].some(x=>x.dataset.n==='Checking your website'&&x.className);
+ if(!ran||!siteSeen.get(key)?.checked)step('Checking your website','Learning what your business does and what is already published');await Promise.all([learnBusiness(),checkSite([key])]);
+ const known=siteSeen.get(key)||{pages:[]},b=biz();if(!ran)note([b?.industry,known.checked?known.pages.length?`${many(known.pages.length,'page')} about this already`:'no page about this yet':'could not be searched for this keyword'].filter(Boolean).join(' · '));
+ step('Choosing a topic',`For "${keyword}"`);
+ const r=await askJson(['topic'],`Do "3. Topic box" up to the 3 topics for the keyword "${keyword}" and the website ${f.website}: the app already ran the website check, and its result is below. Work out 3 topics, best first (what searchers want and least covered on the website). Also collect what the writer needs, searching the web for it.
+${b?'':`First work out from ${f.website} which industry the business is in. `}Read the keyword in the sense it has in that industry. For a CFD broker, "market structure" means highs, lows and trends on a price chart, not monopolies and competition. Every topic must be one the company's own customers would read. Set "fits" to false for a topic that is really about another field. If the keyword has no link to the business at all, bring it as close as you can and set "fits" to false. Pasted searches that use the keyword in another sense must not shape a topic: list them in "leftOut".
+Website check: ${!known.checked?'could not be done':known.pages.length?`these pages are already about it, so every topic needs an angle they do not cover: ${JSON.stringify(known.pages)}${known.angle?`. One possible angle: ${known.angle}`:''}`:'no page about it was found'}.${shownBefore.length?` Never repeat these: ${JSON.stringify(shownBefore)}`:''}
+Reply with only JSON: {"topics":[{"title":"","angle":"one line","fits":true}],"leftOut":["pasted searches about another subject"],"brand":"the company's name","offers":"confirmed facts about what the company offers and for whom, 1 to 4 sentences, without the countries it does not serve","limits":"countries or people it does not serve, in one line, or empty",${f.type===PRODUCT?'"productFacts":["only features, prices and claims confirmed on the product page"],':''}"links":[{"url":"pages on the website that you saw in search results and that would be useful internal links","title":""}],"colours":"brand colour hex codes only if confirmed, else empty"}`,true);
+ const all=(Array.isArray(r.topics)?r.topics:[]).filter(t=>clean(t?.title)),fit=all.filter(t=>t.fits!==false),topics=(fit.length?fit:all).slice(0,3);if(!topics.length)throw{code:'notopic'};
+ r.biz=b||null;r.offTopic=!fit.length;r.leftOut=(Array.isArray(r.leftOut)?r.leftOut:[]).map(clean).filter(Boolean);
  r.links=(r.links||[]).filter(l=>host(l.url)===host(f.website));
  r.existing=known.pages;r.checked=!!known.checked;
  if(f.mode==='Let me pick'||shownBefore.length){
-  const n=r.existing?.length;const i=await choose(n?`Pick one topic. ${n} page(s) about this are already on your website`:r.checked?'Pick one topic. No page mainly about this keyword was found on your website':'Pick one topic. Repeats could not be checked',[...topics.map(t=>[t.title,t.angle]),...(canBack?[['Back to the keywords','Pick a different keyword']]:[])],'Refresh topics',n?r.existing.join('  '):'');
+  const n=r.existing?.length;const i=await choose('Pick one topic',[...topics.map(t=>[t.title,t.angle]),...(canBack?[['Back to the keywords','Pick a different keyword']]:[])],'Refresh topics',el('div',{className:'stack',style:'gap:8px'},el('div',{},b?`Matched to your business: ${b.industry}.`:'Your industry could not be confirmed from your website, so check that these fit.',r.offTopic?' This keyword has little to do with it, so consider another one.':''),
+    el('div',{},n?`Your website already has ${many(n,'page')} about this keyword. These topics take a different angle:`:r.checked?'Checked for keyword cannibalisation: no page mainly about this keyword was found on your website.':'Your website could not be checked for pages that compete.'),n?el('ul',{className:'pages',style:'margin:0'},...r.existing.map(u=>el('li',{},el('a',{href:/^https?:/i.test(u)?u:'https://'+u,target:'_blank',rel:'noopener noreferrer',textContent:u})))):null,
+    r.leftOut.length?el('div',{},'Not used, because they are about a different subject: '+r.leftOut.join(', ')):null));
   if(i<0)return findTopic(keyword,[...shownBefore,...topics.map(t=>t.title+': '+t.angle)],canBack);if(i===topics.length)return null;
   r.topic=topics[i]}else r.topic=topics[0];
  note(r.topic.title);return r}
@@ -590,6 +614,12 @@ function trespass(a,d){
   // Words this article needs anyway do not count, but the other keyword spelled out does
   if(` ${low(text).replace(/[^\p{L}\p{N}]+/gu,' ')} `.includes(` ${x.replace(/[^\p{L}\p{N}]+/gu,' ').trim()} `)||(!own.some(k=>inside(w,set(k)))&&w.size>1&&inside(w,set(text)))){out.push(`${where} "${clean(text)}" targets a keyword of another article (${o}). Reword it for this article's own subject.`);break}}
  return out}
+// Words that link one sentence to another. Only words Yoast's English check also counts, and headings and list items count as sentences, as they do there.
+const SOFT='Transition words',LINKS=new RegExp('\\b('+'above all|according to|accordingly|actually|additionally|after all|after that|afterwards?|albeit|also|although|altogether|another|as a result|as an illustration|as long as|as much as|as opposed to|as soon as|as well as|at first|at last|at least|at the same time|basically|because|before|besides|but|by comparison|by the time|certainly|chiefly|compared to|consequently|conversely|despite|due to|during|earlier|equally|especially|even if|even so|even though|eventually|evidently|explicitly|finally|firstly|following|for example|for instance|for that reason|for this reason|further|furthermore|generally|given that|hence|however|if|in addition|in any case|in brief|in case|in conclusion|in contrast|in effect|in fact|in general|in order to|in other words|in particular|in reality|in short|in spite of|in summary|in that case|in the long run|in the meantime|in the same way|in this case|in time|including|indeed|initially|instead|last|lastly|later|likewise|meanwhile|moreover|mostly|namely|nevertheless|nonetheless|nor|not only|now that|obviously|occasionally|of course|on the contrary|on the other hand|on the whole|otherwise|overall|owing to|particularly|previously|prior to|provided that|rather|regardless|secondly|shortly|significantly|similarly|since|so|so that|soon|specifically|still|subsequently|such as|surely|than|that is|then|thereafter|therefore|thirdly|though|thus|to begin with|to clarify|to conclude|to illustrate|to put it another way|to sum up|to summarize|together with|undoubtedly|unless|unlike|until|when|whenever|whereas|whether|while'.replace(/ /g,'\\s+')+')\\b','i');
+// Which countries a company does not serve stays out of an article, unless the user's notes ask for it
+const LIMITS=/\b(does not|do not|doesn['’]t|don['’]t|cannot|can['’]t|not (available|offered|intended))\b[^.]{0,80}\b(residents?|citizens|jurisdictions?|sanctioned)\b|\b(residents?|citizens) (of|in)\b[^.]{0,120}\b(cannot|can['’]t|are not|may not|not eligible)\b/i;
+const wantsLimits=()=>{const n=f.notes||'';return/disclaimer|jurisdiction|resident|restricted countr/i.test(n)&&!/\b(no|not|never|without|don['’]?t|avoid|leave out)\b[^.\n]*(disclaimer|jurisdiction|resident|restricted countr)/i.test(n)};
+function countryLimit(a){if(f.task===DRAFT||wantsLimits())return[];const s=[flat(a.html),...a.faq.flat(),...Object.values(a.meta)].flatMap(t=>String(t||'').split(/(?<=[.!?])\s+/)).find(s=>LIMITS.test(s));return s?[`Remove this sentence about who the company does not serve: "${s.trim()}"`]:[]}
 function checks(a){ // the countable part of "Check and fix"
  const d=new DOMParser().parseFromString(a.html,'text/html').body,out=[],k=(a.meta['Focus keyphrase']||'').toLowerCase();
  const plain=e=>e.textContent.replace(/\s+/g,' ').trim(),words=t=>t.match(/[\p{L}\p{N}][\p{L}\p{N}'’.,-]*/gu)||[],low=s=>(s||'').toLowerCase();
@@ -614,6 +644,8 @@ function checks(a){ // the countable part of "Check and fix"
   for(const e of d.querySelectorAll('p,li,h2,h3,td,th'))if(!e.querySelector('p,li'))say(plain(e),`${/^H/.test(e.tagName)?e.tagName+' ':''}"${plain(e).slice(0,50)}..."`);say(a.faq.flat().join(' '),'the FAQ')}
  const ss=ps.flatMap(p=>p.split(/(?<=[.!?])\s+(?=[A-Z"“])/)),long=ss.filter(s=>words(s).length>20).length/(ss.length||1)*100;
  if(long>25)out.push(`${Math.round(long)}% of sentences are over 20 words. Maximum 25%.`);
+ const said=[...d.querySelectorAll('p,li,h2,h3')].filter(e=>!e.querySelector('p,li')).flatMap(e=>plain(e).split(/(?<=[.!?])\s+(?=[A-Z"“])/)),linked=said.filter(s=>LINKS.test(s)).length,share=linked/(said.length||1)*100;
+ if(share<30)out.push(`${SOFT} in ${share.toFixed(1)}% of sentences. Target 30%, so link about ${Math.ceil(said.length*.32)-linked} more to the one before with because, so, but, for example, then or similar, only where it reads naturally.`);
  for(let i=2;i<ss.length;i++){const w=j=>low(words(ss[j])[0]);if(w(i)&&w(i)===w(i-1)&&w(i)===w(i-2)){out.push(`3 sentences in a row start with "${w(i)}": "${ss[i-2].slice(0,50)}..."`);i+=2}}
  let run=0;for(const e of d.children){if(/^H[23]$/.test(e.tagName))run=0;else if((run+=words(plain(e)).length)>350){out.push(`Over 350 words without a subheading, near "${plain(e).slice(0,40)}..."`);run=0}}
  if(a.faq.length<3||a.faq.length>5)out.push(`There are ${a.faq.length} FAQ questions. Use 3 to 5.`);
@@ -634,9 +666,9 @@ Reply with only JSON: {${EDITS}}. To remove text, use an empty replace.\n\n${src
  const{t}=putEdits(src,r?.edits);if(t===src)return null;
  try{const b=fit(parse(t),a,links);return b.faq.length<a.faq.length&&a.faq.length<=5?null:b}catch{return null}}
 async function checkAndFix(a,links){ // up to 3 tries. Small edits, and the whole article again once at most, when they are not enough
- step('Checking and fixing');const L=a.lock,count=x=>checks(x).filter(y=>!(L?.long&&/^The article is|H2 sections/.test(y))),can=l=>l.filter(x=>!held(x,L));let bad=count(a),stuck=false,rewritten=false;
- for(let i=0;i<3&&can(bad).length;i++){note(`${can(bad).length} to fix`);const whole=!rewritten&&(stuck||i===2);if(stuck&&!whole)break;if(whole)rewritten=true;
-  try{const b=await(whole?revise:smallFix)(a,links,`Do "Check and fix". The app counted these problems with code:\n- ${can(bad).join('\n- ')}\nCheck passive voice and transition words too.`),left=b&&count(settle(b));
+ step('Checking and fixing');const L=a.lock,count=x=>[...checks(x),...countryLimit(x)].filter(y=>!(L?.long&&/^The article is|H2 sections/.test(y))),can=l=>l.filter(x=>!held(x,L));let bad=count(a),stuck=false,rewritten=false;
+ for(let i=0;i<3&&can(bad).length;i++){note(`${can(bad).length} to fix`);const whole=!rewritten&&(stuck||i===2)&&can(bad).some(x=>!x.startsWith(SOFT));if(stuck&&!whole)break;if(whole)rewritten=true;
+  try{const b=await(whole?revise:smallFix)(a,links,`Do "Check and fix". The app counted these problems with code:\n- ${can(bad).join('\n- ')}\nCheck passive voice too.`),left=b&&count(settle(b));
    stuck=!b||left.length>=bad.length;if(b&&left.length<=bad.length){a=b;bad=left}}
   catch(e){if(['cancelled','rate_limited','not_granted'].includes(e.code))throw e;stuck=true}}
  checks(a);note(bad.length?`${bad.length} left, listed in To check`:'All counted checks pass');a.failed=bad.map(x=>held(x,L)?kept(x):x);return a}
@@ -666,7 +698,7 @@ ${plan?`The research and plan behind it, the only source for new facts:\n${JSON.
  catch(e){if(FATAL.includes(e?.code))throw e;a.check.push('The editing step could not be finished, so this is the first draft. Read it closely.');return a}}
 async function write(keyword,t,from){ // from: a run that was stopped. Its finished steps are not done again.
  const cp=from||{keyword,t,f:slim(f)};if(from)aim=copy(from.aim)||null;else{await relate(keyword,t);cp.aim=copy(aim)}work.run=cp;stash();const mark=(k,v)=>{cp[k]=copy(v);stash()};
- siteName=clean(t.brand);if(!('plan'in cp))mark('plan',await investigate(keyword,t));const plan=cp.plan;
+ if(t.biz)bizSeen.set(host(f.website),t.biz);siteName=clean(t.brand);if(!('plan'in cp))mark('plan',await investigate(keyword,t));const plan=cp.plan;
  const links=[...t.links.map(l=>l.url),...(f.type===PRODUCT&&f.product?[f.product]:[])];
  let a,cut=cp.cut;if(cp.draft)a=copy(cp.draft);else{step('Writing the article');a=parse(await askText(['article','write'],`Do "3. Write": write the whole article and metadata.
 ${aboutArticle(keyword,t)}${plan?`Research and plan. Follow the plan and use the facts that help. Under CHECK, list every researched figure you used with its source, and each H2 that came from "searches" with where it was seen:\n${JSON.stringify(plan)}\n`:''}Confirmed internal links, the only URLs you may use: ${JSON.stringify(t.links)}
@@ -677,6 +709,8 @@ ${FORMAT()}`,false,writing()));
  if(t.given?.length)a.check.push(`Your website already has a page about these keywords you added, so this article may compete with it: ${t.given.join('; ')}`);if(t.unseen?.length)a.check.push(`Your website could not be checked for these keywords. Search Google for them with site: before you publish: ${t.unseen.join(', ')}`);
  if(t.taken?.length)a.check.push(`Not targeted, because your website already has a page about them: ${t.taken.join(', ')}`);if(t.short)a.check.push(`${t.short} fewer keyword(s) than you asked for: no more were found that fit this article.`);
  if(cut)a.check.push(`${cut} link(s) that were not confirmed or were repeated were removed.`);
+ if(!t.biz)a.check.push('Your industry could not be confirmed from your website. Check that the article suits your business.');if(t.offTopic)a.check.push('This keyword has little to do with your business, so the article may bring in the wrong readers.');if(t.leftOut?.length)a.check.push(`Pasted searches left out because they are about a different subject: ${t.leftOut.join(', ')}`);
+ if(clean(t.limits)&&!wantsLimits())a.check.push(`Left out of the article. Add it yourself if your compliance team needs it: ${clean(t.limits)}`);
  if(!t.checked)a.check.push('Repeats on your website could not be checked.');if(t.existing?.length)a.check.push(`Your website already has ${many(t.existing.length,'page')} about this keyword, so this article may compete with ${t.existing.length>1?'them':'it'}. Improving that page may be better than publishing this: ${t.existing.join(', ')}`);
  if(f.type===PRODUCT)a.check.push('Remove any automatic link to the product page used in the CTA.');
  return{keyword,links,t,text:a,images:[],aim:copy(aim)}}
@@ -893,7 +927,7 @@ function batchView(b){
  view('result');enter($('result').children);stash()}
 // Lets the user collect several keywords from a list, then write them together
 const basket=run=>{const items=[],button=btn('',()=>run([...items]),'main'),draw=()=>{button.hidden=!items.length;button.textContent=`Write ${many(items.length,'article')}`};draw();return{items,button,draw}};
-const adder=(bag,item,write1)=>{const add=btn('Add',()=>{const at=bag.items.indexOf(item);if(at<0&&bag.items.length>=5)return say('5 articles at most in one go.');at<0?bag.items.push(item):bag.items.splice(at,1);add.textContent=at<0?'Added':'Add';add.setAttribute('aria-pressed',String(at<0));bag.draw();say('')},'fmt');add.setAttribute('aria-pressed','false');add.setAttribute('aria-label',`Add ${item.keyword} to the articles to write together`);return el('div',{className:'stack',style:'gap:8px'},btn('Write this',write1),add)};
+const adder=(bag,item,write1)=>{const box=el('input',{type:'checkbox',onchange:()=>{const at=bag.items.indexOf(item);if(at<0&&bag.items.length>=5){box.checked=false;return say('5 articles at most in one go.')}at<0?bag.items.push(item):bag.items.splice(at,1);bag.draw();say('')}});box.setAttribute('aria-label',`Select ${item.keyword} to write together with others`);return el('div',{className:'stack',style:'gap:4px;justify-items:center'},btn('Write this',write1),el('label',{className:'tick'},box,'Select'))};
 
 // ---------- fix an article
 const EMBED='iframe,video,audio,object,embed,script,img[src^="data:"]',BLOCKS='p,h1,h2,h3,h4,h5,h6,ul,ol,table,blockquote,figure,div,section,article,pre';
@@ -1069,7 +1103,7 @@ async function start(){
   if(several(f))return newBatch(await pickSeveral(r,sheet),r.saved);
   while(!t){
    let i=Math.max(0,r.list.findIndex(k=>k.checked&&k.pages===0));
-   if(f.mode==='Let me pick'){step('Choosing a keyword');i=await choose('Pick a keyword',r.list.map(k=>[k.keyword,[k.intent,!k.checked?'website not checked':k.pages?`${k.pages} page(s) already`:'no page found on your website',k.why].filter(Boolean).join(' · ')]),'Find 10 more');
+   if(f.mode==='Let me pick'){step('Choosing a keyword');i=await choose('Pick a keyword',r.list.map(k=>[k.keyword,[k.intent,!k.checked?'website not checked':k.pages?`${many(k.pages,'page')} already`:'no page found on your website',k.why].filter(Boolean).join(' · ')]),'Find 10 more');
     if(i<0){const m=await findKeywords(sheet,[...r.list,...r.skipped].map(k=>k.keyword));r.list=[...m.list,...r.list];r.skipped.push(...m.skipped);r.unsaved.push(...m.unsaved);r.saved=m.saved;continue}}
    keyword=r.list[i].keyword;note('Chosen: '+keyword);aimAt(keyword);t=await findTopic(keyword,[],f.mode==='Let me pick')}
   t.found=r?.saved||'';const j=await write(keyword,t);j.found=t.found;await finish(j)},STEPS())}

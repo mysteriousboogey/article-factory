@@ -145,7 +145,7 @@ After the last setup box, work through every step without stopping, reporting pr
 
 1. **Keywords:** find, check and save them as in `keywords.md`, without its boxes. Add every keyword that passes, including those below the SV target. If the website check cannot be done, do not add the unchecked keywords to the sheet. If Google Trends is not set up, Projected SV is "-".
 2. **Pick the keyword:** the one that fits the website best and has no page about it yet (for a product page keyword, the one whose searchers are most likely to want that product), then the highest Projected SV that meets the target.
-3. **Pick the topic:** check the website as in `article.md`, work out 3 topics, and take the one that best matches what searchers want and is least covered on the website. For a product page keyword, it must also lead naturally to the product.
+3. **Pick the topic:** check the website as in `article.md`, work out what the business does and 3 topics that suit its customers, and take the one that best matches what searchers want and is least covered on the website. For a product page keyword, it must also lead naturally to the product.
 4. **Write:** research, plan, write and edit the article as in `writing.md`. Then add the FAQ and metadata, and do **Check and fix**.
 5. **Make the images.**
 6. **Send everything** as below.
