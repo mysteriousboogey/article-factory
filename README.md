@@ -61,6 +61,7 @@ Articles are written and checked using targets based on Yoast SEO's guidance, in
 - sentence and section length, and full paragraphs instead of a string of short ones
 - a conclusion written in paragraphs, never bullet points or numbering
 - a meta description that says what the article covers and does not repeat the title's phrase
+- internal links placed on natural words in a sentence, never "read more", "see our guide" or "our academy explains", and no hard selling
 - transition words in about 30% of sentences, never forced in, and passive voice
 
 Before you see the article, a **Final check** reads every rule against it once more and counts the metadata again. The maximum lengths in your settings are never passed: a field that is over is rewritten, and shortened by the app if no rewrite fits.

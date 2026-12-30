@@ -627,6 +627,22 @@ const SOFT='Transition words',LINKS=new RegExp('\\b('+'above all|according to|ac
 const LIMITS=/\b(does not|do not|doesn['’]t|don['’]t|cannot|can['’]t|not (available|offered|intended))\b[^.]{0,80}\b(residents?|citizens|jurisdictions?|sanctioned)\b|\b(residents?|citizens) (of|in)\b[^.]{0,120}\b(cannot|can['’]t|are not|may not|not eligible)\b/i;
 const wantsLimits=()=>{const n=f.notes||'';return/disclaimer|jurisdiction|resident|restricted countr/i.test(n)&&!/\b(no|not|never|without|don['’]?t|avoid|leave out)\b[^.\n]*(disclaimer|jurisdiction|resident|restricted countr)/i.test(n)};
 function countryLimit(a){if(f.task===DRAFT||wantsLimits())return[];const s=[flat(a.html),...a.faq.flat(),...Object.values(a.meta)].flatMap(t=>String(t||'').split(/(?<=[.!?])\s+/)).find(s=>LIMITS.test(s));return s?[`Remove this sentence about who the company does not serve: "${s.trim()}"`]:[]}
+// Links are indirect: they sit on words a sentence about the topic needed anyway, and nothing tells the reader to go to a page
+const POINTS=/\b(for (more|further|additional) (details?|info(rmation)?|on|about|help|guidance|reading|tips|insights?)|for (a )?(full|fuller|deeper|closer|complete|detailed) (guide|look|explanation|breakdown|walkthrough)|(learn|read|find out|discover|see|know) more\b(?! than)|read up on|click (here|below|the link)|check out|take a look at|(our|this|the following|a separate|another) ((?!own\b)[\w-]+ ){0,3}(academy|guides?|articles?|blogs?|blog posts?|tutorials?|web ?pages?|website|site|learning (hub|centre|center)|knowledge base|resource (hub|centre|center))|(visit|see|browse|explore|head (over )?to|refer to) our)\b(?!-)/i;
+const PUSH=/\b((sign up|register|get started|buy|order|join( us)?|act|enrol|subscribe|start trading|trade) (now|today)|open (a|an|your) ([\w-]+ ){0,3}account (now|today)|don['’]t miss|hurry|limited[- ]time)\b/i;
+const ORDER=/^(please )?(read|see|visit|explore|discover|learn|browse|check|click|view|find out|head|go to|refer to|sign up|register|download|get started)\b/i,VAGUE=/^(here|this|this (page|link|article|guide|post)|link|more|more (info|information|details)|details|https?:\/\/.*|www\..*)$/i;
+function linkStyle(d,faq){
+ const out=[],tidyUp=s=>s.replace(/\s+/g,' ').trim(),split=/(?<=[.!?]["”’)]?)\s+(?=[A-Z"“0-9])/,say=(e,why)=>out.push(`${why}, near "${tidyUp(e.textContent).slice(0,50)}...". Rewrite the sentence so it teaches something about the topic and reads the same without a link. Keep any link and its address, on words the sentence needs anyway.`);
+ for(const e of d.querySelectorAll('p,li,td,th')){if(e.querySelector('p,li'))continue;
+  // Each link is marked, so its own sentence can be found
+  const c=e.cloneNode(true),as=[...c.querySelectorAll('a[href]')].map((a,i)=>{const t=tidyUp(a.textContent);a.textContent=`\u0001${t}\u0002`;return t}),why=new Set();
+  for(const raw of tidyUp(c.textContent).split(split)){const s=raw.replace(/[\u0001\u0002]/g,''),hit=POINTS.exec(s)?.[0]||PUSH.exec(s)?.[0];if(hit)why.add(`A sentence points or pushes the reader (‘${hit}’)`);
+   if(!raw.includes('\u0001'))continue;if(!hit&&ORDER.test(s))why.add('A sentence with a link tells the reader to go somewhere');
+   if((raw.replace(/\u0001[^\u0002]*\u0002?/g,' ').match(/[\p{L}\p{N}]+/gu)||[]).length<3)why.add('A link is a whole sentence')}
+  for(const t of as)if(ORDER.test(t)||VAGUE.test(t))why.add(`The link text ‘${t.slice(0,18)}’ does not describe the topic`);
+  if(why.size)say(e,[...why].join('. '))}
+ for(const[q,x]of faq){const hit=POINTS.exec(x)?.[0]||PUSH.exec(x)?.[0];if(hit)out.push(`The FAQ answer to "${q}" points or pushes the reader ("${hit}"). Answer the question itself instead.`)}
+ return out}
 const ENDING=/\b(conclusion|summary|summing up|takeaways?|final thoughts|wrapping up|bottom line)\b/i;
 function checks(a){ // the countable part of "Check and fix"
  const d=new DOMParser().parseFromString(a.html,'text/html').body,out=[],k=(a.meta['Focus keyphrase']||'').toLowerCase();
@@ -651,6 +667,7 @@ function checks(a){ // the countable part of "Check and fix"
  const heads=[...d.querySelectorAll('h2')];for(const h of heads){if(!ENDING.test(plain(h))&&(a.lock||f.task===DRAFT||h!==heads[heads.length-1]))continue;
   for(let e=h.nextElementSibling;e&&e.tagName!=='H2';e=e.nextElementSibling){const x=e.matches('ul,ol')?e.querySelector('li'):e.querySelector('ul li,ol li')||(e.tagName==='P'&&/^(\d+[.)]|[•●*-])\s/.test(plain(e))?e:null);
    if(x){out.push(`The conclusion or summary has bullet points or numbering, near "${plain(x).slice(0,50)}...". Rewrite it as full paragraphs, with the same points in flowing sentences.`);break}}}
+ out.push(...linkStyle(d,a.faq));
  const asks=h2.filter(h=>h.endsWith('?')).length;if(asks<h2.length/2)out.push(`${asks} of ${h2.length} H2 headings are questions. Use at least half, worded the way people search.`);
  if(k){const w=h2.filter(has).length;if(w<h2.length/2)out.push(`${w} of ${h2.length} H2 headings use the keyphrase or a synonym. Use at least half.`)}
  if(!wordNumbers()){const word=t=>COUNTED.exec(t)?.[0],say=(t,where)=>{const x=word(t);if(x)out.push(`Number written as a word (${x}) in ${where}. Use digits, or reword it if digits read badly.`)};
@@ -734,7 +751,7 @@ const FATAL=['cancelled','rate_limited','not_granted','session_expired','samplin
 const aboutArticle=(keyword,t)=>`Keyword and focus keyphrase, used exactly: ${keyword}
 Topic: ${t.topic.title}. Angle: ${t.topic.angle}
 Company: ${t.brand||host(f.website)}. Confirmed: ${t.offers||'nothing confirmed, so make no claims about it'}
-${f.type===PRODUCT?`Product page to link once: ${f.product}\nConfirmed product facts: ${JSON.stringify(t.productFacts||[])}\n`:''}`;
+${f.type===PRODUCT?`Product page to link once, on natural words inside a sentence about the topic and never as a call to action: ${f.product}\nConfirmed product facts: ${JSON.stringify(t.productFacts||[])}\n`:''}`;
 // Real facts and a plan first, so the writer is not left with a title and an angle
 async function investigate(keyword,t){
  step('Researching and planning',canSearch?'Looking for facts, examples and common mistakes':'Web search is not available, so only well-established facts are used');
@@ -759,6 +776,7 @@ async function write(keyword,t,from){ // from: a run that was stopped. Its finis
  const links=[...t.links.map(l=>l.url),...(f.type===PRODUCT&&f.product?[f.product]:[])];
  let a,cut=cp.cut;if(cp.draft)a=copy(cp.draft);else{step('Writing the article');a=parse(await askText(['article','write'],`Do "3. Write": write the whole article and metadata.
 ${aboutArticle(keyword,t)}${plan?`Research and plan. Follow the plan and use the facts that help. Under CHECK, list every researched figure you used with its source, and each H2 that came from "searches" with where it was seen:\n${JSON.stringify(plan)}\n`:''}Confirmed internal links, the only URLs you may use: ${JSON.stringify(t.links)}
+Every link is indirect: put it on words a sentence about the topic already needs, and never tell the reader to go to a page
 ${FORMAT()}`,false,writing()));
  const c=tidy(a.html,links);cut=cp.cut=c.cut;a.html=c.html;a.meta['Focus keyphrase']=keyword;if(!plan)a.check.push('The research step could not be finished, so the facts in this article were not looked up. Check them all.');mark('draft',a)}
  if(cp.edited)a=copy(cp.edited);else{a=await polish(a,links,plan,t);mark('edited',a)}a.meta['Focus keyphrase']=keyword;
@@ -769,7 +787,7 @@ ${FORMAT()}`,false,writing()));
  if(!t.biz)a.check.push('Your industry could not be confirmed from your website. Check that the article suits your business.');if(t.offTopic)a.check.push('This keyword has little to do with your business, so the article may bring in the wrong readers.');if(t.leftOut?.length)a.check.push(`Pasted searches left out because they are about a different subject: ${t.leftOut.join(', ')}`);
  if(clean(t.limits)&&!wantsLimits())a.check.push(`Left out of the article. Add it yourself if your compliance team needs it: ${clean(t.limits)}`);
  if(!t.checked)a.check.push('Repeats on your website could not be checked.');if(t.existing?.length)a.check.push(`Your website already has ${many(t.existing.length,'page')} about this keyword, so this article may compete with ${t.existing.length>1?'them':'it'}. Improving that page may be better than publishing this: ${t.existing.join(', ')}`);
- if(f.type===PRODUCT)a.check.push('Remove any automatic link to the product page used in the CTA.');
+ if(f.type===PRODUCT)a.check.push('Remove any automatic link to the product page, so it is linked only once.');
  return{keyword,links,t,text:a,images:[],aim:copy(aim)}}
 
 // ---------- images
@@ -1214,7 +1232,7 @@ async function fixArticle(d){
  const facts=d.refresh&&canSearch?d.facts||(d.facts=await lookUp(d,lockUp(d).a)):null,news=facts&&facts.old.length+facts.add.length>0;
  step('Fixing the article',d.keep.size?`Keeping ${d.keep.size} part(s) as they are`:'');const{a:was,links,kept:names}=lockUp(d);let a=null;
  for(let i=0;!a;i++)try{a=await rework(was,links,`Do "4. Edit" on the user's own article: read it as a strict editor who did not write it, and rewrite whatever is weak, whole sections if needed. Then make it meet the writing rules and the metadata settings. Return the whole thing.
-${news?`These checked facts are the only source for anything new:\n${JSON.stringify({old:facts.old.map(({text,now})=>({text,now})),add:facts.add.map(({section,fact})=>({section,fact}))})}\nCorrect each "old" one outside the kept parts, wherever it appears. Use an "add" fact where it makes its section more useful, and leave out the rest. Do not name sources. Add nothing else, and keep the meaning, every other fact and all risk wording.`:'There is no research to draw on, so add no facts, figures or claims. Keep the meaning, every fact and all risk wording.'} ${d.keep.has('links')?'Keep every link, with the same words and address.':'Keep the links that help the reader, with the same address.'} Never add a link.${d.problems.length?`\nProblems already found:\n- ${d.problems.join('\n- ')}`:''}`,['article','edit'],'Fixing');
+${news?`These checked facts are the only source for anything new:\n${JSON.stringify({old:facts.old.map(({text,now})=>({text,now})),add:facts.add.map(({section,fact})=>({section,fact}))})}\nCorrect each "old" one outside the kept parts, wherever it appears. Use an "add" fact where it makes its section more useful, and leave out the rest. Do not name sources. Add nothing else, and keep the meaning, every other fact and all risk wording.`:'There is no research to draw on, so add no facts, figures or claims. Keep the meaning, every fact and all risk wording.'} ${d.keep.has('links')?'Keep every link, with the same words and address.':'Keep the links that help the reader, with the same address, and reword any sentence that points the reader to a page so the link sits on natural words.'} Never add a link.${d.problems.length?`\nProblems already found:\n- ${d.problems.join('\n- ')}`:''}`,['article','edit'],'Fixing');
   const size=h=>flat(h).split(' ').length;if(size(a.html)<size(was.html)*.6)throw{code:'lost'}}
  catch(e){a=null;if(e?.code!=='lost'||i)throw e;note('A part went missing, so this is being done again')}
  a.meta['Focus keyphrase']=clean(d.keyword);a=settle(addAlways(await checkAndFix(settle(a),links)));a.meta['Focus keyphrase']=clean(d.keyword);a=await finalScan(a,links);

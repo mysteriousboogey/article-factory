@@ -145,15 +145,30 @@ Use a list when the reader would want to scan or follow along: steps in order, o
 
 A link is optional. Add one only where the reader would want to go further, and leave it out if nothing fits. The one link required for a product page keyword still applies.
 
-- Say what the reader gains, then link the words that describe it. Do not paste a page title after "see" or "such as".
+**Every link is indirect.** The reader is never told to go anywhere. The sentence is about the topic, and the link sits on words it needed anyway.
+
+- Write the sentence for the topic first. Then link the 2 to 8 words in it that describe what the other page covers, such as "how a break of structure works".
+- Test it: take the link away. If the sentence no longer teaches anything, or only announces a page, rewrite it.
+- Never mention the page itself or where it lives: no "our academy", "our guide", "this article" or "on our website".
+- Never open the way to a link with "for more detail", "to learn more", "read up on", "see", "check out", "visit" or "if you want to know more".
+- Link text is never a command, "here", "read more", a web address, a pasted page title or a whole sentence.
 - Vary how links are brought in across the article. Word each one differently, and never put two in the same paragraph.
-- Teach first. Offer something only after the section has been useful without it.
+- Teach first. Mention what we offer only after the section has been useful without it, as a plain fact. Never urge the reader to buy, sign up or act now.
+- The product page link follows the same rule. It is not a call to action.
 
 **Hard sell**
 > Brand offers free fittings. Its website also includes guides such as How to Choose Running Shoes.
 
 **Better**
-> Not sure which foam suits you? Read up on choosing a shoe for your distance first, then try a few pairs on with that in mind.
+> Softer foam loses its spring sooner, so [choosing a shoe for your distance](https://example.com/shoe-distance) matters more than how it feels in the shop.
+
+**Points the reader to a page**
+> For more detail, our academy explains [how a break of structure works](https://example.com/break-of-structure).
+
+**Better**
+> **Break of Structure (BOS):** Occurs when price breaks a previous swing in the direction of the prevailing trend, such as forming a new lower low in a downtrend. Understanding [how a break of structure works](https://example.com/break-of-structure) can help traders identify potential trend continuation.
+
+These show the style only. Never use their addresses, and do not start every link sentence with "Understanding".
 
 If an offer has a limit, such as countries whose residents cannot use it, leave it out of the article and list it under **To check**, so the user can decide. Write it in the article only if the user or the house style asks for it. Never claim the offer is open to everyone. Risk warnings about the subject itself, such as losses with leverage, still belong in the article.
 
@@ -178,6 +193,7 @@ Now read it as a strict editor who did not write it. Weak sections may be rewrit
 - Do several sections make the same moves in the same order? Change the shape of some.
 - Is anything said twice? Keep the better one.
 - Is any section really a set of steps, options or matching points? Turn it into a list, unless it is the conclusion.
+- Does any sentence send the reader to a page, or exist only to hold a link? Rewrite it so it teaches something, with the link on words it needs anyway.
 - Does the conclusion or a summary have bullet points or numbering? Rewrite it as paragraphs.
 - Would people type these H2s into a search bar? Reword the ones they would not.
 
@@ -202,7 +218,7 @@ A real contrast, a real list of three or a precise term can stay. Judge the sent
 **Never change while editing**
 - Facts, numbers, ranges, conditions and how certain a claim is
 - Risk, safety and legal wording
-- Names, quotations and links
+- Names, quotations and link addresses. The words around a link must change if they point the reader to a page
 - The exact keyphrase where a check needs it
 
 Do not add claims, opinions or personal stories to make it livelier.

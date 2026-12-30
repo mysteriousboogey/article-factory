@@ -97,12 +97,14 @@ These are the fixed limits. `writing.md` says how to write within them: the voic
 
 **Links and CTA**
 - Links are optional, apart from the one for a product page keyword.
+- **Every link is indirect, with no exceptions.** Link words that already belong to a sentence about the topic. The sentence must teach something and still make sense with the link removed. Never send the reader anywhere: no "for more detail", "read more", "learn more", "see our guide", "our academy explains", "check out", "visit" or "click here". This covers the product page link and the FAQ too. The full rule and examples are in **Links to our own pages** in `writing.md`.
+- No hard selling anywhere: never urge the reader to buy, sign up, open an account or act now.
 - Internal links only, to pages confirmed to exist, and never two links to the same page. Never invent a URL.
 
 **Product page keyword**
 - Still an educational article, not a sales page. Answer what the reader searched for first.
 - Lead naturally from the topic to the product: show the need, then how the product meets it, in one H2 section in the second half.
-- Link to the chosen product page once, as the main CTA in that section. The conclusion may point back to the product without a second link.
+- Link to the chosen product page once, in that section, on words that describe what the product does inside a sentence about the reader's need. Never write it as a call to action. The conclusion may mention the product again without a second link, and without urging the reader to use it.
 - Use only features, prices and claims confirmed on that product page.
 
 **Article keyword**
@@ -150,6 +152,7 @@ Count with code if possible; otherwise say the numbers are estimates. Fix failur
 | H2 capitals | Title Case, unless the user or house style says otherwise |
 | Question headings | At least half of the H2s |
 | Keyphrase in H2 | At least half of the H2s, synonyms included |
+| Links | Every one indirect: no sentence sends the reader to a page, and no link text is a command, "here", a web address or a sentence of its own |
 | Numbers | Digits for every count from 2 up, in the text, headings, FAQ and metadata, unless the user or house style says otherwise |
 
 These follow Yoast's guidance but will not match its score exactly. If the user pastes Yoast warnings, fix the ones you recognise and show the rest for them to review.
@@ -173,7 +176,7 @@ Give everything in one chat reply, in this order, ready to copy and paste:
 3. **Metadata section:** below the article and outside its code block, in this order, each part under its own heading with a divider between parts:
    - **Metadata:** every field from the metadata table, including the excerpt. Put the field name in bold on its own line, then the value alone in its own code block so it can be copied with one click. Never run fields together or use a table.
    - **FAQ:** plain text the user can enter by hand. Put each question in bold on its own line, the answer below it, then a blank line.
-4. **To check:** any check that still fails, facts and compliance points to verify, and a reminder to remove any automatic link to the page used in the CTA.
+4. **To check:** any check that still fails, facts and compliance points to verify, and a reminder to remove any automatic link to the product page, so it is linked only once.
 
 No introduction, commentary or summary of the steps.
 
@@ -199,6 +202,7 @@ For "Yes", go to `images.md`. For "No", stop. Skip this box after fixing an exis
 **Fixing:** do **4. Edit** in `writing.md`, then the metadata and **Check and fix**.
 
 - Kept parts stay word for word, even when a check fails because of them. Compare them with the original before replying, and list those checks under **To check**
+- Reword any sentence that points readers to a page, so its link sits on natural words. Keep the address. Links the user chose to keep stay as they are, and are listed under **To check**
 - Add no facts, figures, claims or links, except as set out below. Keep the meaning, every fact and all risk wording
 - **Update old facts**, only if chosen: search the web for every figure, date, price and rule that can change. Correct the old ones and add up to 6 missing facts to thin sections. Use only what the search results show, never memory. If a kept part holds an old fact, leave it and say so. List each change with its source under **To check**, and anything that could not be confirmed
 - An article that is already over 1,500 words is not cut for length, and may have more than 7 H2 sections, unless the user asks
