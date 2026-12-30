@@ -11,6 +11,9 @@
 --gut:max(3vw,16px);--r:24px;--w:920px;--side:0px}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{scroll-padding:84px 0 110px}
+/* scrollbars: ours everywhere, so a dark one from the system or the page around the app never shows */
+@supports selector(::-webkit-scrollbar){*{scrollbar-color:auto!important}::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner,::-webkit-resizer{background:transparent}::-webkit-scrollbar-button{display:none}::-webkit-scrollbar-track{margin:8px 0}::-webkit-scrollbar-thumb{border:4px solid transparent;border-radius:12px;background:var(--edge) content-box}::-webkit-scrollbar-thumb:hover{background-color:var(--soft)}}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-color:var(--edge) transparent}textarea,.type{scrollbar-width:thin}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}h2,h3{text-wrap:balance}h2{font-weight:700;font-size:20px;line-height:1.3;letter-spacing:-.01em}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -54,7 +57,7 @@ legend,.ask{display:block;padding:0;margin:0 0 10px;font-weight:600;font-size:15
 .tag{margin-left:8px;font-weight:500;font-size:13px;color:var(--soft)}
 .hint{margin-top:8px}.err{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:14px;font-weight:600;color:var(--bad)}.err svg.i{width:17px;height:17px}
 input[type=text],textarea{width:100%;min-height:50px;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;resize:vertical;transition:border-color .16s}
-input[type=text]:hover,textarea:hover{border-color:var(--ink)}::placeholder{color:var(--soft);opacity:1}[aria-invalid=true]{border-color:var(--bad)!important}
+input[type=text]:hover,textarea:hover{border-color:var(--ink)}textarea{field-sizing:content;max-height:360px}textarea[rows="3"]{min-height:102px}textarea[rows="4"]{min-height:126px}textarea[rows="5"]{min-height:152px}textarea[rows="6"]{min-height:176px}textarea[rows="2"]{min-height:76px}::placeholder{color:var(--soft);opacity:1}[aria-invalid=true]{border-color:var(--bad)!important}
 .opts input{position:absolute;opacity:0;pointer-events:none}.opts label{position:relative;cursor:pointer;transition:background .16s,border-color .16s}
 .list{display:grid;gap:8px}.list label{display:grid;grid-template-columns:44px minmax(0,1fr) 22px;gap:14px;align-items:center;padding:12px 16px 12px 12px;border:2px solid var(--edge);border-radius:20px;background:var(--card)}
 .list .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#c9f4da;color:#0f3d2a}.list .ic svg.i{width:24px;height:24px}.list label:has(:checked) .ic{background:var(--on);color:var(--mint)}.list label:has(:checked) small{color:var(--on2)}

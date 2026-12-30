@@ -94,6 +94,10 @@ The app asks once about your cover overlay, text on the cover, text or labels on
 
 When there is text on an image, the app checks that every word is there, inside the frame, large enough and not overlapping. It redraws once if not. Still look at each image before you publish.
 
+Claude plans an idea for each image, draws it as vector art, then looks at the finished picture and improves it once. These are illustrations, not photos. For a photo, copy the prompt into an image generator.
+
+**Redo** starts from a new idea, so the whole picture changes. The old one stays until the new one is ready. To keep a picture and change one thing, press **Edit** and describe it.
+
 ## Internal links
 
 Press **Settings** and choose **Add internal links** or **No internal links**. With none, new articles have no links at all, not even to the product page, and the app removes any that slip in. The choice is kept for every article and for new copies of the app.

@@ -297,8 +297,8 @@ const splitCats=v=>clean(v).split(/\s*[,;>]\s*/).filter(Boolean);
 const ideaRules=t=>{const part=h=>t.split(`\n## ${h}\n`)[1]?.split('\n## ')[0],a=part('What the links are for'),b=part('Find keywords'),len=t.match(/^- (Short|Long)-tail: .+$/gm);
  return a&&b&&len?.length===2?`${t.split('\n## ')[0]}\n\n## Keyword length\n\n${len.join('\n')}\n\n## What the links are for\n${a}\n\n## Find keywords\n${b}`:t};
 const prompt=(rule,task)=>[APP,...[...rule,...((rule.includes('article')||rule.includes('meta'))&&siteCats().length?['categories']:[])].map(r=>`<rules name="${r}">\n${RULES[r]?RULES[r]():rules[r]}\n</rules>`),brief(),`<task>\n${task}\n</task>`].join('\n\n');
-let canSearch=false,searches=0,strong={};
-const learn=async()=>{const l=await sample?.limits?.().catch(()=>null);canSearch=!!l?.webSearch;searches=l?.webSearch?.maxSearches||0;const m=l?.modelTiers;strong={modelTier:m?.includes('inherit')?'inherit':!m||m.includes('complex')?'complex':'default'}};
+let canSee=false,canSearch=false,searches=0,strong={};
+const learn=async()=>{const l=await sample?.limits?.().catch(()=>null);canSearch=!!l?.webSearch;canSee=!!l?.images;searches=l?.webSearch?.maxSearches||0;const m=l?.modelTiers;strong={modelTier:m?.includes('inherit')?'inherit':!m||m.includes('complex')?'complex':'default'}};
 const opts=(search,onText)=>({cache:false,signal:ctl.signal,...strong,...(search&&canSearch?{webSearch:true}:{}),...(onText?{onText}:{})});
 const askJson=(rule,task,search)=>sample.json(prompt(rule,task),opts(search));
 const writing=(verb='Writing')=>({text:t})=>{const h=t.match(/<h2[^>]*>[^<]*(?=<\/h2>)/gi),last=h&&h[h.length-1].replace(/<[^>]*>/,'').trim();
@@ -799,21 +799,25 @@ ${FORMAT()}`,false,writing()));
 // ---------- images
 const sizes=()=>f.size==='Large'?[[1200,630],[1200,800]]:[[393,179],[638,410]];
 const TEXT_RULE={'No text':'no words, letters or numbers anywhere','Short labels':'2 to 5 short labels, 1 to 3 words each, that name parts of the picture','Labels and a heading':'a heading of 2 to 6 words and 2 to 5 short labels, 1 to 3 words each, that name parts of the picture'};
+// Every idea an image has had, so a redo never gets the same instructions twice
+const ideasOf=m=>[...(m.tried||[]),clean(m.idea)||clean(m.prompt).slice(0,300)].filter(Boolean).slice(-8);
+const newIdea=l=>l.length?`\nThe user has already seen these and wants something else:\n- ${l.join('\n- ')}\nChoose clearly different ones: another main subject, another place and another viewpoint. The same objects rearranged or recoloured do not count.`:'';
 async function planImages(j){
- step('Planning the images','Choosing what each image shows');const [c,i]=sizes(),a=j.text;
+ step('Planning the images','Choosing what each image shows');const [c,i]=sizes(),a=j.text,tried=(j.images||[]).flatMap(ideasOf);
  const r=await askJson(['images'],`Plan the 3 images (1 cover, 2 inside) for this article. Cover ${c.join(' x ')} px, inside ${i.join(' x ')} px. Brand: ${j.t?.brand||host(f.website)||'work it out from the article'}. Confirmed brand colours: ${j.t?.colours||'none confirmed: use the user\'s colour codes, else a suitable neutral palette'}.
 ${picBrief()}
 Words on the pictures. Cover: ${pic('coverText')==='No text'?TEXT_RULE['No text']:pic('coverText')==='Article title'?'the article\'s title, which the app adds to "words"':'one headline of 2 to 6 words'}. Inside images: ${TEXT_RULE[pic('labels')]}. Take them from the article, in British English. Put the exact words in "words", heading first, and describe where they go in "prompt". Use an empty list where there is no text.
-Reply with only JSON: {"keyphrase":"","brand":"","coloursConfirmed":false,"images":[{"file":"lowercase-hyphenated","placement":"","alt":"","prompt":"","words":[]}]} with the cover first.
+Follow "Choose the idea" for each one. The 3 must have different main subjects and layouts.${newIdea(tried)}
+Reply with only JSON: {"keyphrase":"","brand":"","coloursConfirmed":false,"images":[{"file":"lowercase-hyphenated","placement":"","idea":"the picture in one line: place, main subject and what happens, viewpoint, light","alt":"","prompt":"","words":[]}]} with the cover first.
 Slug: ${a.meta?.Slug||'(work it out)'}\nKeyphrase: ${j.keyword||'(work it out)'}\n<article>\n${a.title||''}\n${a.html.slice(0,60000)}\n</article>`);
  const list=(r.images||[]).slice(0,3);if(list.length<3)throw{code:'noimages'};
  if(!r.coloursConfirmed&&!clean(f.codes)&&val1('colours').startsWith('Use'))a.check.push('Image colours: your website\'s exact colours could not be confirmed. Add the colour codes in Image settings and redo the images if they are off.');
- return list.map((m,n)=>({file:clean(m.file).replace(/\.\w+$/,'').replace(/[^a-z0-9-]+/gi,'-').toLowerCase()+(n?'.jpg':'.svg'),type:n?'jpg':'svg',placement:n?clean(m.placement):'Featured image',alt:n?clean(m.alt):[j.keyword||clean(r.keyphrase),clean(r.brand)].filter(Boolean).join(' - '),prompt:clean(m.prompt),size:n?i:c,words:(n?pic('labels')==='No text':pic('coverText')==='No text')?[]:!n&&pic('coverText')==='Article title'&&a.title?[a.title]:(Array.isArray(m.words)?m.words:[]).map(clean).filter(Boolean).slice(0,n?6:1)}))}
+ return list.map((m,n)=>({file:clean(m.file).replace(/\.\w+$/,'').replace(/[^a-z0-9-]+/gi,'-').toLowerCase()+(n?'.jpg':'.svg'),type:n?'jpg':'svg',placement:n?clean(m.placement):'Featured image',alt:n?clean(m.alt):[j.keyword||clean(r.keyphrase),clean(r.brand)].filter(Boolean).join(' - '),idea:clean(m.idea),tried,prompt:clean(m.prompt),size:n?i:c,words:(n?pic('labels')==='No text':pic('coverText')==='No text')?[]:!n&&pic('coverText')==='Article title'&&a.title?[a.title]:(Array.isArray(m.words)?m.words:[]).map(clean).filter(Boolean).slice(0,n?6:1)}))}
 const TYPES={svg:'image/svg+xml',jpg:'image/jpeg',png:'image/png',webp:'image/webp'};
 function cleanSvg(svg,[w,h]){
  const d=new DOMParser().parseFromString(/xmlns=/.test(svg)?svg:svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml'),s=d.documentElement;if(s.nodeName!=='svg'||d.querySelector('parsererror'))throw{code:'badsvg'};
  for(const e of [...d.querySelectorAll('*')]){if(/^(script|foreignObject|iframe)$/i.test(e.localName)){e.remove();continue}for(const a of [...e.attributes])if(/^on/i.test(a.name)||(/href$/i.test(a.name)&&!/^(#|data:image\/)/i.test(a.value.trim())))e.removeAttribute(a.name)}
- s.setAttribute('width',w);s.setAttribute('height',h);if(!s.getAttribute('viewBox'))s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('preserveAspectRatio','xMidYMid slice');
+ if(!s.getAttribute('viewBox'))s.setAttribute('viewBox',`0 0 ${parseFloat(s.getAttribute('width'))||w} ${parseFloat(s.getAttribute('height'))||h}`);s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('preserveAspectRatio','xMidYMid slice');
  return new XMLSerializer().serializeToString(d)}
 async function render(svg,[w,h],type){
  if(type==='svg')return new Blob([svg],{type:TYPES.svg});
@@ -831,14 +835,47 @@ function wordProblems(svg,m){
   for(const x of r){if(x.b.left<box.left-1||x.b.right>box.right+1||x.b.top<box.top-1||x.b.bottom>box.bottom+1)out.push(`"${x.t}" runs off the edge`);if(x.size<m.size[1]/26)out.push(`"${x.t}" is too small to read`)}
   for(let i=0;i<r.length;i++)for(let k=i+1;k<r.length;k++){const a=r[i].b,b=r[k].b,w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>2&&h>Math.min(a.height,b.height)*.35)out.push(`"${r[i].t}" and "${r[k].t}" overlap`)}
   return out.slice(0,6)}catch{return[]}finally{host.remove()}}
+// How far apart two drawings look, from 0 (the same) to 255
+async function apartBy(p,q,size){const px=async s=>{const b=await render(s,size,'png'),i=new Image(),u=URL.createObjectURL(b);i.src=u;await i.decode();URL.revokeObjectURL(u);const c=el('canvas',{width:48,height:32}),x=c.getContext('2d');x.drawImage(i,0,0,48,32);return x.getImageData(0,0,48,32).data};
+ try{const[a,b]=[await px(p),await px(q)];let n=0;for(let i=0;i<a.length;i++)if(i%4<3)n+=Math.abs(a[i]-b[i]);return n/(48*32*3)}catch{return 255}}
+// Claude looks at the finished picture, as the user will see it, and improves it once. The first drawing stays if that fails.
+async function refine(m){
+ if(!canSee)return;const was=m.svg,before=wordProblems(was,m).length;
+ try{const r=await sample(prompt(['images'],`The attached picture is how the SVG below looks now. Judge it as a strict art director, using "Draw it well": is the main subject clear at a glance at ${m.size.join(' x ')} px, is it well drawn and in proportion, does it have depth and dramatic light, is the frame filled with a real place, and is anything clumsy, floating, cut off, muddy or generic?
+Then return the whole improved SVG, with the same viewBox. Fix what is weak, redraw a poor subject completely and keep what already works. Keep the idea, the colours and the words on it. The most common fault is that it is too simple and boring: an object on an empty background, flat light, too few details. If so, build a full scene around it with more layers, light, shadow and detail.${was.length<12000?' This one is too short to be rich, so do that now.':''} Self-contained, up to 32,000 characters. Only if it would already stop someone scrolling, reply with only the word KEEP.
+${picBrief()}\nPlacement: ${m.placement}\nPrompt: ${m.prompt}\nWords on it: ${m.words.length?m.words.map(w=>`"${w}"`).join(', '):'none, so add none'}\n\n${was}`),{...opts(false),images:[await render(was,artboard(m),'png')]});
+  if(r.truncated)return;await useSvg(m,r.text);if(wordProblems(m.svg,m).length>before)throw 0}
+ catch(e){if(FATAL.includes(e?.code))throw e;if(m.svg!==was){m.svg=was;await setFormat(m,m.type)}}}
+// A redo gets a new idea first. The old picture stays until the new one is finished.
+const FRESH=/\b(re-?do|re-?draw|re-?generate|re-?make|start (over|again)|try again|from scratch|(another|different|new|other) (one|image|picture|cover|drawing|idea|concept|design|version|illustration))\b/i;
+async function redoImage(j,m,wish=''){
+ const tried=ideasOf(m),others=j.images.filter(x=>x!==m).map(x=>clean(x.idea)||clean(x.prompt).slice(0,200)).filter(Boolean),first=m===j.images[0],a=j.text;
+ note('Choosing a new idea');const old=m.svg,r=await askJson(['images'],`The user did not like one picture for this article and pressed Redo. Plan a new one for the same place. ${first?'It is the cover.':'It goes inside the article.'} Size: ${m.size.join(' x ')} px. Placement: ${m.placement}. Follow "Choose the idea".${newIdea(tried)}${wish?`\nWhat the user asks for, which comes first: ${wish}`:''}${others.length?`\nThe article's other pictures, so do not repeat them either:\n- ${others.join('\n- ')}`:''}
+Confirmed brand colours: ${j.t?.colours||'none confirmed: use the user\'s colour codes, else a suitable neutral palette'}.
+${picBrief()}
+Words on it: ${m.words?.length?(first?`exactly ${JSON.stringify(m.words)}`:TEXT_RULE[pic('labels')]+'. Put the exact words in "words", heading first'):'none'}.
+Reply with only JSON: {"idea":"the picture in one line: place, main subject and what happens, viewpoint, light","file":"lowercase-hyphenated","alt":"","prompt":"","words":[]}\n<article>\n${a.title||''}\n${a.html.slice(0,60000)}\n</article>`);
+ if(!clean(r?.prompt))throw{code:'noimages'};
+ const n={...m,tried,idea:clean(r.idea),prompt:clean(r.prompt),url:null,blob:null,svg:null,words:!m.words?.length||first?m.words||[]:(Array.isArray(r.words)?r.words:[]).map(clean).filter(Boolean).slice(0,6)};
+ if(!first){n.alt=clean(r.alt)||m.alt;const s=slugify(r.file||'');if(s)n.file=s+'.'+m.type}
+ note('Drawing');await drawImage(n);
+ if(old&&await apartBy(old,n.svg,m.size)<6){note('Too close to the last one, so drawing it again');n.prompt+=' It must look nothing like the last version: change the subject, the layout and the background.';await drawImage(n)}
+ const url=m.url;Object.assign(m,n);if(url)URL.revokeObjectURL(url)}
+// What the user typed about a picture: a new one, or a change to this one
+async function changeImage(j,m,ask){
+ if(!m.svg||!ask||FRESH.test(ask))return redoImage(j,m,ask);const was=m.svg;await drawImage(m,ask);
+ if(await apartBy(was,m.svg,m.size)<.15){note('Nothing changed, so trying again');await drawImage(m,`${ask}. The last try changed nothing that can be seen, so make this change clear and obvious.`)}}
+// The drawing is made on a large canvas and scaled down, because small ones leave no room for detail
+const artboard=m=>{const k=Math.max(1,1200/m.size[0]);return m.size.map(v=>Math.round(v*k))};
+async function useSvg(m,t){const s=/<svg[\s\S]*<\/svg>/i.exec(t)?.[0];if(!s)throw{code:'badsvg'};const svg=cleanSvg(s,m.size);await render(svg,m.size,'jpg');m.svg=svg;await setFormat(m,m.type)}
 async function drawImage(m,change){
- m.words??=[];if(change)return drawOnce(m,change);await drawOnce(m);let bad=wordProblems(m.svg,m);
+ m.words??=[];if(change)return drawOnce(m,change);await drawOnce(m);await refine(m);let bad=wordProblems(m.svg,m);
  if(bad.length){const was=m.svg;try{await drawOnce(m,`Fix the words on it: ${bad.join('; ')}.`);const left=wordProblems(m.svg,m);if(left.length>bad.length){m.svg=was;await setFormat(m,m.type)}else bad=left}catch(e){if(FATAL.includes(e?.code))throw e}}
  m.bad=bad}
 async function drawOnce(m,change){
- const t=await askText(['images'],`Do step 2 of "Make the files" for this one image: draw it as a single SVG, viewBox="0 0 ${m.size[0]} ${m.size[1]}". A polished illustration with depth, lighting, gradients and one strong subject that fills the frame as its layout needs. Self-contained: no scripts, foreignObject, external images or fonts. Under 14,000 characters. Reply with only the SVG.\n${picBrief()}\n${m.words?.length?`Write exactly these words on it, spelled as they are, and no others: ${m.words.map(w=>`"${w}"`).join(', ')}. Use <text> elements with font-family="Arial, Helvetica, sans-serif", at least ${Math.ceil(m.size[1]/18)} units tall, strong contrast with what is behind them, at least ${Math.round(m.size[0]/25)} units from every edge. Break long lines with <tspan>. Words must never overlap each other or cover the subject, and a label sits beside the part it names.`:'No words, letters or numbers on it, unless the user asks for them below.'}\nPlacement: ${m.placement}\nPrompt: ${m.prompt}${change?`\nThe user asks for this change to the current drawing: ${change}\nMake that change and keep the rest as it is.\nCurrent drawing:\n${m.svg||'(none)'}`:''}`);
- const s=/<svg[\s\S]*<\/svg>/i.exec(t)?.[0];if(!s)throw{code:'badsvg'};
- const svg=cleanSvg(s,m.size);await render(svg,m.size,'jpg');m.svg=svg;await setFormat(m,m.type)}
+ const own=change&&/viewBox="[\d.-]+[ ,]+[\d.-]+[ ,]+([\d.]+)[ ,]+([\d.]+)"/.exec(m.svg||''),[W,H]=own?[+own[1],+own[2]]:artboard(m);
+ const t=await askText(['images'],`Do step 2 of "Make the files" for this one image: draw it as a single SVG, ${change?'with the same viewBox as the current drawing':`viewBox="0 0 ${W} ${H}"`}. It is shown at ${m.size.join(' x ')} px, so keep the shapes that matter large. Follow "Draw it well" closely. Self-contained: no scripts, foreignObject, external images or fonts. Aim for 18,000 to 30,000 characters, and never under 12,000: a short drawing is a plain one. Reply with only the SVG.\n${picBrief()}\n${m.words?.length?`Write exactly these words on it, spelled as they are, and no others: ${m.words.map(w=>`"${w}"`).join(', ')}. Use <text> elements with font-family="Arial, Helvetica, sans-serif", at least ${Math.ceil(H/16)} units tall, strong contrast with what is behind them, at least ${Math.round(W/25)} units from every edge. Break long lines with <tspan>. Words must never overlap each other or cover the subject, and a label sits beside the part it names.`:'No words, letters or numbers on it, unless the user asks for them below.'}\nPlacement: ${m.placement}\nPrompt: ${m.prompt}${change?`\nThe user asks for this change to the current drawing: ${change}\nMake that change so it is easy to see, and keep the rest as it is.\nCurrent drawing:\n${m.svg||'(none)'}`:''}`);
+ await useSvg(m,t)}
 async function makeImages(j){
  j.images=await planImages(j);step('Drawing the images','0 of 3 drawn');let n=0;
  const r=await Promise.allSettled(j.images.map(m=>drawImage(m).then(()=>note(`${++n} of 3 drawn`))));
@@ -979,7 +1016,7 @@ function resultView(j){
   if(a.faq.length)tabs.push(['FAQ',a.faq.length,[el('div',{className:'tools'},copyBtn('Copy the whole FAQ',()=>a.faq.map(q=>q.join('\n')).join('\n\n'))),el('div',{className:'vals'},...a.faq.map((q,i)=>faqRow(j,i)))]])}
  if(j.images.length)tabs.push(['Images',j.images.length,[el('div',{className:'tools'},ibtn('set','Image settings',()=>imagesView({text:'Redo all images',run:()=>redoImages(j)}))),el('div',{className:'pics'},...j.images.map((m,i)=>{const spot=el('div'),label=i?`Image ${i+1}`:'Cover',done1=()=>{shut=null;spot.replaceChildren()},fig=el('figure',{},m.url?el('img',{src:m.url,alt:m.alt,width:m.size[0],height:m.size[1]}):el('p',{className:'none soft',textContent:'Not drawn yet. Press Redo to try again.'}),
   el('figcaption',{},el('div',{},el('b',{textContent:i?`Image ${i+1}`:'Cover'}),el('div',{className:'soft',textContent:`${m.placement}. ${m.size.join(' x ')} px${m.blob?`, ${Math.ceil(m.blob.size/1000)} KB`:''}`})),
-   el('div',{className:'row'},m.url&&downloads?ibtn('down','Download',async()=>{try{await downloads.save({filename:m.file,data:m.blob})}catch(e){if(e.code!=='declined')say('That image could not be saved here. Right-click it to save it.')}}):null,m.svg?btn('Edit',()=>{opening(done1);spot.replaceChildren(editor(()=>label,{close:done1,eg:'Such as: make the background lighter, or replace the bull with a chart',ask:w=>runPart(j,label,w,'img'+i,async()=>{await drawImage(m,w);j.undo=null;j.changed={ask:w,notes:[],list:[{what:`${label} redrawn`,before:'',after:w}]}})}));spot.scrollIntoView({block:'nearest'})}):null,ibtn('redo','Redo',()=>go(async()=>{step(`Redrawing ${m.file}`);await drawImage(m);resultView(j)})))),spot,
+   el('div',{className:'row'},m.url&&downloads?ibtn('down','Download',async()=>{try{await downloads.save({filename:m.file,data:m.blob})}catch(e){if(e.code!=='declined')say('That image could not be saved here. Right-click it to save it.')}}):null,m.svg?btn('Edit',()=>{opening(done1);spot.replaceChildren(editor(()=>label,{close:done1,eg:'Such as: make the background lighter, or replace the bull with a chart',ask:w=>runPart(j,label,w,'img'+i,async()=>{await changeImage(j,m,w);j.undo=null;j.changed={ask:w,notes:[],list:[{what:`${label} redrawn`,before:'',after:w}]}})}));spot.scrollIntoView({block:'nearest'})}):null,ibtn('redo','Redo',()=>go(async()=>{step(`Redrawing ${m.file}`);await redoImage(j,m);tab='Images';resultView(j)})))),spot,
   m.svg?el('div',{className:'row',role:'group',ariaLabel:'Format'},el('b',{className:'soft',textContent:'Format'}),...Object.keys(TYPES).map(k=>{const b=btn(k.toUpperCase(),async()=>{const y=scrollY;try{await setFormat(m,k);resultView(j);scrollTo(0,y)}catch{say(`This browser cannot make a ${k.toUpperCase()} file.`)}},'fmt');b.setAttribute('aria-pressed',String(m.type===k));return b})):null,
   el('div',{className:'vals'},val('File name',m.file),m.words?.length?val('Words on it',m.words.join(', ')):null,textRow('Alt text',m.alt,'alt'+i,{eg:'Such as: mention the 4-hour chart',save:async v=>{m.alt=v;stay(j,'Alt text saved.')},ask:w=>runPart(j,`${label} alt text`,w,'alt'+i,async()=>{const r=await askFields(j,'the alt text of an image',{alt:m.alt},w);const was=m.alt;m.alt=r.now.alt;j.undo=null;j.changed={ask:w,notes:r.notes,list:was===m.alt?[]:[{what:'Alt text changed',before:was,after:m.alt}]}})}),val('Prompt',m.prompt)));fig.dataset.part='img'+i;return fig})),el('p',{className:'soft',style:'margin-top:24px',textContent:'Download the images you want to keep. Only those of the last article are kept here, and Past articles has none.'})]]);
  if(todo.length)tabs.push(['To check',todo.length,[el('ul',{className:'todo'},...todo.map(t=>el('li',{},icon('warn'),el('span',{textContent:t}))))]]);
@@ -1042,7 +1079,7 @@ Asking for a file format is never a redraw and never about the article. "The cov
  if(asks.size){step('Changing the metadata',[...asks.keys()].join(', '));siteName=j.text.site||'';const b=await fixMeta({...copy(text?text.b:j.text)},asks);b.failed=rescan(j,b);
   for(const m of asks.keys())if(b.meta[m]===j.text.meta[m])notes.push(`${m} could not be rewritten this time. Try again, or press Edit beside it in the Metadata tab.`);text={b}}
  for(const x of jobs){if(!x.m)continue;const name=x.n>1?`Image ${x.n}`:'Cover';
-  try{if(x.redraw||!x.m.svg){step(`Redrawing ${name==='Cover'?'the cover':name.toLowerCase()}`,x.redraw?`"${x.redraw.slice(0,140)}"`:'');await drawImage(x.m,x.redraw);list.push({what:`${name} redrawn`,before:'',after:x.redraw||'New drawing'})}
+  try{if(x.redraw||!x.m.svg){step(`Redrawing ${name==='Cover'?'the cover':name.toLowerCase()}`,x.redraw?`"${x.redraw.slice(0,140)}"`:'');await changeImage(j,x.m,x.redraw);list.push({what:`${name} redrawn`,before:'',after:x.redraw||'New drawing'})}
    if(x.format&&!TYPES[x.format])notes.push(`${x.format.toUpperCase()} is not available. The app can make SVG, JPG, PNG and WebP.`);
    else if(x.format&&x.format!==x.m.type){step('Changing the image format',`${name} to ${x.format.toUpperCase()}`);const was=x.m.type.toUpperCase();await setFormat(x.m,x.format);list.push({what:`${name} format changed`,before:was,after:x.format.toUpperCase()})}
    else if(x.format)notes.push(`${name} is already ${x.format.toUpperCase()}.`)}

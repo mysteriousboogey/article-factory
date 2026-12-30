@@ -62,7 +62,7 @@ Always create a **new** artifact, because a new one opens beside the chat by its
 3. **Give it these capabilities**, in the same call if the tool takes them, otherwise straight after (in Claude, `publish_files`, then `declare_capabilities`):
 
 ```json
-{"sample": {"webSearch": true}, "db": {}, "downloads": true, "mcp": {"servers": [{"server": "Google Sheets", "tools": ["get_spreadsheet", "get_values", "append_values", "update_spreadsheet"]}]}}
+{"sample": {"webSearch": true, "images": true}, "db": {}, "downloads": true, "mcp": {"servers": [{"server": "Google Sheets", "tools": ["get_spreadsheet", "get_values", "append_values", "update_spreadsheet"]}]}}
 ```
 
 Then say one line, "Article Factory is open beside the chat. If it isn't, click its card.", and end your turn. Do not show any box, and do not do the work in the chat as well.
