@@ -230,7 +230,7 @@ const step=(name,text='')=>{const l=[...$('steps').children],cur=l.find(x=>x.cla
  li.className='on';li.setAttribute('aria-current','step');cur?.removeAttribute('aria-current');li.querySelector('small').textContent=text;$('now').textContent=name;paint()};
 const note=t=>{const s=$('steps').querySelector('.on small');if(s)s.textContent=t};
 const STEPS=()=>f.task===IMAGES?['Planning the images','Drawing the images']:f.task===DRAFT?['Reading your article']:f.task===GSC?['Reading your Search Console data','Planning themes and articles','Checking for pages that compete']:[...(research(f)&&f.sheet==='Use my sheet'?['Reading your keyword sheet']:[]),...(research(f)?['Finding keywords']:[]),'Checking your website',...(f.task===FIND?[]:['Choosing a topic',...(several(f)?[]:WRITE_STEPS())])];
-const WRITE_STEPS=()=>[...(+val1('count')>1?['Finding related keywords']:[]),'Researching and planning','Writing the article','Editing the article','Checking and fixing','Planning the images','Drawing the images'];
+const WRITE_STEPS=()=>[...(+val1('count')>1?['Finding related keywords']:[]),'Researching and planning','Writing the article','Editing the article','Checking and fixing','Final check','Planning the images','Drawing the images'];
 // Several can be ticked. Returns the numbers of the ones left on. A name can be [name, chip text, chip icon, chip look].
 const tick2=(title,lead,names,max)=>new Promise((ok,no)=>{
  ctl.signal.addEventListener('abort',()=>{$('choice').replaceChildren();no({code:'cancelled'})},{once:true});const on=new Set(max?[]:names.map((x,i)=>i)),use=btn('Use these',()=>{$('choice').replaceChildren();ok([...on].sort((a,b)=>a-b))},'main'),count=()=>{if(max){use.disabled=!on.size||on.size>max;use.textContent=on.size>max?`Choose ${max} at most`:`Use ${on.size}`}};count();
@@ -679,13 +679,56 @@ Make the smallest edits that work and leave everything else alone. Keep the HTML
 Reply with only JSON: {${EDITS}}. To remove text, use an empty replace.\n\n${src}`);
  const{t}=putEdits(src,r?.edits);if(t===src)return null;
  try{const b=fit(parse(t),a,links);return b.faq.length<a.faq.length&&a.faq.length<=5?null:b}catch{return null}}
+const counted=x=>[...checks(x),...countryLimit(x)].filter(y=>!(x.lock?.long&&/^The article is|H2 sections/.test(y)));
 async function checkAndFix(a,links){ // up to 3 tries. Small edits, and the whole article again once at most, when they are not enough
- step('Checking and fixing');const L=a.lock,count=x=>[...checks(x),...countryLimit(x)].filter(y=>!(L?.long&&/^The article is|H2 sections/.test(y))),can=l=>l.filter(x=>!held(x,L));let bad=count(a),stuck=false,rewritten=false;
+ step('Checking and fixing');const L=a.lock,count=counted,can=l=>l.filter(x=>!held(x,L));let bad=count(a),stuck=false,rewritten=false;
  for(let i=0;i<3&&can(bad).length;i++){note(`${can(bad).length} to fix`);const whole=!rewritten&&(stuck||i===2)&&can(bad).some(x=>!x.startsWith(SOFT));if(stuck&&!whole)break;if(whole)rewritten=true;
   try{const b=await(whole?revise:smallFix)(a,links,`Do "Check and fix". The app counted these problems with code:\n- ${can(bad).join('\n- ')}\nCheck passive voice too.`),left=b&&count(settle(b));
    stuck=!b||left.length>=bad.length;if(b&&left.length<=bad.length){a=b;bad=left}}
   catch(e){if(['cancelled','rate_limited','not_granted'].includes(e.code))throw e;stuck=true}}
  checks(a);note(bad.length?`${bad.length} left, listed in To check`:'All counted checks pass');a.failed=bad.map(x=>held(x,L)?kept(x):x);return a}
+// ---------- the last look before anything is shown
+// Which field a problem from metaChecks is about
+const fieldOf=x=>/synonyms/i.test(x)?'Synonyms':META.map(m=>[x.indexOf(m),m]).filter(y=>y[0]>=0).sort((p,q)=>p[0]-q[0])[0]?.[1];
+const most=(m,asks)=>Math.min(ms(m).limit||Infinity,asks?.get(m)?.max||Infinity),fullSize=(m,v)=>size(m===TITLE?fullTitle(v):v);
+// The maximum is never passed. If no rewrite fits, whole sentences go first, then whole words.
+function capMeta(a,asks){
+ for(const m of metaOn()){const s=ms(m),t=m===TITLE,top=most(m,asks);if(!s.limit||!a.meta[m]||clean(s.fixed)||a.lock?.meta?.[m]||fullSize(m,a.meta[m])<=top)continue;
+  const end=v=>t||/[.!?]$/.test(v)?v:v+'.',trim=v=>v.replace(/[\s,;:–—|-]+$/,'').replace(/(\s+(a|an|the|and|or|but|to|of|in|on|for|with|by|at|from|your|how|is|are|that|when|if|so))+$/i,'').replace(/[\s,;:–—|-]+$/,'');let v=t?bareTitle(a.meta[m]):clean(a.meta[m]);
+  if(!t){const l=v.split(/(?<=[.!?])\s+/);while(l.length>1&&fullSize(m,l.join(' '))>top)l.pop();v=l.join(' ')}
+  while(fullSize(m,end(v))>top&&v.includes(' '))v=trim(v.slice(0,v.lastIndexOf(' ')));
+  a.meta={...a.meta,[m]:t&&s.name===ADD?fullTitle(v):end(v)};a.check=[...a.check,`The ${m} was shortened by the app to stay within ${top} characters. Read it before you publish.`]}
+ return a}
+// Rewrites only the fields that break a rule. Several versions are asked for each time, and code picks one that passes.
+// asks: field -> {ask, max}, when the user wants a field changed. Their wish then comes before the usual length, but never before the maximum.
+async function fixMeta(a,asks){
+ const k=(a.meta['Focus keyphrase']||'').toLowerCase(),free=metaOn().filter(m=>m!=='Focus keyphrase'&&!clean(ms(m).fixed)&&!a.lock?.meta?.[m]&&(!asks||asks.has(m)));
+ const bad=(x,m)=>{const l=metaChecks(x,k).filter(y=>fieldOf(y)===m&&!(asks&&/ is \d+ characters/.test(y))),n=x.meta[m]?fullSize(m,x.meta[m]):0;if(asks&&n>most(m,asks))l.push(`${m} is ${n} characters. Never over ${most(m,asks)}.`);return l};
+ for(let i=0;i<4;i++){const want=free.filter(m=>(asks&&!i)||bad(a,m).length);if(!want.length)break;note(`${asks&&!i?'Rewriting':'Correcting'}: ${want.join(', ')}`);let r;
+  try{r=await askJson(['meta'],`Rewrite these metadata fields of the finished article below. Use only what the article says. Focus keyphrase, used exactly: ${k}
+${want.map(m=>`- ${m}. Now: "${a.meta[m]||''}"${a.meta[m]&&ms(m).limit?` (${fullSize(m,a.meta[m])} characters${m===TITLE&&tail()?` with "${tail()}"`:''})`:''}${asks?`\n  The user asks: ${asks.get(m).ask}. Stay inside the usual length where that allows it, otherwise this comes first${asks.get(m).max?`, and it must stay within ${most(m,asks)} characters`:''}.`:''}${bad(a,m).map(x=>`\n  Problem, counted with code: ${x}`).join('')}`).join('\n')}
+Give 5 clearly different versions of each field, best first, with different lengths inside the range. Keep every one a little under the maximum, because the app counts them and throws away any that is over by even 1 character.
+Reply with only JSON: {"metadata":{${want.map(m=>`"${m}":["","","","",""]`).join(',')}}}\n\nTitle: ${a.title}\n${a.html}`)}
+  catch(e){if(FATAL.includes(e?.code))throw e;break}
+  for(const m of want){let l=[r?.metadata?.[m]].flat().map(clean).filter(Boolean);if(m==='Synonyms'&&!l.some(v=>v.includes(',')))l=l.length?[l.join(', ')]:[];
+   const best=l.map(v=>({...a,meta:{...a.meta,[m]:m==='Slug'?slugify(v):m!==TITLE?v:ms(m).name===ADD?fullTitle(v):bareTitle(v)}})).map(b=>[bad(b,m).length,b]).sort((x,y)=>x[0]-y[0])[0];
+   if(best&&((asks&&!i)||best[0]<bad(a,m).length))a=best[1]}}
+ return capMeta(a,asks)}
+// Every rule is read against the finished article once more, then the code counts again. What is still wrong is always listed.
+async function finalScan(a,links){
+ step('Final check','Reading every rule against the finished article');const L=a.lock;let open=[];
+ try{const src=asText(frozen(a)),bad=counted(a).filter(x=>!held(x,L)),r=await askJson(['article','edit'],`This is the last check before the user gets the article. Be strict. Go through every writing rule, structure rule and metadata rule one at a time and compare the title, article, metadata and FAQ below with it. Report every real breach, however small, and never one that is not there.
+${bad.length?`The app already counted these with code, so fix them too:\n- ${bad.join('\n- ')}\n`:''}For each breach give the smallest edit that fixes it. Add no facts, figures or links, and never change a fact, a number or risk wording.${lockNote(a)}
+Reply with only JSON: {"problems":[{"rule":"the rule that is broken, in a few plain words","find":"text copied exactly from below, long enough to appear only once","replace":"the new text, or null if a small edit cannot fix it"}]}. Use an empty list if everything meets the rules.\n\n${src}`);
+  const list=(Array.isArray(r?.problems)?r.problems:[]).filter(p=>clean(p?.rule)).slice(0,15);let t=src;
+  for(const p of list){const q=typeof p.replace==='string'&&p.find?putEdits(t,[p]):null;if(!q||q.missed||q.t===t)open.push(p);else t=q.t}
+  if(t!==src){let b=null;try{b=settle(fit(parse(t),a,links))}catch{}const n=x=>flat(x.html).split(' ').length;
+   if(b&&counted(b).length<=counted(a).length&&b.faq.length>=Math.min(3,a.faq.length)&&n(b)>n(a)*.85)a=b;else open=list}}
+ catch(e){if(FATAL.includes(e?.code))throw e;a.check.push('The final read against the rules could not be finished. Only the counted checks were run.')}
+ a=await fixMeta(a);const left=counted(a);a.failed=[...left.map(x=>held(x,L)?kept(x):x),...open.map(p=>`Final check: ${clean(p.rule)}${clean(p.find)?`, near "${short(flat(p.find),50)}"`:''}`)];
+ note(a.failed.length?`${a.failed.length} left, listed in To check`:'Everything matches the rules');return a}
+// After the user changes something. A run that made only metadata is not judged on its article.
+const rescan=(j,a)=>j.same?metaChecks(a,(a.meta['Focus keyphrase']||'').toLowerCase()):checks(a);
 const noName=a=>{if(a.meta[TITLE]&&ms(TITLE).name!==NONE&&!tail())a.check.push('The website name was not found, so the SEO title was counted without it. Add the name in Settings.')};
 const FATAL=['cancelled','rate_limited','not_granted','session_expired','sampling_disabled'];
 const aboutArticle=(keyword,t)=>`Keyword and focus keyphrase, used exactly: ${keyword}
@@ -719,7 +762,7 @@ ${aboutArticle(keyword,t)}${plan?`Research and plan. Follow the plan and use the
 ${FORMAT()}`,false,writing()));
  const c=tidy(a.html,links);cut=cp.cut=c.cut;a.html=c.html;a.meta['Focus keyphrase']=keyword;if(!plan)a.check.push('The research step could not be finished, so the facts in this article were not looked up. Check them all.');mark('draft',a)}
  if(cp.edited)a=copy(cp.edited);else{a=await polish(a,links,plan,t);mark('edited',a)}a.meta['Focus keyphrase']=keyword;
- a=settle(addAlways(await checkAndFix(settle(a),links)));a.meta['Focus keyphrase']=keyword;noName(a);
+ a=settle(addAlways(await checkAndFix(settle(a),links)));a.meta['Focus keyphrase']=keyword;a=await finalScan(a,links);noName(a);
  if(t.given?.length)a.check.push(`Your website already has a page about these keywords you added, so this article may compete with it: ${t.given.join('; ')}`);if(t.unseen?.length)a.check.push(`Your website could not be checked for these keywords. Search Google for them with site: before you publish: ${t.unseen.join(', ')}`);
  if(t.taken?.length)a.check.push(`Not targeted, because your website already has a page about them: ${t.taken.join(', ')}`);if(t.short)a.check.push(`${t.short} fewer keyword(s) than you asked for: no more were found that fit this article.`);
  if(cut)a.check.push(`${cut} link(s) that were not confirmed or were repeated were removed.`);
@@ -786,6 +829,13 @@ const copyRich=async html=>{const text=el('div',{innerHTML:DOMPurify.sanitize(ht
 const copyBtn=(label,get,rich)=>{const b=ibtn('copy',label,async()=>{let t='Copied',n='ok';try{await(rich?copyRich(get()):navigator.clipboard.writeText(get()))}catch{t='Copy failed';n='warn'}b.replaceChildren(icon(n),t);setTimeout(()=>b.replaceChildren(icon('copy'),label),1500)});return b};
 const val=(name,v,extra)=>{const b=copyBtn('Copy',()=>v);b.setAttribute('aria-label','Copy '+name);return el('div',{className:'val'},el('b',{},name,extra?el('em',{textContent:extra}):null),el('span',{textContent:v}),b)};
 let tab=null;
+// A metadata field the user can also type into. It saves only within the maximum in their settings.
+function metaVal(j,m,extra){
+ const a=j.text,s=ms(m),row=val(m,a.meta[m],extra),copyB=row.lastChild,n=v=>s.limit?fullSize(m,v):0;if(s.limit&&n(a.meta[m])>s.limit)row.querySelector('em')?.classList.add('over');if(m==='Focus keyphrase')return row;
+ const edit=btn('Edit',()=>{const box=el('textarea',{rows:s.limit?3:2,value:a.meta[m]}),info=el('p',{className:'soft hint',role:'status'}),keepB=btn('Save',async()=>{const v=m==='Slug'?slugify(box.value):clean(box.value.replace(/\s+/g,' '));if(!v||(s.limit&&n(v)>s.limit))return;
+    siteName=a.site||'';a.meta={...a.meta,[m]:v};a.failed=rescan(j,a);await save(j);const y=scrollY;resultView(j);scrollTo(0,y);say(`${m} saved.`)},'main'),draw=()=>{const c=n(clean(box.value)),over=s.limit&&c>s.limit;info.textContent=s.limit?`${c} of ${s.limit} characters${m===TITLE&&tail()?', with the website name':''}${over?`. ${c-s.limit} too many.`:c<s.from?`. Aim for ${s.from} to ${s.to}.`:''}`:'';info.classList.toggle('over',!!over);keepB.disabled=!clean(box.value)||!!over};
+   box.setAttribute('aria-label',m);box.oninput=draw;draw();row.className='val editing';row.replaceChildren(el('b',{textContent:m}),box,info,el('div',{className:'row'},keepB,btn('Cancel',()=>row.replaceWith(metaVal(j,m,extra)))));box.focus()});
+ edit.setAttribute('aria-label','Edit '+m);row.append(el('div',{className:'row'},edit,copyB));return row}
 const srcLink=u=>el('p',{className:'soft'},'Source: ',el('a',{href:/^https?:/i.test(u)?u:'#',target:'_blank',rel:'noopener noreferrer',textContent:host(u)||u}));
 const diffList=list=>el('ul',{className:'diff'},...list.map(c=>el('li',{},el('b',{textContent:c.what}),c.before?el('p',{},el('span',{className:'soft',textContent:'Before: '}),el('del',{textContent:c.before})):null,c.after?el('p',{},el('span',{className:'soft',textContent:'Now: '}),el('ins',{textContent:c.after})):null)));
 function tabsView(list){ // list: [name, count, content]
@@ -805,7 +855,7 @@ function resultView(j){
   const flip=btn('Show HTML',()=>{code.hidden=!code.hidden;art.hidden=!code.hidden;flip.textContent=code.hidden?'Show HTML':'Show preview'});
   tabs.push(['Article',0,[el('div',{className:'tools'},Object.assign(copyBtn('Copy article',()=>wide(a.html),true),{className:'main'}),copyBtn('Copy title',()=>a.title),copyBtn('Copy HTML',()=>wide(a.html)),flip),art,code]]);
   siteName=a.site||'';const count=m=>{const n=size(a.meta[m]),all=size(fullTitle(a.meta[m]));return`${n} characters${m===TITLE&&all!==n?`, ${all} with the website name`:''}`};
-  tabs.push(['Metadata',0,[el('div',{className:'tools'},ibtn('set','Metadata settings',openSettings)),el('div',{className:'vals'},val('WordPress title',a.title),j.aim?.list?.length?val('Target keywords',[j.aim.keyword,...j.aim.list].join(', ')):null,...META.filter(m=>a.meta[m]&&(m!=='Focus keyphrase'||ms(m).on)).map(m=>val(m,a.meta[m],META_DEFAULTS[m].limit?count(m):'')))]]);
+  tabs.push(['Metadata',0,[el('div',{className:'tools'},ibtn('set','Metadata settings',openSettings),(l=>l.length?chip(`${many(l.length,'problem')}, listed in To check`,'warn'):chip('Every field meets your settings','ok','good'))(metaChecks(a,(a.meta['Focus keyphrase']||'').toLowerCase()))),el('div',{className:'vals'},val('WordPress title',a.title),j.aim?.list?.length?val('Target keywords',[j.aim.keyword,...j.aim.list].join(', ')):null,...META.filter(m=>a.meta[m]&&(m!=='Focus keyphrase'||ms(m).on)).map(m=>metaVal(j,m,META_DEFAULTS[m].limit?count(m):'')))]]);
   if(a.faq.length)tabs.push(['FAQ',a.faq.length,[el('div',{className:'tools'},copyBtn('Copy the whole FAQ',()=>a.faq.map(q=>q.join('\n')).join('\n\n'))),el('div',{className:'vals'},...a.faq.map(q=>el('div',{className:'qa'},el('b',{textContent:q[0]}),el('p',{textContent:q[1]}),el('div',{className:'row'},copyBtn('Copy question',()=>q[0]),copyBtn('Copy answer',()=>q[1])))))]])}
  if(j.images.length)tabs.push(['Images',j.images.length,[el('div',{className:'tools'},ibtn('set','Image settings',()=>imagesView({text:'Redo all images',run:()=>redoImages(j)}))),el('div',{className:'pics'},...j.images.map((m,i)=>el('figure',{},m.url?el('img',{src:m.url,alt:m.alt,width:m.size[0],height:m.size[1]}):el('p',{className:'none soft',textContent:'Not drawn yet. Press Redo to try again.'}),
   el('figcaption',{},el('div',{},el('b',{textContent:i?`Image ${i+1}`:'Cover'}),el('div',{className:'soft',textContent:`${m.placement}. ${m.size.join(' x ')} px${m.blob?`, ${Math.ceil(m.blob.size/1000)} KB`:''}`})),
@@ -820,7 +870,7 @@ function resultView(j){
   ...j.changed.notes.map(n=>el('p',{className:'soft',textContent:n}))));
  if(tabs.length)out.push(tabsView(tabs));
  const act=[],more=[];
- if(a.meta||j.images.length){const box=el('textarea',{rows:2,id:'change',placeholder:a.meta?'Make the introduction shorter, or give image 2 as PNG':'Give image 2 as PNG'}),lab=el('label',{className:'ask',htmlFor:'change',textContent:'Ask for a change to the article or the images'});
+ if(a.meta||j.images.length){const box=el('textarea',{rows:2,id:'change',placeholder:a.meta?'Make the introduction shorter, shorten the meta description, or give image 2 as PNG':'Give image 2 as PNG'}),lab=el('label',{className:'ask',htmlFor:'change',textContent:'Ask for a change to the article, the metadata or the images'});
   act.push(el('div',{},lab,box,el('div',{className:'row',style:'margin-top:10px'},btn('Apply change',()=>{const w=clean(box.value);if(!w){say('Type what should change first.');return box.focus()}go(()=>applyChange(j,w))},'main'))))}
  if(a.meta){
   if(j.t)more.push(btn('Choose another topic',()=>go(async()=>{const t=await findTopic(j.keyword,[j.t.topic.title]);const n=await write(j.keyword,t);n.found=j.found;await finish(n)})))}
@@ -848,24 +898,31 @@ function compare(a,b){
 async function editText(j,ask){
  const a=j.text;siteName=a.site||'';const src=asText(a);
  const r=await askJson(['article','write'],`The user asks for this change to the finished article below: ${ask}
+The title, the article, the metadata and the FAQ are all below, and all of them can be edited.
 Make the smallest edits that do it and leave everything else alone. Do not add facts or links that are not already there.
 Reply with only JSON: {${EDITS},"cannot":"one plain sentence if any part cannot be done, or empty"}. To remove text, use an empty replace. No edits if nothing needs to change.\n\n${src}`);
  const{t,missed}=putEdits(src,r.edits);let ok=!missed,b=null;if(ok)try{b=carry(parse(t),a);const c=tidy(b.html,j.links);b.html=c.html}catch{ok=false}
  if(!ok){note('Checking the whole article for this change');b=await revise(a,j.links,'The user asks for this change: '+ask)}
- b.failed=checks(b);return{b,cannot:clean(r.cannot)}}
+ b=capMeta(b);b.failed=rescan(j,b);return{b,cannot:clean(r.cannot)}}
 async function applyChange(j,ask){
  step('Reading your request',`"${ask.slice(0,140)}"`);const has=!!j.text.meta,names=j.images.map((m,i)=>`${i+1}: ${i?`Image ${i+1}`:'Cover'}, ${m.type.toUpperCase()}, ${m.alt}`);
  const r=await sample.json(`Sort a user's change request for a finished article and its images. Do not carry it out.
 Article: ${has?j.text.title:'none in this run'}
 Images: ${names.length?names.join('; '):'none made yet'}
 Request: ${JSON.stringify(ask)}
-Reply with only JSON: {"article":"the part about the words, title, metadata, categories or FAQ, in the user's words, or empty","images":[{"image":1,"format":"svg, jpg, png or webp if a file format is asked for, else empty","redraw":"what should look different in the picture, or empty"}],"cannot":"one plain sentence for any part that is neither, such as another file format, or empty"}
+Reply with only JSON: {"article":"the part about the words, the WordPress title or the FAQ, in the user's words, or empty","metadata":[{"field":"exactly one of: ${META.join(', ')}","ask":"what should change in it, in the user's words","max":the most characters if the user names a number, else 0}],"images":[{"image":1,"format":"svg, jpg, png or webp if a file format is asked for, else empty","redraw":"what should look different in the picture, or empty"}],"cannot":"one plain sentence for any part that is neither, such as another file format, or empty"}
+Metadata can always be changed, so never put it under "cannot" or "article". A remark such as "meta description is too long" is a request to fix it. "Title" alone means the WordPress title, and "SEO title" or "title tag" means the SEO title. If the user says only "metadata", list each field that the request fits.
 Asking for a file format is never a redraw and never about the article. "The cover" is image 1. "The images" means all of them.`,{...opts(false),modelTier:'default'});
  const list=[],notes=[];if(clean(r.cannot))notes.push(clean(r.cannot));
  const jobs=(Array.isArray(r.images)?r.images:[]).map(x=>({m:j.images[x.image-1],n:x.image,format:clean(x.format).toLowerCase().replace('jpeg','jpg'),redraw:clean(x.redraw)})).filter(x=>x.format||x.redraw);
  if(jobs.length&&!j.images.length)notes.push('There are no images here yet. Press Make the images first.');
  const words=clean(r.article);let text=null;
  if(words){if(!has)notes.push('There is no article text to change in this run.');else{step('Changing the article',`"${words.slice(0,140)}"`);text=await editText(j,words);if(text.cannot)notes.push(text.cannot)}}
+ const asks=new Map();for(const x of Array.isArray(r.metadata)?r.metadata:[]){const m=META.find(m=>m.toLowerCase()===clean(x?.field).toLowerCase()),s=m&&ms(m);if(!m||!clean(x.ask))continue;
+  if(!has)notes.push('There is no metadata in this run.');else if(m==='Focus keyphrase')notes.push('The focus keyphrase is always your exact keyword. Start a new article to use another one.');else if(!s.on)notes.push(`${m} is turned off. Turn it on in Settings first.`);else if(clean(s.fixed))notes.push(`${m} always uses a fixed value. Change it in Settings.`);
+  else asks.set(m,{ask:clean(x.ask),max:+x.max>0?+x.max:0});if(s.limit&&+x.max>s.limit)notes.push(`${m} stays within ${s.limit} characters, the most your settings allow.`)}
+ if(asks.size){step('Changing the metadata',[...asks.keys()].join(', '));siteName=j.text.site||'';const b=await fixMeta({...copy(text?text.b:j.text)},asks);b.failed=rescan(j,b);
+  for(const m of asks.keys())if(b.meta[m]===j.text.meta[m])notes.push(`${m} could not be rewritten this time. Try again, or press Edit beside it in the Metadata tab.`);text={b}}
  for(const x of jobs){if(!x.m)continue;const name=x.n>1?`Image ${x.n}`:'Cover';
   try{if(x.redraw||!x.m.svg){step(`Redrawing ${name==='Cover'?'the cover':name.toLowerCase()}`,x.redraw?`"${x.redraw.slice(0,140)}"`:'');await drawImage(x.m,x.redraw);list.push({what:`${name} redrawn`,before:'',after:x.redraw||'New drawing'})}
    if(x.format&&!TYPES[x.format])notes.push(`${x.format.toUpperCase()} is not available. The app can make SVG, JPG, PNG and WebP.`);
@@ -874,7 +931,7 @@ Asking for a file format is never a redraw and never about the article. "The cov
   catch(e){if(['cancelled','not_granted','session_expired','rate_limited'].includes(e.code))throw e;notes.push(`${name} could not be changed. Try again.`)}}
  if(text){list.unshift(...compare(j.text,text.b));j.text=text.b;await save(j)}
  if(!list.length&&!notes.length)notes.push('Nothing in your request needed a change. Try saying it another way.');
- j.changed={ask,list,notes};if(jobs.length&&!words)tab='Images';resultView(j)}
+ j.changed={ask,list,notes};if(jobs.length&&!words&&!asks.size)tab='Images';if(asks.size&&!words)tab='Metadata';resultView(j)}
 async function save(j){
  if(!db||!j.text.meta)return;
  try{if(!j.id)j.id='a'+Date.now();const{keyword,links,t,text,found,fix,same,aim}=j;await db.doc('articles/'+j.id).set(JSON.parse(JSON.stringify({keyword,links,t:t||null,text,found:found||'',fix:fix||null,aim:aim||null,same:!!same,at:Date.now()})));$('b-past').hidden=false}catch{say('This article could not be saved to Past articles. Copy it before you leave.')}}
@@ -1008,7 +1065,7 @@ function fixView(d){
   el('section',{className:'card stack'},el('h2',{textContent:'What should we do?'}),el('div',{className:'opts cards'},el('label',{},el('span',{},el('input',{type:'checkbox',id:'refresh',checked:d.refresh&&canSearch,disabled:!canSearch,onchange:e=>{d.refresh=e.target.checked}}),el('b',{textContent:'Update old facts'}),el('small',{textContent:canSearch?'Fix my article also searches the web to correct old facts and fill thin sections. Takes longer':'Web search is not available here'})),el('span',{className:'dot'},icon('ok')))),pick(FIX,'Improves the writing, structure and SEO, then writes the metadata'),pick(MAKE,'Writes the metadata only. Your article is not changed'))];
  $('result').replaceChildren(...out);screen(d,()=>fixView(d));work.fix={d,f:{...f}};view('result');enter(out)}
 const metaStep=(d,kind)=>settingsView({text:kind===FIX?FIX:'Generate metadata',kept:new Map([...d.keep].filter(k=>k.startsWith('meta:')).map(k=>[k.slice(5),d.meta[k.slice(5)]])),
- run:()=>{f={...f,keyword:clean(d.keyword),notes:clean(d.notes)};$('result').replaceChildren();go(()=>kind===FIX?fixArticle(d):makeMeta(d),kind===FIX?[...(d.refresh&&canSearch?['Looking up facts']:[]),'Fixing the article','Checking and fixing']:['Writing the metadata'])}});
+ run:()=>{f={...f,keyword:clean(d.keyword),notes:clean(d.notes)};$('result').replaceChildren();go(()=>kind===FIX?fixArticle(d):makeMeta(d),kind===FIX?[...(d.refresh&&canSearch?['Looking up facts']:[]),'Fixing the article','Checking and fixing','Final check']:['Writing the metadata'])}});
 // Turns the choices into an article and a lock. Kept blocks are held here by the app, and Claude only gets a marker for each.
 function lockUp(d,all){
  const on=d.options.flatMap(g=>g[1]).filter(o=>d.keep.has(o.id)),keep=new Set(on.flatMap(o=>o.at||[])),ns=d.blocks.map((b,n)=>n).filter(n=>!d.gone.has(n)&&(all||!d.faqAt.has(n))),lock={blocks:[],runs:[],meta:{},heads:d.keep.has('heads'),all};let run=null;
@@ -1066,7 +1123,7 @@ async function fixArticle(d){
 ${news?`These checked facts are the only source for anything new:\n${JSON.stringify({old:facts.old.map(({text,now})=>({text,now})),add:facts.add.map(({section,fact})=>({section,fact}))})}\nCorrect each "old" one outside the kept parts, wherever it appears. Use an "add" fact where it makes its section more useful, and leave out the rest. Do not name sources. Add nothing else, and keep the meaning, every other fact and all risk wording.`:'There is no research to draw on, so add no facts, figures or claims. Keep the meaning, every fact and all risk wording.'} ${d.keep.has('links')?'Keep every link, with the same words and address.':'Keep the links that help the reader, with the same address.'} Never add a link.${d.problems.length?`\nProblems already found:\n- ${d.problems.join('\n- ')}`:''}`,['article','edit'],'Fixing');
   const size=h=>flat(h).split(' ').length;if(size(a.html)<size(was.html)*.6)throw{code:'lost'}}
  catch(e){a=null;if(e?.code!=='lost'||i)throw e;note('A part went missing, so this is being done again')}
- a.meta['Focus keyphrase']=clean(d.keyword);a=settle(addAlways(await checkAndFix(settle(a),links)));a.meta['Focus keyphrase']=clean(d.keyword);
+ a.meta['Focus keyphrase']=clean(d.keyword);a=settle(addAlways(await checkAndFix(settle(a),links)));a.meta['Focus keyphrase']=clean(d.keyword);a=await finalScan(a,links);
  const lost=relink(a,was.html);if(lost.length&&d.keep.has('links'))a.check.push(`Links that no longer fit the text, so add them again if you need them: ${lost.join(', ')}`);
  if(!was.lock.blocks.every(b=>a.html.includes(b)))throw{code:'lost'};
  const say1=x=>numbers([x.title,flat(x.html),...x.faq.flat()].join(' ')),x=say1(was),y=say1(a),sourced=numbers(news?JSON.stringify([facts.old.map(o=>o.now),facts.add.map(o=>o.fact)]):''),more=[...y].filter(n=>!x.has(n)&&!sourced.has(n)),swapped=numbers(news?JSON.stringify(facts.old.map(o=>o.text)):''),less=[...x].filter(n=>!y.has(n)&&!swapped.has(n));
@@ -1083,7 +1140,7 @@ async function makeMeta(d){ // the article itself is never sent back, so it cann
 Reply with only JSON: {"metadata":{${want.map(m=>`"${m}":""`).join(',')}}}\n\nTitle: ${was.title}\n${was.html}`),got=Object.fromEntries(want.filter(m=>clean(r?.metadata?.[m])).map(m=>[m,m==='Slug'?slugify(r.metadata[m]):clean(r.metadata[m])]));
   const b=settle(addAlways({...was,check:[...was.check],meta:{...was.meta,...best?.meta,...got}})),left=metaChecks(b,k).filter(x=>!held(x,was.lock));if(!best||left.length<bad.length){best=b;bad=left}if(!bad.length)break;note(`${bad.length} to fix`)}
  a=best||settle({...was,meta:{...was.meta}});if(want.length&&!want.some(m=>a.meta[m]))throw{code:'nometa'};
- a.meta['Focus keyphrase']=k;checks(a);a.failed=metaChecks(a,k).map(x=>held(x,was.lock)?kept(x):x);
+ a.meta['Focus keyphrase']=k;if(want.length)a=await fixMeta(a);checks(a);a.failed=metaChecks(a,k).map(x=>held(x,was.lock)?kept(x):x);
  if(!a.title){a.title=bareTitle(a.meta[TITLE])||'Untitled article';a.check.push('No title was found in your article, so check the title shown here.')}
  noName(a);delete a.lock;const j={keyword:k,links,text:a,images:[],same:true};await save(j);job=j;tab='Metadata';resultView(j)}
 

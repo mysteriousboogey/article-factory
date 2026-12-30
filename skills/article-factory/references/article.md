@@ -124,7 +124,7 @@ These are the fixed limits. `writing.md` says how to write within them: the voic
 | Slug | Lowercase, hyphenated, short, includes the keyphrase, no year. |
 | Content type, category, primary category | From the user's list, or the website's list in `categories.md` if it has one. Otherwise the closest match among the categories on the website's own blog. "To confirm" only if none can be found. |
 
-Count the SEO title, meta description and excerpt with code, including spaces, before showing them. Rewrite any that are over their maximum and count again. Show the count beside each one. If the website adds its name to titles by itself, leave the name out of the SEO title but still count it.
+Count the SEO title, meta description and excerpt with code, including spaces, before showing them. The maximums are absolute: rewrite any field that is over, even by 1 character, and count again until it fits. Never send one that is over. Show the count beside each one. If the website adds its name to titles by itself, leave the name out of the SEO title but still count it.
 
 ## Check and fix
 
@@ -153,6 +153,16 @@ Count with code if possible; otherwise say the numbers are estimates. Fix failur
 | Numbers | Digits for every count from 2 up, in the text, headings, FAQ and metadata, unless the user or house style says otherwise |
 
 These follow Yoast's guidance but will not match its score exactly. If the user pastes Yoast warnings, fix the ones you recognise and show the rest for them to review.
+
+## Final check
+
+The last step before sending anything. Be strict:
+
+1. Read every rule in **Writing rules**, **Metadata** and **Check and fix** one at a time against the finished title, article, metadata and FAQ. Fix every breach.
+2. Count every metadata field again with code, because a fix can push one over. Keep going until each is within its maximum.
+3. List anything that still fails under **To check**. Never say everything passes unless it was checked again after the last change.
+
+When the user asks for a change to a metadata field, make it, count it again and keep it within its maximum.
 
 ## Reply format
 

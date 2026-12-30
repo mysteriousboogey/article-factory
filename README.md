@@ -63,6 +63,8 @@ Articles are written and checked using targets based on Yoast SEO's guidance, in
 - a meta description that says what the article covers and does not repeat the title's phrase
 - transition words in about 30% of sentences, never forced in, and passive voice
 
+Before you see the article, a **Final check** reads every rule against it once more and counts the metadata again. The maximum lengths in your settings are never passed: a field that is over is rewritten, and shortened by the app if no rewrite fits.
+
 It fixes what it can and lists the counted checks that still fail under **To check**. You don't need Yoast to use the skill. If you do use it, the results won't match its score exactly. This project is not affiliated with or endorsed by Yoast.
 
 ## How it checks for competing pages
@@ -98,6 +100,8 @@ Leaving while an article is being made asks first. **Pick up where you left off*
 ## Metadata settings
 
 Press **Settings** in the app to change how each field is written: length, website name, keyphrase, instructions, a fixed value, or whether to include it at all. By default the SEO title is 55 to 60 characters with the website's name counted, as in "Title | Website Name". You can switch the sign to a dash.
+
+To change the metadata of a finished article, press **Edit** beside a field in the **Metadata** tab, or ask under **What next?**, such as "shorten the meta description".
 
 Tables are copied at full width, because many WordPress themes shrink them. If your theme or editor removes that, set the table to full width in WordPress.
 
