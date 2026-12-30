@@ -54,7 +54,7 @@ Make 3 images: 1 cover and 2 inside the article. For each, give:
   - Either way, state the shape that matches the cover size, use the brand colours, and keep the subject simple enough to recognise at that size.
 - **Text on images:** only the words agreed in the answers, spelled correctly, in British English, and true to the article. Large enough to read at the final size, in strong contrast, away from the edges, never overlapping and never over the subject. Labels sit beside the part they name. Never put text on a cover that has an overlay.
 - **Inside images:** no overlay. Use the full frame, in the shape that matches their size, for whatever best explains the text.
-- **Alt text:** describes the image and is different each time. Exactly one image, the cover, uses this instead: [Brand name] - [Keyphrase], for example "Brand Name - Running Shoes".
+- **Alt text:** describes the image and is different each time. Exactly one image, the cover, uses this instead: [Keyphrase] - [Brand name], for example "Running Shoes - Brand Name".
 
 ## Make the files
 

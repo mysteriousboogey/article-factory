@@ -58,7 +58,8 @@ Articles are written and checked using targets based on Yoast SEO's guidance, in
 - meta description length, 145 to 158 characters by default
 - question H2s, and the keyphrase or a synonym in at least half of the H2s
 - numbers written as digits throughout
-- sentence, paragraph and section length
+- sentence and section length, and full paragraphs instead of a string of short ones
+- a meta description that says what the article covers and does not repeat the title's phrase
 - transition words in about 30% of sentences, never forced in, and passive voice
 
 It fixes what it can and lists the counted checks that still fail under **To check**. You don't need Yoast to use the skill. If you do use it, the results won't match its score exactly. This project is not affiliated with or endorsed by Yoast.
@@ -95,7 +96,9 @@ Leaving while an article is being made asks first. **Pick up where you left off*
 
 ## Metadata settings
 
-Press **Settings** in the app to change how each field is written: length, website name, keyphrase, instructions, a fixed value, or whether to include it at all. By default the SEO title is 55 to 60 characters with the website's name counted.
+Press **Settings** in the app to change how each field is written: length, website name, keyphrase, instructions, a fixed value, or whether to include it at all. By default the SEO title is 55 to 60 characters with the website's name counted, as in "Title | Website Name". You can switch the sign to a dash.
+
+Tables are copied at full width, because many WordPress themes shrink them. If your theme or editor removes that, set the table to full width in WordPress.
 
 Changes save by themselves and carry over to the next run. Reset one field, or press **Reset everything to default**.
 

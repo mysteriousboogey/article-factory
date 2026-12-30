@@ -63,8 +63,8 @@ const TITLE='SEO title',ADD='Add it for me',AUTO='My website adds it',NONE='Leav
 const META_DEFAULTS={
  'Focus keyphrase':{on:true},
  Synonyms:{on:true,from:3,to:5,rule:'Close variations of the keyphrase that also appear in the article.'},
- [TITLE]:{on:true,name:ADD,site:'',from:55,to:60,limit:65,key:START,rule:'Say what the reader will get. Shorten by dropping detail, never by cutting words off.'},
- 'Meta description':{on:true,from:145,to:158,limit:160,key:NEED_KEY,rule:'Give a reason to click, work in one synonym or related search phrase where it reads naturally, and end with a short call to action that fits the article, such as "Read now!" or "Learn how."'},
+ [TITLE]:{on:true,name:ADD,sep:'|',site:'',from:55,to:60,limit:65,key:START,rule:'Say what the reader will get. Shorten by dropping detail, never by cutting words off.'},
+ 'Meta description':{on:true,from:145,to:158,limit:160,key:NEED_KEY,rule:'Say what this article covers: name 2 or 3 specific things the reader will learn from it, so it could not describe any other page. Beyond the keyphrase, word it differently from the SEO title, with a synonym or related search phrase instead of the title\'s phrase. End with a short call to action that fits the article, such as "Read now!" or "Learn how."'},
  Excerpt:{on:true,from:120,to:135,limit:156,key:NEED_KEY,rule:'1 or 2 plain sentences that sum up the article. Never copy the meta description or the introduction.'},
  Slug:{on:true,key:NEED_KEY,rule:'Lowercase, hyphenated and short, with no year.'},
  'Content type':{on:true,fixed:'',rule:'The closest match to what the website uses. "To confirm" only if none can be found.'},
@@ -76,9 +76,10 @@ let custom={},touched=false,siteName='';
 const ms=m=>{const s={...META_DEFAULTS[m],...custom[m]};if(s.limit)s.to=Math.min(s.to,s.limit);if(s.to)s.from=Math.min(s.from,s.to);return s},metaOn=()=>META.filter(m=>ms(m).on);
 // Keeps only known settings of the right kind that differ from the standard ones
 const trimMeta=o=>{const out={};for(const m of META)for(const[k,d]of Object.entries(META_DEFAULTS[m])){const v=o?.[m]?.[k];if(typeof v===typeof d&&v!==d&&(typeof d!=='number'||(Number.isInteger(v)&&v>0)))(out[m]??={})[k]=v}return out};
-// What follows the title in search, such as " - Example"
-const tail=()=>{const s=ms(TITLE),n=clean(s.site)||siteName;return s.name===NONE||!n?'':' - '+n};
-const bareTitle=t=>{const e=tail(),s=clean(t);return e&&s.toLowerCase().endsWith(e.toLowerCase())?s.slice(0,-e.length).trim():s};
+// What follows the title in search, such as " | Example"
+const tail=()=>{const s=ms(TITLE),n=clean(s.site)||siteName;return s.name===NONE||!n?'':` ${s.sep} ${n}`};
+// Takes the name off whichever separator it came with, so it is never added twice
+const bareTitle=t=>{const n=tail().slice(3).toLowerCase(),s=clean(t);return n&&s.toLowerCase().endsWith(n)&&/\s[-–—|]\s*$/.test(s.slice(0,-n.length))?s.slice(0,-n.length).replace(/\s[-–—|]\s*$/,'').trim():s};
 const fullTitle=t=>bareTitle(t)+tail(),size=t=>[...(t||'')].length;
 const titleRoom=()=>{const s=ms(TITLE),n=size(tail());return{from:Math.max(10,s.from-n),to:Math.max(20,s.to-n),limit:Math.max(25,s.limit-n)}};
 const metaRules=()=>'## Metadata\n\nThe user\'s settings. They replace any other metadata rule.'+(wordNumbers()?'':' Write counts as digits, such as "3 styles", never "three styles".')+'\n\n'+metaOn().map(m=>{const s=ms(m),r=m===TITLE?titleRoom():s;
@@ -111,6 +112,10 @@ function metaChecks(a,k){const out=[],low=s=>(s||'').toLowerCase(),body=low(flat
   if(s.limit){const n=size(t?fullTitle(v):v),r=titleRoom();if(n>s.limit||n<s.from)out.push(`${m} is ${n} characters${t&&tail()?` with "${tail()}"`:''}. Aim for ${s.from} to ${s.to}, never over ${s.limit}.${t&&tail()?` Without the name that leaves ${r.from} to ${r.to}.`:''}`)}
   if(k&&s.key===START&&!low(v).startsWith(k))out.push(`The ${m} must start with the exact keyphrase.`);
   if(k&&(s.key===ANY||s.key===NEED_KEY)&&!(m==='Slug'?`-${v}-`.includes(`-${slugify(k)}-`):low(v).includes(k)))out.push(`The exact keyphrase is missing from the ${m}.`)}
+ // The title and the description sit together in Google, so past the keyphrase they should not share a phrase
+ if([TITLE,'Meta description'].every(m=>ms(m).on&&!clean(ms(m).fixed))){const l=s=>low(s).match(/[\p{L}\p{N}]+/gu)||[],x=l(bareTitle(a.meta[TITLE])),y=` ${l(a.meta['Meta description']).join(' ')} `,least=Math.max(4,l(k).length+2);let long='';
+  for(let i=0;i<x.length;i++)for(let j=i+least;j<=x.length;j++){const t=x.slice(i,j).join(' ');if(y.includes(` ${t} `)&&t.length>long.length)long=t}
+  if(long)out.push(`The Meta description repeats "${long}" from the title. Keep the exact keyphrase and say the rest another way.`)}
  const w=m=>new Set(low(a.meta[m]).match(/[\p{L}\p{N}]+/gu)||[]),x=w('Excerpt'),y=w('Meta description'),same=[...x].filter(z=>y.has(z)).length;
  if(x.size&&y.size&&same/Math.min(x.size,y.size)>.75)out.push('The Excerpt is too close to the Meta description. Write it another way.');return out}
 
@@ -580,6 +585,8 @@ Q: question
 A: answer
 ===CHECK===
 one "- " line for each fact, compliance point or open check the user should verify`;
+// A table with no width shrinks to its words in many WordPress themes. The size goes on when the article is shown or copied, so the checks never see it.
+const wide=html=>{if(!/<table/i.test(html))return html;const d=new DOMParser().parseFromString(html,'text/html').body;for(const t of d.querySelectorAll('table')){t.setAttribute('width','100%');t.setAttribute('style','width:100%;font-size:inherit');for(const c of t.querySelectorAll('td,th'))c.setAttribute('style','font-size:inherit;padding:10px 12px')}return d.innerHTML};
 // Running Shoes Guide! becomes running-shoes-guide. A pasted link keeps only its last part.
 const slugify=v=>{const s=clean(v),x=/^(https?:\/\/|\/)/i.test(s)?s.replace(/^https?:\/\/[^/]+/i,'').split(/[?#]/)[0].split('/').filter(Boolean).pop()||'':s;
  return x.normalize('NFKD').replace(/[\u0300-\u036f'’`]/g,'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'')||s};
@@ -636,7 +643,9 @@ function checks(a){ // the countable part of "Check and fix"
   const first=d.querySelector('p');if(!first||!low(plain(first)).includes(k))out.push('The exact keyphrase is missing from the first paragraph.');
   const hp=hs.filter(has).length/(hs.length||1)*100;if(hp<30||hp>75)out.push(`${Math.round(hp)}% of H2 and H3 headings use the keyphrase or a synonym. Target 30% to 75%.`);
   for(let i=0;i<4;i++)if(!has(all.slice(i*all.length/4,(i+1)*all.length/4)))out.push(`Quarter ${i+1} of the article has no keyphrase or synonym.`)}
- const ps=[...d.querySelectorAll('p')].map(plain);for(const p of ps){const n=words(p).length,s=p.split(/(?<=[.!?])\s+(?=[A-Z"“])/).length;if(n>45||(s>3&&n>30))out.push(`Paragraph of ${n} words and ${s} sentence${s>1?'s':''}. Break it at its natural turn: "${p.slice(0,50)}..."`)}
+ const ps=[...d.querySelectorAll('p')].map(plain);for(const p of ps){const n=words(p).length,s=p.split(/(?<=[.!?])\s+(?=[A-Z"“])/).length;if(n>90||(s>6&&n>60))out.push(`Paragraph of ${n} words and ${s} sentence${s>1?'s':''}. Break it at its natural turn: "${p.slice(0,50)}..."`)}
+ // Thin paragraphs one after another read like notes
+ for(let e=d.firstElementChild,run=[];;e=e.nextElementSibling){if(e?.tagName==='P'&&words(plain(e)).length<30){run.push(plain(e));continue}if(run.length>1)out.push(`${run.length} short paragraphs in a row. Join the ones on the same idea into full paragraphs of 2 to 5 sentences: ${run.map(t=>`"${t.slice(0,40)}..."`).join(', ')}`);run=[];if(!e)break}
  const asks=h2.filter(h=>h.endsWith('?')).length;if(asks<h2.length/2)out.push(`${asks} of ${h2.length} H2 headings are questions. Use at least half, worded the way people search.`);
  if(k){const w=h2.filter(has).length;if(w<h2.length/2)out.push(`${w} of ${h2.length} H2 headings use the keyphrase or a synonym. Use at least half.`)}
  if(!wordNumbers()){const word=t=>COUNTED.exec(t)?.[0],say=(t,where)=>{const x=word(t);if(x)out.push(`Number written as a word (${x}) in ${where}. Use digits, or reword it if digits read badly.`)};
@@ -727,7 +736,7 @@ Reply with only JSON: {"keyphrase":"","brand":"","coloursConfirmed":false,"image
 Slug: ${a.meta?.Slug||'(work it out)'}\nKeyphrase: ${j.keyword||'(work it out)'}\n<article>\n${a.title||''}\n${a.html.slice(0,60000)}\n</article>`);
  const list=(r.images||[]).slice(0,3);if(list.length<3)throw{code:'noimages'};
  if(!r.coloursConfirmed&&!clean(f.codes)&&val1('colours').startsWith('Use'))a.check.push('Image colours: your website\'s exact colours could not be confirmed. Add the colour codes in Image settings and redo the images if they are off.');
- return list.map((m,n)=>({file:clean(m.file).replace(/\.\w+$/,'').replace(/[^a-z0-9-]+/gi,'-').toLowerCase()+(n?'.jpg':'.svg'),type:n?'jpg':'svg',placement:n?clean(m.placement):'Featured image',alt:n?clean(m.alt):`${clean(r.brand)} - ${j.keyword||clean(r.keyphrase)}`,prompt:clean(m.prompt),size:n?i:c,words:(n?pic('labels')==='No text':pic('coverText')==='No text')?[]:!n&&pic('coverText')==='Article title'&&a.title?[a.title]:(Array.isArray(m.words)?m.words:[]).map(clean).filter(Boolean).slice(0,n?6:1)}))}
+ return list.map((m,n)=>({file:clean(m.file).replace(/\.\w+$/,'').replace(/[^a-z0-9-]+/gi,'-').toLowerCase()+(n?'.jpg':'.svg'),type:n?'jpg':'svg',placement:n?clean(m.placement):'Featured image',alt:n?clean(m.alt):[j.keyword||clean(r.keyphrase),clean(r.brand)].filter(Boolean).join(' - '),prompt:clean(m.prompt),size:n?i:c,words:(n?pic('labels')==='No text':pic('coverText')==='No text')?[]:!n&&pic('coverText')==='Article title'&&a.title?[a.title]:(Array.isArray(m.words)?m.words:[]).map(clean).filter(Boolean).slice(0,n?6:1)}))}
 const TYPES={svg:'image/svg+xml',jpg:'image/jpeg',png:'image/png',webp:'image/webp'};
 function cleanSvg(svg,[w,h]){
  const d=new DOMParser().parseFromString(/xmlns=/.test(svg)?svg:svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml'),s=d.documentElement;if(s.nodeName!=='svg'||d.querySelector('parsererror'))throw{code:'badsvg'};
@@ -786,10 +795,10 @@ function resultView(j){
  screen(j,()=>resultView(j));job=j;work.last={j,f:slim(f)};aim=j.aim||null;const a=j.text,out=[],tabs=[],todo=[...(a.failed||[]),...(a.check||[])];
  out.push(el('section',{className:'hero'},el('h2',{className:'title',textContent:a.title||'Your images'}),el('div',{className:'chips'},j.keyword?chip(j.keyword,FIND):null,a.words?chip(`${a.words.toLocaleString()} words`,'page'):null,j.images.length?chip(`${j.images.filter(m=>m.url).length} images`,IMAGES):null,todo.length?chip(`${todo.length} to check`,'warn'):chip('Nothing to check','ok','good')),j.found||j.same?el('p',{className:'soft',style:'margin-top:14px',textContent:j.found||'Your article was not changed. Only the metadata is new.'}):null));
  if(a.meta){
-  const art=el('div',{className:'art'}),code=el('pre',{textContent:a.html,hidden:true});
+  const art=el('div',{className:'art'}),code=el('pre',{textContent:wide(a.html),hidden:true});
   if(window.DOMPurify)art.innerHTML=DOMPurify.sanitize(a.html,{FORBID_ATTR:['style'],FORBID_TAGS:['style','form','input','button']});else{art.hidden=true;code.hidden=false}
   const flip=btn('Show HTML',()=>{code.hidden=!code.hidden;art.hidden=!code.hidden;flip.textContent=code.hidden?'Show HTML':'Show preview'});
-  tabs.push(['Article',0,[el('div',{className:'tools'},Object.assign(copyBtn('Copy article',()=>a.html,true),{className:'main'}),copyBtn('Copy title',()=>a.title),copyBtn('Copy HTML',()=>a.html),flip),art,code]]);
+  tabs.push(['Article',0,[el('div',{className:'tools'},Object.assign(copyBtn('Copy article',()=>wide(a.html),true),{className:'main'}),copyBtn('Copy title',()=>a.title),copyBtn('Copy HTML',()=>wide(a.html)),flip),art,code]]);
   siteName=a.site||'';const count=m=>{const n=size(a.meta[m]),all=size(fullTitle(a.meta[m]));return`${n} characters${m===TITLE&&all!==n?`, ${all} with the website name`:''}`};
   tabs.push(['Metadata',0,[el('div',{className:'tools'},ibtn('set','Metadata settings',openSettings)),el('div',{className:'vals'},val('WordPress title',a.title),j.aim?.list?.length?val('Target keywords',[j.aim.keyword,...j.aim.list].join(', ')):null,...META.filter(m=>a.meta[m]&&(m!=='Focus keyphrase'||ms(m).on)).map(m=>val(m,a.meta[m],META_DEFAULTS[m].limit?count(m):'')))]]);
   if(a.faq.length)tabs.push(['FAQ',a.faq.length,[el('div',{className:'tools'},copyBtn('Copy the whole FAQ',()=>a.faq.map(q=>q.join('\n')).join('\n\n'))),el('div',{className:'vals'},...a.faq.map(q=>el('div',{className:'qa'},el('b',{textContent:q[0]}),el('p',{textContent:q[1]}),el('div',{className:'row'},copyBtn('Copy question',()=>q[0]),copyBtn('Copy answer',()=>q[1])))))]])}
@@ -1131,9 +1140,9 @@ function imagesView(next){ // next: {text, run} when this comes before making pi
  screen(next?'picstep':'pics',()=>imagesView(next));view('settings')}
 
 // ---------- metadata settings screen. Every change is saved as it is made.
-const LABELS={from:'Aim for at least',to:'Aim for at most',limit:'Never over',name:'Website name after the title',site:'Website name',key:'Exact keyphrase',fixed:'Always use this value',rule:'Instructions'};
-const HINTS={name:'Such as "Your title - Example". It is counted either way. Choose "My website adds it" if the name would show twice.',site:'Leave empty to use the name found on your website.',fixed:'Leave empty to let Claude choose.'};
-const CHOICES={name:[ADD,AUTO,NONE],key:m=>m===TITLE?[START,ANY,NO_KEY]:[NEED_KEY,NO_KEY]};
+const LABELS={from:'Aim for at least',to:'Aim for at most',limit:'Never over',name:'Website name after the title',sep:'Sign between the title and the website name',site:'Website name',key:'Exact keyphrase',fixed:'Always use this value',rule:'Instructions'};
+const HINTS={name:'Such as "Your title | Example". It is counted either way. Choose "My website adds it" if the name would show twice.',site:'Leave empty to use the name found on your website.',fixed:'Leave empty to let Claude choose.'};
+const CHOICES={name:[ADD,AUTO,NONE],sep:['|','-'],key:m=>m===TITLE?[START,ANY,NO_KEY]:[NEED_KEY,NO_KEY]};
 const isChanged=m=>!!custom[m],gist=m=>{const s=ms(m);return!s.on?'Not included':clean(s.fixed)?`Always "${clean(s.fixed)}"`:m==='Focus keyphrase'?'The chosen keyword':m==='Synonyms'?`${s.from} to ${s.to} variations`:s.limit?`${s.from} to ${s.to} characters, never over ${s.limit}${m===TITLE&&s.name!==NONE?', website name included':''}`:s.rule};
 async function setMeta(next,said){custom=trimMeta(next);touched=true;const ok=await saveDone();say(ok?said:'This change works now, but it could not be saved for next time.')}
 const openSettings=()=>settingsView(null);

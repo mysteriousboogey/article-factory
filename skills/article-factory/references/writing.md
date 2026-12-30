@@ -69,7 +69,7 @@ The running example may use imagined numbers only if it is clearly imagined, suc
 
 ### Introduction
 
-Lead the reader in. Do not open with a dictionary definition or "This article compares...". Use 2 to 4 short paragraphs:
+Lead the reader in. Do not open with a dictionary definition or "This article compares...". Use 2 or 3 paragraphs that cover:
 
 1. **A way in:** a question they would say yes to, a situation they know, or a surprising fact. The exact keyphrase goes in this first paragraph, where it fits naturally.
 2. **Why it matters** to this reader, by name if there are clear groups.
@@ -87,9 +87,22 @@ Lead the reader in. Do not open with a dictionary definition or "This article co
 
 ### Paragraphs
 
-- One idea each. Usually 1 or 2 sentences, 3 if they are short.
-- Over about 40 words, or at a fourth sentence, find the natural turn and break there: a new point, a contrast, a result or an example. Do this in the introduction and conclusion too.
-- Do not cut a thought in half to make it shorter, and do not make every paragraph one line.
+- Write full paragraphs: one idea, developed over 2 to 5 sentences, usually 40 to 80 words. State the point, then explain it, support it or show what it means.
+- Keep the sentences short, not the paragraphs. Long sentences are what tire the reader.
+- Join thin paragraphs that share an idea. A definition, its detail and its example belong together. Never put 2 paragraphs under 30 words in a row.
+- Over about 90 words, break where the idea turns: a new point, a contrast or a result.
+- A one-sentence paragraph is a rare exception, for a point that deserves to stand alone.
+- Do this in the introduction and conclusion too.
+
+**Choppy**
+> Cushioning is the foam between your foot and the ground.
+>
+> Soft foam absorbs more impact. Firm foam feels steadier.
+>
+> The catch is that foam changes with distance.
+
+**Better**
+> Cushioning is the foam between your foot and the ground. Soft foam absorbs more impact, while firm foam feels steadier when you turn or slow down. The catch is that foam changes with distance, so a shoe that feels perfect in the shop can feel flat after 10 km.
 
 ### Sentences
 
@@ -166,6 +179,7 @@ Now read it as a strict editor who did not write it. Weak sections may be rewrit
 - Would people type these H2s into a search bar? Reword the ones they would not.
 
 **Ask of each paragraph**
+- Is it a full paragraph, or a line that belongs with the one before or after it? Join those.
 - Would a person say this aloud to a customer?
 - Is there a detail here, or only a general remark? Add a researched fact or cut it.
 - Do 3 sentences in a row start alike or run to the same length?

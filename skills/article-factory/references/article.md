@@ -117,8 +117,8 @@ These are the fixed limits. `writing.md` says how to write within them: the voic
 | --- | --- |
 | Focus keyphrase | The chosen keyword |
 | Synonyms | 3 to 5 close variations that also appear in the text |
-| SEO title | Starts with the exact keyphrase and ends with the website's name, as in "Title - Website Name". 55 to 60 characters in total, with the dash and the name counted. 65 maximum. Shorten by dropping detail, never by cutting words off |
-| Meta description | Exact keyphrase, plus one synonym or related search phrase where it reads naturally. Gives a reason to click and ends with a short call to action that fits the article, such as "Read now!" or "Learn how." Aim for 145 to 158 characters, 160 maximum |
+| SEO title | Starts with the exact keyphrase and ends with the website's name, as in "Title \| Website Name", unless the user's house style uses another sign. 55 to 60 characters in total, with the sign and the name counted. 65 maximum. Shorten by dropping detail, never by cutting words off |
+| Meta description | Exact keyphrase, then what this article covers: 2 or 3 specific things the reader will learn, so it could not describe any other page. Beyond the keyphrase, worded differently from the SEO title, with a synonym or related search phrase instead of the title's phrase. Ends with a short call to action that fits the article, such as "Read now!" or "Learn how." Aim for 145 to 158 characters, 160 maximum |
 | Excerpt | 1 or 2 plain sentences, includes the keyphrase, sums up the article, never copies the meta description or the introduction. Aim for 120 to 135 characters; if that cannot work, 156 maximum |
 | Slug | Lowercase, hyphenated, short, includes the keyphrase, no year. |
 | Content type, category, primary category | From the user's list, or the website's list in `categories.md` if it has one. Otherwise the closest match among the categories on the website's own blog. "To confirm" only if none can be found. |
@@ -137,7 +137,9 @@ Count with code if possible; otherwise say the numbers are estimates. Fix failur
 | Keyphrase in introduction | Present |
 | Metadata | As set out in **Metadata** |
 | Sentences over 20 words | 25% at most |
-| Longest paragraph | 45 words or 3 sentences |
+| Longest paragraph | 90 words or 6 sentences |
+| Short paragraphs | Never 2 in a row under 30 words. Join them |
+| Title and meta description | No shared phrase beyond the keyphrase |
 | Passive voice | Under 10% of sentences |
 | Transition words | 30% of sentences, with headings and list items counted as sentences. Aim for 35% while writing. Never force one in: a small miss is only listed under **To check** |
 | Same first word | Never 3 sentences in a row |
@@ -155,7 +157,7 @@ These follow Yoast's guidance but will not match its score exactly. If the user 
 Give everything in one chat reply, in this order, ready to copy and paste:
 
 1. **Title:** the title alone in its own code block, as plain text. WordPress turns it into the H1.
-2. **Article:** the full article alone in one code block, as clean HTML. Start at the introduction, without the title. Use `<h2>` for sections, `<h3>` for subheadings, and `<p>`, `<ul>`, `<ol>`, `<table>` and `<a href>` for the rest. Never skip a heading level or use an `<h1>`. No styles, classes, scripts or page tags such as `<html>`. Nothing else goes in this block: no FAQ, metadata, notes or check results.
+2. **Article:** the full article alone in one code block, as clean HTML. Start at the introduction, without the title. Use `<h2>` for sections, `<h3>` for subheadings, and `<p>`, `<ul>`, `<ol>`, `<table>` and `<a href>` for the rest. Never skip a heading level or use an `<h1>`. No styles, classes, scripts or page tags such as `<html>`, with one exception: many WordPress themes shrink tables, so write `<table width="100%" style="width:100%;font-size:inherit">` and put `style="font-size:inherit;padding:10px 12px"` on each `<th>` and `<td>`. Nothing else goes in this block: no FAQ, metadata, notes or check results.
 3. **Metadata section:** below the article and outside its code block, in this order, each part under its own heading with a divider between parts:
    - **Metadata:** every field from the metadata table, including the excerpt. Put the field name in bold on its own line, then the value alone in its own code block so it can be copied with one click. Never run fields together or use a table.
    - **FAQ:** plain text the user can enter by hand. Put each question in bold on its own line, the answer below it, then a blank line.
