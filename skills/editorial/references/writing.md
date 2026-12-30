@@ -9,7 +9,7 @@ How to research, plan, write and edit an article so it reads like the work of a 
 When two rules clash, follow the higher one:
 
 1. True facts, and correct risk and safety wording
-2. What the user asked for, then the website's house style
+2. What the user asked for, then the user's own writing style if they gave a reference article, then the website's house style
 3. A clear, interesting read
 4. SEO targets
 5. General style advice
@@ -18,7 +18,7 @@ Never fix a lower one by breaking a higher one. An awkward sentence that only ex
 
 ## House style
 
-Use the website's own style if the user has given one. Otherwise:
+Use the user's own writing style, or the website's, if the user has given one. Otherwise:
 
 | Part | Default |
 | --- | --- |
@@ -31,7 +31,20 @@ Use the website's own style if the user has given one. Otherwise:
 
 "We" speaks for the company only. Never use it to claim tests, results, clients or experience that were not confirmed.
 
-If a sample article is given, copy its rhythm, tone and level of detail. Never copy its sentences, and never take facts from it.
+### When the user gives a reference article
+
+They want new articles to read as if they wrote them. Before planning, work out how they write:
+
+- **Voice:** who is speaking, how the reader is addressed, tone, contractions, spelling
+- **Layout:** length, number of sections, their order, how the introduction and ending work
+- **Formatting:** paragraph length, lists, tables, bold, heading capitals, questions or statements, numbers as digits or words
+- **Metadata**, if it came with the article: wording, order, sign before the website name, call to action, length
+
+Follow what they do, and let it replace the defaults in this file and the matching targets in `article.md`, such as the number of sections, question headings, Title Case, digits, paragraph length and an ending without a list. Take layout only from a whole article, not from a short passage.
+
+These still come first: true facts, risk wording, where the keyphrase goes, the rules on links, the metadata maximums and the reply format.
+
+Never copy its sentences, and never take facts, figures, names or examples from it.
 
 ## 1. Research
 

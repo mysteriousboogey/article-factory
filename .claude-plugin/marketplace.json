@@ -1,9 +1,9 @@
 {
-  "name": "article-factory",
-  "owner": { "name": "Article Factory" },
+  "name": "editorial",
+  "owner": { "name": "Editorial" },
   "plugins": [
     {
-      "name": "article-factory",
+      "name": "editorial",
       "source": "./",
       "description": "Researches keywords and writes complete SEO articles with an FAQ, metadata and images, ready to paste into WordPress."
     }

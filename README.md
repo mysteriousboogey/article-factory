@@ -1,27 +1,44 @@
-# Article Factory
+# Editorial
 
 A Claude skill that researches keywords and writes complete SEO articles with an FAQ, metadata and images, ready to paste into WordPress. It works for any website.
 
 ## Install
 
-**Claude app or claude.ai:** download [`article-factory.zip`](article-factory.zip) and upload it as a skill in Claude's settings.
+**Claude app or claude.ai:** download [`editorial.zip`](editorial.zip) and upload it as a skill in Claude's settings.
 
 **Claude Code, as a plugin:** replace `OWNER/REPO` with this repository.
 
 ```
 /plugin marketplace add OWNER/REPO
-/plugin install article-factory@article-factory
+/plugin install editorial@editorial
 ```
 
-**Claude Code, as a plain skill:** copy `skills/article-factory` into `~/.claude/skills/`.
+**Claude Code, as a plain skill:** copy `skills/editorial` into `~/.claude/skills/`.
 
 ## Use
 
-Run the Article Factory command, or ask Claude to use Article Factory. An app opens beside the chat. Choose what to make, add your website link and press Start. Where the app cannot be opened, the same steps run in the chat.
+Run the Editorial command, or ask Claude to use Editorial. An app opens beside the chat. Choose what to make, add your website link and press Start. Where the app cannot be opened, the same steps run in the chat.
 
 ## How articles are written
 
 Each article is researched, planned, written and then edited in a separate pass, following `references/writing.md`. Then the SEO checks run. If the research or editing cannot be finished, the article is still made and **To check** says so.
+
+## Write in your own style
+
+Press **Settings > Writing style** and reference the article you are most proud of. Editorial works out how you write and follows it in new articles. You can add up to 3 articles.
+
+It learns:
+
+- **How you write:** voice, tone, rhythm, introductions and endings
+- **How you lay out an article:** length, number of sections, paragraph length, lists, tables
+- **How you format:** heading capitals, questions or statements, numbers as words or digits, British or American spelling
+- **How you write metadata:** paste the SEO title, meta description and excerpt with the article, and new ones follow their wording and length
+
+You see everything it learned and can change any of it. Switch between **Like yours** and **Standard** at any time, or remove it.
+
+Your style replaces the standard writing targets, so the SEO checks no longer ask for question headings, Title Case or 6 to 7 sections if you don't write that way. Facts, risk wording, keyphrase placement, indirect internal links and the metadata maximums stay as they are. Metadata settings you changed yourself come before the style. A text under 400 words, or without at least 2 sections, teaches the voice but not the layout.
+
+The articles you paste are not kept. The style notes and up to 4 short passages are, and they carry over to new copies of the app. A new article is checked so that it does not repeat whole sentences from those passages.
 
 ## Estimated SV and KD
 
@@ -149,15 +166,15 @@ Changes save by themselves and carry over to the next run. Reset one field, or p
 
 ## Please check before publishing
 
-Article Factory uses AI, so it won't get everything 100% right. Facts, figures, links, keyword ideas, SEO checks and images can all contain mistakes. Read the whole article and go through **To check** before you publish. It does not guarantee rankings or traffic, and it never publishes anything for you.
+Editorial uses AI, so it won't get everything 100% right. Facts, figures, links, keyword ideas, SEO checks and images can all contain mistakes. Read the whole article and go through **To check** before you publish. It does not guarantee rankings or traffic, and it never publishes anything for you.
 
 ## Optional setup
 
 - **Google Sheets:** connect it in Claude's connector settings, under the name "Google Sheets", to avoid repeated keywords and save new ones.
 - **Claude in Chrome:** used in the chat version to estimate search volume from Google Trends.
-- **WordPress categories:** list your website's categories in `skills/article-factory/references/categories.md`, replacing the `example.com` sample. Without a list, Claude uses the closest match from your blog. If you install from the zip, edit the file inside it before uploading.
+- **WordPress categories:** list your website's categories in `skills/editorial/references/categories.md`, replacing the `example.com` sample. Without a list, Claude uses the closest match from your blog. If you install from the zip, edit the file inside it before uploading.
 
-The skill comes with no website, sheet link or account details, and never carries the ones you enter over to a new copy. Each copy keeps your current work in its own private storage, including the website you entered but not the sheet link, so you can pick it up again. Press **Clear** to remove it. New copies start with only the keywords already written about, your image settings, your internal link setting and any metadata settings you change, including a website name if you type one there.
+The skill comes with no website, sheet link or account details, and never carries the ones you enter over to a new copy. Each copy keeps your current work in its own private storage, including the website you entered but not the sheet link, so you can pick it up again. Press **Clear** to remove it. New copies start with only the keywords already written about, your image settings, your internal link setting, your writing style and any metadata settings you change, including a website name if you type one there.
 
 ## Licence
 

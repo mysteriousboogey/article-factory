@@ -50,7 +50,7 @@ Then check quietly what is ready: a known keyword sheet, Google Sheets access, a
 
 If they skip it or choose "No preference", carry on without a limit and do not ask again in that run.
 
-Skip a box only if the user's message already answered it. Skip Boxes 1 and 2 if they only asked to run setup, for example "/article-factory setup".
+Skip a box only if the user's message already answered it. Skip Boxes 1 and 2 if they only asked to run setup, for example "/editorial setup".
 
 ## First-time setup
 
