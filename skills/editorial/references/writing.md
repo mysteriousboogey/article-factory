@@ -40,7 +40,9 @@ They want new articles to read as if they wrote them. Before planning, work out 
 - **Formatting:** paragraph length, lists, tables, bold, heading capitals, questions or statements, numbers as digits or words
 - **Metadata**, if it came with the article: wording, order, sign before the website name, call to action, length
 
-Follow what they do, and let it replace the defaults in this file and the matching targets in `article.md`, such as the number of sections, question headings, Title Case, digits, paragraph length and an ending without a list. Take layout only from a whole article, not from a short passage.
+Before writing, show them what you found as a short list, their metadata style included, with any clash with a setting or instruction they already gave. Then show a clickable box, "Did I get this right?", with "Yes" and "Change something". Correct what they say is wrong. What they set or asked for themselves stays unless they choose the article's way. Never ask again for the same article.
+
+Then follow what they do, and let it replace the defaults in this file and the matching targets in `article.md`, such as the number of sections, question headings, Title Case, digits, paragraph length and an ending without a list. Take layout only from a whole article, not from a short passage.
 
 These still come first: true facts, risk wording, where the keyphrase goes, the rules on links, the metadata maximums and the reply format.
 
@@ -241,3 +243,14 @@ Do not add claims, opinions or personal stories to make it livelier.
 Run the counted checks in `article.md`. Fix each failure where the change reads naturally, one sentence at a time, then read the paragraph again. If a target can only be met by making the writing worse, leave the writing alone and list the target under **To check**.
 
 Remove any invisible characters, such as zero-width spaces, that do not belong in the text.
+
+## 6. Fact check
+
+After the last check, look up every claim a reader could act on or an expert could challenge: figures, dates, prices, rules, laws, named studies, product features and how something works. Take the riskiest first, 20 at most. Give each one a status and its source, with the source's date:
+
+- **Supported:** a source you opened or saw in the results says the same.
+- **Conflicting:** good sources disagree with it or with each other.
+- **Outdated:** a newer source says otherwise.
+- **Not verified:** no good source was found.
+
+Never use memory as a source. List everything that is not supported under **To check**, and let the user decide.

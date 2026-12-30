@@ -78,7 +78,7 @@ Once a topic is picked, go straight to the finished article. Work through every 
 These are the fixed limits. `writing.md` says how to write within them: the voice, introduction, paragraphs, headings, links and conclusion.
 
 **Language and length**
-- British English.
+- British English, unless the user chose another language or country. Then follow `languages.md`.
 - 1,500 words maximum, with no padding.
 
 **Never include**

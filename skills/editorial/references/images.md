@@ -52,7 +52,7 @@ Make 3 images: 1 cover and 2 inside the article. They look like one set. For eac
   - **With an overlay:** the cover is a background picture that goes behind the user's own overlay. The prompt must ask for the picture only, never the overlay, logo, title, banner or a space marked for text. Keep the part the overlay covers plain, uncluttered and in a tone the overlay text can be read on, fading smoothly into the subject. Put one clear subject related to the topic entirely in the free part, away from the edges.
   - **No overlay:** use the full frame, with one clear subject.
   - Either way, state the shape that matches the cover size, use the brand colours, and keep the subject simple enough to recognise at that size.
-- **Text on images:** only the words agreed in the answers, spelled correctly, in British English, and true to the article. Large enough to read at the final size, in strong contrast, away from the edges, never overlapping and never over the subject. Labels sit beside the part they name. Never put text on a cover that has an overlay.
+- **Text on images:** only the words agreed in the answers, spelled correctly, in the article's language, and true to the article. Large enough to read at the final size, in strong contrast, away from the edges, never overlapping and never over the subject. Labels sit beside the part they name. Never put text on a cover that has an overlay.
 - **Inside images:** no overlay. Use the full frame, in the shape that matches their size, for whatever best explains the text.
 - **Alt text:** describes the image and is different each time. Exactly one image, the cover, uses this instead: [Keyphrase] - [Brand name], for example "Running Shoes - Brand Name".
 

@@ -17,7 +17,7 @@ A Claude skill that researches keywords and writes complete SEO articles with an
 
 ## Use
 
-Run the Editorial command, or ask Claude to use Editorial. An app opens beside the chat. Choose what to make, add your website link and press Start. Where the app cannot be opened, the same steps run in the chat.
+Run the Editorial command, or ask Claude to use Editorial. An app opens beside the chat. Add your website, choose what to make and press Start. Where the app cannot be opened, the same steps run in the chat.
 
 ## How articles are written
 
@@ -34,9 +34,11 @@ It learns:
 - **How you format:** heading capitals, questions or statements, numbers as words or digits, British or American spelling
 - **How you write metadata:** paste the SEO title, meta description and excerpt with the article, and new ones follow their wording and length
 
-You see everything it learned and can change any of it. Switch between **Like yours** and **Standard** at any time, or remove it.
+Before anything is used, **Did we get this right?** shows what was found: your metadata style beside the text it came from, your layout and formatting, how you write, and the passages it would keep. Untick or correct anything that is wrong, then press **Yes, use this style**. If something clashes with a setting you changed yourself, your setting stays unless you tick the article's.
 
-Your style replaces the standard writing targets, so the SEO checks no longer ask for question headings, Title Case or 6 to 7 sections if you don't write that way. Facts, risk wording, keyphrase placement, indirect internal links and the metadata maximums stay as they are. Metadata settings you changed yourself come before the style. A text under 400 words, or without at least 2 sections, teaches the voice but not the layout.
+You can change the style later too. Switch between **Like yours** and **Standard** at any time, or remove it.
+
+Your style replaces the standard writing targets, so the SEO checks no longer ask for question headings, Title Case or 6 to 7 sections if you don't write that way. Facts, risk wording, keyphrase placement, indirect internal links and the metadata maximums stay as they are. A text under 400 words, or without at least 2 sections, teaches the voice but not the layout.
 
 The articles you paste are not kept. The style notes and up to 4 short passages are, and they carry over to new copies of the app. A new article is checked so that it does not repeat whole sentences from those passages.
 
@@ -174,7 +176,55 @@ Editorial uses AI, so it won't get everything 100% right. Facts, figures, links,
 - **Claude in Chrome:** used in the chat version to estimate search volume from Google Trends.
 - **WordPress categories:** list your website's categories in `skills/editorial/references/categories.md`, replacing the `example.com` sample. Without a list, Claude uses the closest match from your blog. If you install from the zip, edit the file inside it before uploading.
 
-The skill comes with no website, sheet link or account details, and never carries the ones you enter over to a new copy. Each copy keeps your current work in its own private storage, including the website you entered but not the sheet link, so you can pick it up again. Press **Clear** to remove it. New copies start with only the keywords already written about, your image settings, your internal link setting, your writing style and any metadata settings you change, including a website name if you type one there.
+## My articles
+
+Every article is kept under **My articles**, for the website that is open.
+
+- **Search** titles, keywords and the words inside each article.
+- **Folders:** make, rename or delete them. Deleting a folder keeps its articles.
+- **Labels:** mark an article **Draft**, **Finished** or **Published**. New ones start as Draft. A label is only a note to yourself: nothing is published for you.
+- **Reopen and edit** any article by pressing it. Press **Options** to move, label or delete it.
+- **Older versions:** each time the text changes, the one before it is kept, up to the last 10. Open one to read it, and press **Restore this version** to bring it back. The text it replaces is kept too.
+
+Images are not kept, so download them before you leave.
+
+## Languages
+
+Choose the language and the country your readers are in, for a whole website under **Settings** or for one article in its setup.
+
+English, Malay, Hindi, Arabic, Thai, Chinese (Simplified) and Chinese (Traditional). Keywords, research and writing are done in that language, not translated from English. Chinese metadata uses shorter lengths, and Arabic is laid out from right to left. The buttons and menus stay in English.
+
+Some counted checks, such as linking words, only work in English. Ask a fluent speaker to read the first few articles in a new language.
+
+## Facts and quality
+
+- **Facts:** each important claim is looked up on the web and marked Supported, Conflicting, Outdated or Not verified, with its source and the day it was checked. Press **Correct it** to use what the sources say, or **I checked it, keep it**.
+- **Quality:** one report on accuracy, readability, brand voice, structure, links, SEO and compliance. Each item says Pass, Needs attention or Couldn't check. It cannot approve legal or compliance wording for you.
+
+Both are tabs on every article, older ones included, and can be run again after you edit.
+
+## Website scan
+
+Press your website's name at the top, then **Website scan**. Editorial keeps a list of your pages to avoid repeats, link to real pages and find topics you have not covered.
+
+- **Ask Claude in the chat:** paste the line the app gives you. Claude reads your XML sitemap, then the title and headings of up to 300 pages.
+- **Or add your sitemap file:** this gives links and dates only.
+
+## Articles to update
+
+Press **My articles**, then **Find articles to update**. Add a Search Console export and Editorial lists the pages losing visitors, getting few clicks or going out of date, with the reason for each. Add a new export every month or so: two periods of about the same length are needed to see a fall.
+
+## Your websites and saved work
+
+You have one Editorial, and it is private to you. It opens with everything still there, and updates keep your saved work.
+
+- **A space for each website:** articles, writing style, settings, keywords and unfinished work are kept separately for each one. Press the website's name at the top to switch or add another. The first website takes over the settings you already have. Later ones start clean.
+- **Your choice:** the first time, it asks before remembering a website. Your keyword sheet link is never saved.
+- **Download everything:** one file with all your articles and settings. It includes folders and older versions, opens in any browser, and **Restore from a backup** puts back anything that is missing. Pictures and unfinished work are not in it.
+- **Delete:** remove one website or everything. This cannot be undone.
+- **Older articles:** articles from earlier copies are brought in the first time. Open a website's **My articles** to move the ones that link to it.
+
+Your work is stored inside the Editorial app itself, so deleting that app on claude.ai deletes everything in it. Download a backup now and then. The skill itself contains no website, sheet link or account details.
 
 ## Licence
 
