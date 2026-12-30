@@ -55,7 +55,7 @@ Always create a **new** artifact, because a new one opens beside the chat by its
 
 | Serve as | File |
 | --- | --- |
-| `index.html`, `app.js`, `purify.min.js`, `motion.min.js` | the same names in `app/` |
+| `index.html`, `app.js`, `purify.min.js`, `motion.min.js`, `selawik-400.woff2`, `selawik-600.woff2` | the same names in `app/` |
 | `rules/keywords.md`, `rules/article.md`, `rules/writing.md`, `rules/images.md`, `rules/categories.md` | the same names in `references/` |
 | `settings.json` | from step 1, if there is one |
 
@@ -166,7 +166,7 @@ If something fails, use the best option left, carry on, and mention it in **To c
 
 ### Several articles
 
-Pick a different keyword for each article. No two may have the same intent, meaning one page would satisfy someone searching either. If two of the user's own keywords do, show a box: "Combine them" or "Keep them separate". For **Write with my keyword**, ask for one line for each article.
+Pick a different keyword for each article. No two may have the same intent, meaning one page would satisfy someone searching either. If two of the user's own keywords do, show a box: "Combine them" or "Keep them separate". For **Write with my keyword**, use a separate text box for each article, with its main keyword first and any others after a comma.
 
 Plan every article before writing the first, so all questions come at the start. Then write them one after the other, each with its own images and its own full output. An article never targets another one's keywords in its title, headings, FAQ or metadata. When each is finished, check those places for the others' keywords and reword any that target them. If one fails, carry on with the rest and say so at the end.
 

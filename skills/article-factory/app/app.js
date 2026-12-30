@@ -6,42 +6,38 @@ const PRODUCT='Product page keyword',TAB='Keyword Ideas',SHEETS='Google Sheets';
 const is=(...t)=>f=>t.includes(f.task),research=is(FULL,FIND),skipped=p=>(f.skip||[]).includes(p),off=p=>is(FULL,OWN)(f)&&skipped(p),cover=f=>is(FULL,OWN,IMAGES)(f)&&!off('Images'),several=f=>is(FULL,OWN)(f)&&+f.articles>1,ownBatch=f=>f.task===OWN&&several(f);
 // Everything is on unless the user unticks it. f.skip holds what is off. Internal links has its own saved setting.
 const LINKS_ON='Internal links',PARTS=[['Images','A cover and 2 inside images'],['FAQ','3 to 5 questions with answers'],['Metadata','SEO title, description, slug and the rest'],[LINKS_ON,'Links to your own pages. Kept for later articles too'],['Research','Looks up facts and sources first'],['Editing pass','A strict second read that rewrites weak parts'],['Final check','Reads every rule against the finished article']];
-const GROUPS=[
+const CHECK='Check your choices',GROUPS=[ // wide: takes the full row. The rest sit two to a row
 ['What to make',[
- {id:'task',ask:'What do you want to do?',o:[[FULL,'Finds a keyword, then writes the article and makes the images'],[OWN,'Article and images for a keyword you already have'],[FIND,'Keyword research only'],[GSC,'Shows what to write and what to improve, without pages competing'],[IMAGES,'For an article you already have'],[DRAFT,'Paste an article, choose what stays, then fix it or its metadata']]}]],
-['Keyword type',[
+ {id:'task',ask:'What do you want to do?',wide:true,o:[[FULL,'Finds a keyword, then writes the article and makes the images'],[OWN,'Article and images for a keyword you already have'],[FIND,'Keyword research only'],[GSC,'Shows what to write and what to improve, without pages competing'],[IMAGES,'For an article you already have'],[DRAFT,'Paste an article, choose what stays, then fix it or its metadata']]}]],
+['Setup',[
  {id:'type',ask:'Which type of keyword?',o:[['Article keyword','General industry topic'],[PRODUCT,'Leads readers to one product page']],when:is(FULL,OWN,FIND)},
- {id:'mode',ask:'How should it run?',o:[['Straight through','The best keyword and topic are picked for you'],['Let me pick','You choose the keyword and the topic']],when:is(FULL,OWN)},
- {id:'articles',ask:'How many articles?',o:[['1'],['2'],['3'],['4'],['5']],hint:'They are written one after the other, each on a different subject. More articles take longer and use more of your Claude limit.',when:is(FULL,OWN)},
- {id:'count',ask:'How many keywords should one article target?',o:[['1'],['3'],['5'],['10']],hint:'The extra ones are researched for you: same topic, same intent, and not already covered on your website.',when:is(FULL,OWN)}]],
-['Your links',[
+ {id:'mode',ask:'How should it run?',o:[['Straight through','Picks the best ones for you'],['Let me pick','You choose the keyword and the topic']],when:is(FULL,OWN)},
+ {id:'articles',ask:'How many articles?',o:[['1'],['2'],['3'],['4'],['5']],hint:'Each one is on a different subject. More articles take longer and use more of your Claude limit.',when:is(FULL,OWN)},
+ {id:'count',ask:'How many keywords for each article?',o:[['1'],['3'],['5'],['10']],hint:'Extra ones are researched for you: same topic, same intent, not already on your website.',when:is(FULL,OWN)},
  {id:'website',ask:'Main website',p:'https://example.com',when:f=>!!f.task},
  {id:'product',ask:'Product page link',p:'https://example.com/product',when:f=>is(FULL,OWN,FIND)(f)&&f.type===PRODUCT},
- {id:'keyword',ask:'Your keyword',p:'running shoes for beginners',hint:'Leave this empty to use the one found in your article.',hintFor:DRAFT,when:f=>is(OWN,DRAFT)(f)&&!ownBatch(f)},
- {id:'mains',ask:'Keywords for each article',p:'what is market structure, why market structure matters\nmarket structure vs price action',rows:5,hint:'One line for each article, with its main keyword first. Add more keywords for the same article after a comma.',when:ownBatch},
- {id:'more',ask:'Other keywords for the same topic',p:'best running shoes for beginners\nhow to choose running shoes',rows:3,hint:'One on each line. They all go into the same article.',when:f=>is(OWN,DRAFT)(f)&&!ownBatch(f)},
- {id:'asked',ask:'What people search on Google',p:'What is market structure in trading?',rows:3,hint:'Paste questions from "People also ask" and suggestions from the search bar. The ones that fit the topic shape the headings.',when:f=>is(OWN,DRAFT)(f)&&!ownBatch(f)},
- {id:'gsc',ask:'Search Console export',p:'Or paste the table here, with its headings',rows:4,hint:'In Search Console open Performance, Search results, then Export and Download CSV. Add the zip as it is. A table with both a query and a page column, such as one from Looker Studio, finds competing pages more reliably.',when:is(GSC)},
- {id:'article',ask:'Your article',p:'Paste the text or HTML here',rows:6,hint:'Paste all of it, with its title, FAQ and metadata if you have them. Headings and links come with it.',hintFor:DRAFT,when:is(IMAGES,DRAFT)}]],
-['Keyword targets',[
- {id:'length',ask:'Keyword length?',o:[['Mix of both'],['Long-tail'],['Short-tail']],when:research},
- {id:'sv',ask:'Preferred search volume (SV)?',o:[['No preference'],['500 or more'],['1,000 or more'],['5,000 or more']],when:research},
- {id:'kd',ask:'Preferred keyword difficulty (KD)?',o:[['No preference'],['Up to 20'],['Up to 40'],['Up to 60']],when:research}]],
-['Keyword sheet',[
- {id:'sheet',ask:'Keyword sheet?',o:[['Use my sheet','Avoids repeats and saves new keywords'],['No sheet','Repeats are not checked']],when:research},
- {id:'sheetLink',ask:'Google Sheet link',hint:'For a new sheet, open sheets.new and paste its link.',p:'https://docs.google.com/spreadsheets/d/...',when:f=>research(f)&&f.sheet==='Use my sheet'}]],
-['What to include',[{id:'skip',ask:'What should it include?',parts:true,hint:'Everything starts on. Untick what you do not need. Fewer parts finish sooner.',when:is(FULL,OWN)}]],
-['Images',[
+ {id:'mains',ask:'Your keywords',boxes:true,wide:true,when:is(OWN,DRAFT)},
+ {id:'asked',ask:'What people search on Google',p:'What is market structure in trading?',rows:3,wide:true,hint:'Paste questions from "People also ask" and suggestions from the search bar. The ones that fit the topic shape the headings.',when:f=>is(OWN,DRAFT)(f)&&!ownBatch(f)},
+ {id:'gsc',ask:'Search Console export',p:'Or paste the table here, with its headings',rows:6,wide:true,hint:'In Search Console open Performance, Search results, then Export and Download CSV. Add the zip as it is. A table with both a query and a page column, such as one from Looker Studio, finds competing pages more reliably.',when:is(GSC)},
+ {id:'article',ask:'Your article',p:'Paste the text or HTML here',rows:6,wide:true,hint:'Paste all of it, with its title, FAQ and metadata if you have them. Headings and links come with it.',hintFor:DRAFT,when:is(IMAGES,DRAFT)}]],
+['Keyword research',[
+ {id:'length',ask:'Keyword length?',o:[['Mix of both'],['Long-tail'],['Short-tail']],wide:true,when:research},
+ {id:'sv',ask:'Preferred search volume (SV)?',o:[['No preference'],['500 or more'],['1,000 or more'],['5,000 or more']],wide:true,when:research},
+ {id:'kd',ask:'Preferred keyword difficulty (KD)?',o:[['No preference'],['Up to 20'],['Up to 40'],['Up to 60']],wide:true,when:research},
+ {id:'sheet',ask:'Keyword sheet?',o:[['Use my sheet','Avoids repeats and saves new keywords'],['No sheet','Repeats are not checked']],wide:true,when:research},
+ {id:'sheetLink',ask:'Google Sheet link',wide:true,hint:'For a new sheet, open sheets.new and paste its link.',p:'https://docs.google.com/spreadsheets/d/...',when:f=>research(f)&&f.sheet==='Use my sheet'}]],
+['Content and images',[
+ {id:'skip',ask:'What should it include?',parts:true,wide:true,hint:'Everything starts on. Untick what you do not need. Fewer parts finish sooner.',when:is(FULL,OWN)},
  {id:'overlay',ask:'Where does your cover overlay (logo and title) go?',o:[['No overlay'],['Left side'],['Right side'],['Bottom']],when:cover},
- {id:'coverText',ask:'Text on the cover?',o:[['No text'],['Article title'],['Short headline']],when:f=>cover(f)&&(!f.overlay||f.overlay==='No overlay')},
  {id:'labels',ask:'Text on the inside images?',o:[['No text'],['Short labels'],['Labels and a heading']],when:cover},
+ {id:'coverText',ask:'Text on the cover?',o:[['No text'],['Article title'],['Short headline']],when:f=>cover(f)&&(!f.overlay||f.overlay==='No overlay')},
  {id:'style',ask:'Image style?',o:[['Illustration'],['Infographic'],['Simple icons']],when:cover},
  {id:'colours',ask:'Brand colours?',o:[["Use my website's colours"],['Dark background'],['Light background']],when:cover},
- {id:'size',ask:'Image sizes?',o:[['Standard','Cover 393 x 179 px, inside 638 x 410 px'],['Large','Cover 1200 x 630 px, inside 1200 x 800 px']],when:cover},
  {id:'codes',ask:'Brand colour codes',p:'#0F3D2A, #B8F5D0',when:cover},
+ {id:'size',ask:'Image sizes?',o:[['Standard','Cover 393 x 179 px, inside 638 x 410 px'],['Large','Cover 1200 x 630 px, inside 1200 x 800 px']],when:cover},
  {id:'imgNotes',ask:'Anything else for every image',p:'Always use a white background',rows:2,when:cover}]],
-['Anything else?',[{id:'notes',ask:'Other numbers or instructions',p:'Type here',rows:3,when:f=>!!f.task&&f.task!==DRAFT&&f.task!==GSC}]]];
-const CHECK='Check your choices',SHORT={skip:'Included',task:'Task',type:'Keyword type',mode:'How it runs',length:'Keyword length',sv:'Search volume (SV)',kd:'Keyword difficulty (KD)',sheet:'Keyword sheet',overlay:'Cover overlay',coverText:'Text on the cover',labels:'Text on inside images',style:'Image style',codes:'Colour codes',imgNotes:'Image notes',articles:'Articles',count:'Keywords for each article',colours:'Brand colours',size:'Image sizes',notes:'Notes'};
+[CHECK,[{id:'notes',ask:'Other numbers or instructions',p:'Type here',rows:3,wide:true,when:f=>!!f.task&&f.task!==DRAFT&&f.task!==GSC}]]];
+const SHORT={mains:'Keywords',skip:'Included',task:'Task',type:'Keyword type',mode:'How it runs',length:'Keyword length',sv:'Search volume (SV)',kd:'Keyword difficulty (KD)',sheet:'Keyword sheet',overlay:'Cover overlay',coverText:'Text on the cover',labels:'Text on inside images',style:'Image style',codes:'Colour codes',imgNotes:'Image notes',articles:'Articles',count:'Keywords for each article',colours:'Brand colours',size:'Image sizes',notes:'Notes'};
 // Nothing is preselected or recommended. SKIPPED is what an unanswered optional question means.
 const DEFAULTS={},SKIPPED={length:'Mix of both',sv:'No preference',kd:'No preference',articles:'1',count:'1',overlay:'No overlay',coverText:'No text',labels:'No text',style:'Illustration',colours:"Use my website's colours",size:'Standard'};
 const val1=id=>clean(f[id])||SKIPPED[id]||'';
@@ -51,14 +47,14 @@ const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(t
 const btn=(text,onclick,className='')=>el('button',{type:'button',textContent:text,onclick,className});
 // ---------- look: icons and small movements
 const ICONS={[FULL]:'M4 19L15 8M13 6l5 5M18 3v3M21 6h-3M5 5v3M8 6.500H3M19 15v3M21 16.500h-4',[OWN]:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',[FIND]:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',[IMAGES]:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',[DRAFT]:'M6 3h8l5 5v13H6zM14 3v5h5M9 14l2 2 4-4',[GSC]:'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
- set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',ok:'M5 12.500l4.500 4.500L19 7.500',go:'M9 5l7 7-7 7',warn:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v5M12 16h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1',down:'M12 4v11M7 11l5 5 5-5M5 20h14',redo:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',page:'M6 3h8l5 5v13H6zM14 3v5h5','Keyword type':'M4 4h7l9 9-7 7-9-9zM8 8h.01','Your links':'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1','Keyword targets':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z','Keyword sheet':'M4 4h16v16H4zM4 10h16M10 4v16','What to include':'M4 6l2 2 3-4M4 17l2 2 3-4M13 6h7M13 17h7',Images:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01','Anything else?':'M4 5h16v11H9l-5 4z',link:'M9 5H5v14h14v-4M13 4h7v7M20 4l-9 9'};
+ set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',ok:'M5 12.500l4.500 4.500L19 7.500',go:'M9 5l7 7-7 7',warn:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v5M12 16h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1',down:'M12 4v11M7 11l5 5 5-5M5 20h14',redo:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',page:'M6 3h8l5 5v13H6zM14 3v5h5',Setup:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1','Keyword research':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z','Content and images':'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',link:'M9 5H5v14h14v-4M13 4h7v7M20 4l-9 9'};
 const svg=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
 const icon=n=>{const t=document.createElement('template');t.innerHTML=svg(n);return t.content.firstChild};
 const ibtn=(n,text,onclick,c)=>{const b=btn(text,onclick,c);b.prepend(icon(n));return b};
-const chip=(t,n,c='')=>el('span',{className:'chip '+c},n?icon(n):null,t);
+const chip=(t,n,c=n==='warn'?n:'')=>el('span',{className:'chip '+c},n?icon(n):null,t);
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const move=(e,to,o)=>{if(!calm.matches&&window.Motion)try{Motion.animate(e,to,{duration:.3,ease:[.2,.8,.2,1],...o})}catch{}};
-const enter=list=>{list=[...list].flatMap(e=>e.matches('.box')?[...e.children].slice(1):e.matches('.hero')?[]:[e]).filter(e=>e.offsetParent);if(list.length)move(list,{opacity:[0,1],transform:['translateY(10px)','none']},{delay:window.Motion?.stagger(.04)})};
+const move=(e,to,o)=>{if(!calm.matches&&window.Motion)try{Motion.animate(e,to,{duration:.2,ease:[.2,.8,.2,1],...o})}catch{}};
+const enter=list=>{list=[...list].flatMap(e=>e.matches('.box')?[...e.children].slice(1):e.matches('.hero')?[]:[e]).filter(e=>e.offsetParent);if(list.length)move(list,{opacity:[0,1],transform:['translateY(4px)','none']},{delay:window.Motion?.stagger(.02)})};
 // ---------- metadata settings
 // The standard rule for each field. Keep them the same as the Metadata table in article.md, which the chat version uses.
 // from and to are what to aim for, limit is the most allowed. Only what the user changes is saved.
@@ -126,7 +122,7 @@ let f={...DEFAULTS},done=[],rules={},ctl=null,job=null,sample,db,mcp,downloads;
 const ready={};for(const n of ['sample','db','mcp','downloads'])ready[n]=window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 
 // ---------- image settings. Asked once, then kept for every article and every new copy of the app
-const PICS=['overlay','coverText','labels','style','colours','size','codes','imgNotes'];
+const PICS=['overlay','labels','coverText','style','colours','codes','size','imgNotes'];
 let pics={},picsTouched=false,picTimer;
 const trimPics=o=>{const out={};for(const id of PICS){const x=FIELDS.find(x=>x.id===id),v=clean(o?.[id]).slice(0,600);if(v&&(!x.o||x.o.some(y=>y[0]===v)))out[id]=v}if(o?.asked)out.asked=true;return out};
 const setPic=(id,v)=>{picsTouched=true;pics={...pics,[id]:v};f={...f,[id]:v};clearTimeout(picTimer);picTimer=setTimeout(saveDone,500)};
@@ -147,49 +143,67 @@ const optHtml=(x,l,h,i)=>{const inp=`<input type="radio" name="${x.id}" id="${x.
  return x.id==='task'?`<label>${inp}<span class="ic">${svg(l)}</span>${text}${dot}</label>`:h?`<label>${inp}${text}${dot}</label>`:`<label>${inp}<span>${l}</span></label>`};
 const partsBox=()=>PARTS.map(([p,h])=>el('label',{},el('input',{type:'checkbox',checked:p===LINKS_ON?!noLinks:!skipped(p),oninput:e=>e.stopPropagation(),onchange:e=>{dirty=true;if(p===LINKS_ON)setLinks(!e.target.checked);else f={...f,skip:e.target.checked?(f.skip||[]).filter(x=>x!==p):[...(f.skip||[]),p]};show();say('');keep()}}),el('span',{},el('b',{textContent:p}),el('small',{textContent:h})),el('span',{className:'dot'},icon('ok'))));
 const head=t=>`<h2 class="sr" tabindex="-1">${t}</h2>`;
-$('form').innerHTML='<nav id="rail" aria-label="Steps"><ol></ol><div class="bar"><i></i></div></nav>'+GROUPS.map(([t,fs])=>`<section class="card" data-n="${t}">${head(t)}<div class="fields">${fs.map(x=>{
+$('form').innerHTML='<nav id="rail" aria-label="Steps"><ol></ol></nav>'+GROUPS.map(([t,fs])=>`<section class="card" data-n="${t}">${head(t)}<div class="fields">${t===CHECK?'<div id="review" class="wide"></div>':''}${fs.map(x=>{
  const tag=`<span class="tag" id="t-${x.id}">Optional</span>`,end=`${x.hint?`<p class="soft hint" id="h-${x.id}">${x.hint}</p>`:''}<p class="err" id="e-${x.id}" role="alert" hidden></p></fieldset>`;
  if(x.parts)return`<fieldset id="w-${x.id}"><legend>${x.ask}${tag}</legend><div class="opts cards" id="parts"></div>${end}`;
+ if(x.boxes)return`<fieldset id="w-${x.id}"><legend>${x.ask}${tag}</legend><div id="${x.id}"></div>${end}`;
  return x.o?`<fieldset id="w-${x.id}"><legend>${x.ask}${tag}</legend><div class="opts ${x.id==='task'?'list':x.o[0][1]?'cards':'seg n'+x.o.length}">${x.o.map(([l,h],i)=>optHtml(x,l,h,i)).join('')}</div>${end}`
- :`<fieldset id="w-${x.id}"><label class="ask" for="${x.id}">${x.ask}${tag}</label>${x.rows?`<textarea id="${x.id}" name="${x.id}" rows="${x.rows}" placeholder="${x.p}"></textarea>`:`<input type="text" id="${x.id}" name="${x.id}" placeholder="${x.p}" autocomplete="off"${/link|website|product/i.test(x.id)?' inputmode="url"':''}>`}${end}`}).join('')}</div></section>`).join('')+`<section class="card" data-n="${CHECK}">${head(CHECK)}<div id="review"></div></section>`;
+ :`<fieldset id="w-${x.id}"><label class="ask" for="${x.id}">${x.ask}${tag}</label>${x.rows?`<textarea id="${x.id}" name="${x.id}" rows="${x.rows}" placeholder="${x.p}"></textarea>`:`<input type="text" id="${x.id}" name="${x.id}" placeholder="${x.p}" autocomplete="off"${/link|website|product/i.test(x.id)?' inputmode="url"':''}>`}${end}`}).join('')}</div></section>`).join('');
 $('lead').after($('rail'));
 // What must be answered: id, short name, message, test
 const isUrl=v=>/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(v)||/^[\w-]+(\.[\w-]+)+/.test(v),noSite=()=>f.task===IMAGES||f.task===DRAFT;
-const NEED=[['task','what to do','Choose what you want to do first.',v=>v],['type','keyword type','Pick a keyword type first.',v=>v],['mode','how it runs','Choose how it should run first.',v=>v],['website','website','Add a working link to your main website first.',v=>noSite()?!v||isUrl(v):isUrl(v)],['product','product page link','Add the product page link first.',isUrl],['keyword','your keyword','Add your keyword first.',v=>v||f.task===DRAFT],['mains','keywords for each article','Add one line for each article, each with a different main keyword.',v=>{const l=lines(v);return l.length===+f.articles&&uniq(l.map(x=>x.keyword)).length===l.length}],['article','your article','Paste your article first.',v=>v.length>200],['gsc','Search Console export','Add your Search Console export first. It needs a table with queries and impressions.',v=>readGsc(v).queries.length>0],['sheet','keyword sheet','Choose whether to use a keyword sheet first.',v=>v],['sheetLink','sheet link','Paste your Google Sheet link, or choose No sheet.',()=>sheetId()]];
+const NEED=[['task','what to do','Choose what you want to do first.',v=>v],['type','keyword type','Pick a keyword type first.',v=>v],['mode','how it runs','Choose how it should run first.',v=>v],['website','website','Add a working link to your main website first.',v=>noSite()?!v||isUrl(v):isUrl(v)],['product','product page link','Add the product page link first.',isUrl],['mains','a main keyword for each article','Give each article its own main keyword. No two can be the same.',()=>{if(f.task===DRAFT)return true;const l=kwFrom().map(x=>x[0]);return l.every(Boolean)&&uniq(l.map(k=>k.toLowerCase())).length===l.length}],['article','your article','Paste your article first.',v=>v.length>200],['gsc','Search Console export','Add your Search Console export first. It needs a table with queries and impressions.',v=>readGsc(v).queries.length>0],['sheet','keyword sheet','Choose whether to use a keyword sheet first.',v=>v],['sheetLink','sheet link','Paste your Google Sheet link, or choose No sheet.',()=>sheetId()]];
 const missing=t=>NEED.filter(([id,,,ok])=>shown(FIELDS.find(x=>x.id===id))&&(!t||stepOf(id)===t)&&!ok(clean(f[id])));
 // One step at a time. at is the step on screen; editing means it was opened from the final check.
 let at=GROUPS[0][0],editing=false;
-const stepOf=id=>GROUPS.find(g=>g[1].some(x=>x.id===id))[0],steps=()=>[...GROUPS.filter(g=>g[1].some(shown)).map(g=>g[0]),...(f.task&&f.task!==DRAFT?[CHECK]:[])];
+const stepOf=id=>GROUPS.find(g=>g[1].some(x=>x.id===id))[0],asks=()=>GROUPS.filter(g=>g[0]!==CHECK&&g[1].some(shown)),steps=()=>f.task?[...asks().map(g=>g[0]),...(f.task!==DRAFT?[CHECK]:[])]:['What to make','Setup',CHECK];
 const wrongSite=()=>f.type===PRODUCT&&shown(FIELDS.find(x=>x.id==='product'))&&host(f.product)!==host(f.website)&&!host(f.product).endsWith('.'+host(f.website))&&['product','','The product page is on a different website from the main one. Check both links.'];
 const left=()=>{const m=missing(at===CHECK?'':at);return m.length?`Still needed: ${m.map(x=>x[1]).join(', ')}`:at===CHECK?'Ready to start':''};
 const goTo=(t,edit=false)=>{at=t;editing=edit;show();say('');scrollTo(0,0);const s=$('form').querySelector('section:not([hidden])');s.querySelector('h2').focus({preventScroll:true});enter(s.children);keep()};
 const next=()=>{
  if(at===CHECK)return start();
- const bad=missing(at)[0]||(at==='Your links'&&wrongSite());if(bad)return fail(bad[0],bad[2]);
+ const bad=missing(at)[0]||(at==='Setup'&&wrongSite());if(bad)return fail(bad[0],bad[2]);
  if(editing){const m=missing()[0];return m?goTo(stepOf(m[0]),true):goTo(CHECK)}
  const l=steps(),i=l.indexOf(at)+1;return i<l.length?goTo(l[i]):start()};
 const prev=()=>{if(editing)return goTo(CHECK);const l=steps(),i=l.indexOf(at);i>0?goTo(l[i-1]):back()};
-const fail=(id,m)=>{if(stepOf(id)!==at)goTo(stepOf(id),at===CHECK);const e=$('e-'+id),x=FIELDS.find(x=>x.id===id);e.replaceChildren(icon('warn'),m);e.hidden=false;if(!x.o){$(id).setAttribute('aria-invalid','true');$(id).setAttribute('aria-describedby','e-'+id)}$('w-'+id).scrollIntoView({block:'nearest'});(x.o?$(id+'-0'):$(id)).focus({preventScroll:true})};
-const unfail=id=>{$('e-'+id).hidden=true;if($(id)){$(id).removeAttribute('aria-invalid');$(id).removeAttribute('aria-describedby')}};
+const fail=(id,m)=>{if(stepOf(id)!==at)goTo(stepOf(id),at===CHECK);const e=$('e-'+id),x=FIELDS.find(x=>x.id===id);e.replaceChildren(icon('warn'),m);e.hidden=false;const t=x.o?$(id+'-0'):x.boxes?kwBad():$(id);if(!x.o){t.setAttribute('aria-invalid','true');t.setAttribute('aria-describedby','e-'+id)}$('w-'+id).scrollIntoView({block:'nearest'});t.focus({preventScroll:true})};
+const unfail=id=>{$('e-'+id).hidden=true;for(const t of $('w-'+id).querySelectorAll('[aria-invalid]')){t.removeAttribute('aria-invalid');t.removeAttribute('aria-describedby')}};
 let now='form',onward=null; // onward: what the button under the metadata settings does, when they are a step
 const trail=[]; // finished screens, for Back
-const answer=x=>{if(x.parts){const no=PARTS.map(p=>p[0]).filter(p=>p===LINKS_ON?noLinks:skipped(p));return no.length?[`Without ${no.join(', ')}`]:['Everything']}const v=clean(f[x.id]);if(x.id==='gsc'&&v){const r=readGsc(v);return[`${r.queries.length.toLocaleString()} queries`,r.pairs?'With the page for each one':'Without the page for each one']}if(x.id==='article'&&v)return[`${v.slice(0,140)}${v.length>140?'...':''}`,`${v.split(/\s+/).length.toLocaleString()} words`];return v?[v]:SKIPPED[x.id]?[SKIPPED[x.id],'Default']:['Nothing added']};
-const named=t=>t!=='Your links'?t:f.task===DRAFT?'Your article':f.task===GSC?'Your data':t;
-const show=()=>{const must=new Set(NEED.map(n=>n[0]).filter(id=>(id!=='website'||!noSite())&&(id!=='keyword'||f.task!==DRAFT)));
+const answer=x=>{if(x.parts){const no=PARTS.map(p=>p[0]).filter(p=>p===LINKS_ON?noLinks:skipped(p));return no.length?[`Without ${no.join(', ')}`]:['Everything']}const v=x.boxes?kwFrom().map((l,i)=>(ownBatch(f)?`Article ${i+1}: `:'')+l.filter(Boolean).join(', ')).join('\n'):clean(f[x.id]);if(x.id==='gsc'&&v){const r=readGsc(v);return[`${r.queries.length.toLocaleString()} queries`,r.pairs?'With the page for each one':'Without the page for each one']}if(x.id==='article'&&v)return[`${v.slice(0,140)}${v.length>140?'...':''}`,`${v.split(/\s+/).length.toLocaleString()} words`];return v?[v]:SKIPPED[x.id]?[SKIPPED[x.id],'Default']:['Nothing added']};
+const named=t=>t!=='Setup'?t:is(DRAFT,IMAGES)(f)?'Your article':f.task===GSC?'Your data':t;
+const show=()=>{const must=new Set(NEED.map(n=>n[0]).filter(id=>(id!=='website'||!noSite())&&(id!=='mains'||f.task!==DRAFT)));
  for(const x of FIELDS){$('w-'+x.id).hidden=!shown(x);$('t-'+x.id).hidden=must.has(x.id);if(x.hintFor)$('h-'+x.id).hidden=x.hintFor!==f.task}
+ for(const[,fs]of GROUPS){let half=null;for(const x of fs.filter(shown)){const w=$('w-'+x.id);w.classList.toggle('wide',!!x.wide);if(x.wide){half?.classList.add('wide');half=null}else half=half?null:w}half?.classList.add('wide')} // one left alone in its row fills it
+ if(shown(FIELDS.find(x=>x.boxes))&&kwKey!==kwState())kwDraw();
  const l=steps();if(!l.includes(at))at=l[0];const i=l.indexOf(at),stop=l.findIndex(t=>t!==CHECK&&missing(t).length); // later steps open once the ones before are answered
  for(const s of $('form').querySelectorAll('section')){s.hidden=s.dataset.n!==at}
- if(now==='form'){$('now').textContent=i?named(at):'What do you want to do?';$('sub').textContent=i?`Step ${i+1} of ${l.length}`:'Pick one and we’ll ask only what it needs.'}
  $('rail').firstChild.replaceChildren(...l.map((t,n)=>{const b=btn('',()=>goTo(t,at===CHECK&&t!==CHECK));b.append(el('span',{className:'n'},n<i?icon('ok'):String(n+1)),named(t));b.disabled=stop>=0&&n>stop&&n>i;if(n===i)b.setAttribute('aria-current','step');return el('li',{className:n<i?'ok':n===i?'on':''},b)}));
- $('rail').querySelector('i').style.transform=`scaleX(${f.task?(i+1)/l.length:.1})`;
  $('start').textContent=now==='settings'&&onward?onward.text:now!=='form'||at===CHECK?'Start':editing?'Done':i&&i===l.length-1?'Scan my article':'Next';$('prev').hidden=now!=='form'||(i<1&&trail.length<2);
- if(at===CHECK)$('review').replaceChildren(...GROUPS.filter(g=>g[1].some(shown)).map(([t,fs])=>{const b=btn('Change',()=>goTo(t,true),'fmt');b.setAttribute('aria-label','Change '+t);
+ if(at===CHECK)$('review').replaceChildren(...asks().map(([t,fs])=>{const b=btn('Change',()=>goTo(t,true),'fmt');b.setAttribute('aria-label','Change '+t);
   // The task leads the page. Answers left empty share one line, so the real ones stand out.
   const first=t===GROUPS[0][0],l=fs.filter(shown).map(x=>[x,...answer(x)]),empty=l.filter(x=>x[1]==='Nothing added').map(([x])=>SHORT[x.id]||x.ask),given=l.filter(x=>x[1]!=='Nothing added');
   return el('div',{className:first?'part lead':'part'},el('span',{className:'ic'},icon(first?f.task:t)),el('h3',{textContent:first?f.task:named(t)}),b,
    !first&&given.length?el('dl',{},...given.map(([x,v,n])=>el('div',{className:v.length>60||v.includes('\n')?'long':''},el('dt',{textContent:SHORT[x.id]||x.ask}),el('dd',{},v,n?el('small',{textContent:n}):null)))):null,
    first?el('p',{className:'soft',textContent:fs[0].o.find(o=>o[0]===f.task)?.[1]||''}):empty.length?el('p',{className:'soft',textContent:'Left empty: '+empty.join(', ')}):null)}))};
-const fill=()=>{for(const x of FIELDS){if(x.parts)$('parts').replaceChildren(...partsBox());else if(x.o)for(const r of document.getElementsByName(x.id))r.checked=r.value===f[x.id];else $(x.id).value=f[x.id]||''}show()};
+const fill=()=>{for(const x of FIELDS){if(x.parts)$('parts').replaceChildren(...partsBox());else if(x.boxes)kwRead();else if(x.o)for(const r of document.getElementsByName(x.id))r.checked=r.value===f[x.id];else $(x.id).value=f[x.id]||''}show()};
+// ---------- keyword boxes: a card for each article, a box for each keyword. Kept in f as mains (several articles) or keyword and more (one)
+let kws=[],kwKey='';const KW_MAX=10,kwCut=v=>v.split(/[,;\n\t]+/).map(clean).filter(Boolean),kwState=()=>`${kwCount()}|${f.task}|${f.count}`,kwCount=()=>ownBatch(f)?+f.articles:1;
+const kwFrom=()=>ownBatch(f)?Array.from({length:+f.articles},(_,i)=>(String(f.mains||'').split('\n')[i]||'').split(/[,;]/).map(clean)):[[clean(f.keyword),...kwCut(String(f.more||''))]];
+const kwRead=()=>{kws=kwFrom();kwKey=''},kwBad=()=>{const seen=new Set(),l=[...$('mains').querySelectorAll('[id$="-0"]')];return l.find(b=>{const k=sig(b.value.toLowerCase());return!k||seen.has(k)||!seen.add(k)})||l[0]};
+const kwSave=()=>{const all=kws.slice(0,kwCount()).map(l=>l.map(v=>kwCut(v).join(' ')));f={...f,mains:all.map(l=>l.join(', ')).join('\n'),keyword:all[0][0],more:all[0].slice(1).filter(Boolean).join('\n')}};
+const kwEdit=()=>{dirty=true;kwSave();unfail('mains');show();say('');keep()};
+function kwDraw(focus){
+ while(kws.length<kwCount())kws.push(['']);kwKey=kwState();kwSave();const n=kwCount(),want=+val1('count');
+ $('mains').replaceChildren(...kws.slice(0,n).map((list,a)=>{
+  const tell=el('small'),count=()=>{const have=list.filter(v=>clean(v)).length;tell.textContent=f.task===DRAFT?'Leave empty to use the one found in your article':have&&have<want?`${have} of ${want}. The app finds the other ${want-have}.`:have?many(have,'keyword'):''};count();
+  // A pasted list is split, so each keyword still gets its own box
+  const split=(k,v)=>{const l=kwCut(v);if(l.length<2)return false;list.splice(k,1,...l);const over=list.length>KW_MAX;list.length=Math.min(list.length,KW_MAX);kwDraw(`kw-${a}-${Math.min(k+l.length,KW_MAX)-1}`);kwEdit();if(over)say(`${KW_MAX} keywords at most for one article.`);return true};
+  return el('div',{className:'kwbox'},el('div',{className:'top'},el('h3',{textContent:n>1?`Article ${a+1}`:'This article'}),tell),
+   ...list.map((v,k)=>{const id=`kw-${a}-${k}`,box=el('input',{type:'text',id,value:v,autocomplete:'off',placeholder:k?'A related keyword':'what is market structure',oninput:e=>{e.stopPropagation();list[k]=box.value;count();kwEdit()},onchange:()=>split(k,box.value),onpaste:e=>{const t=e.clipboardData?.getData('text/plain')||'';if(!clean(box.value)&&split(k,t))e.preventDefault()}});
+    const lab=el('label',{htmlFor:id,textContent:k?`Keyword ${k+1}`:'Main'});let del=null;if(k){del=ibtn('close','',()=>{list.splice(k,1);kwDraw(`kw-${a}-${k-1}`);kwEdit()},'quiet');del.title='Remove';del.setAttribute('aria-label',`Remove keyword ${k+1}`)}return el('div',{className:'kwline'},lab,box,del)}),
+   list.length<KW_MAX?ibtn('plus','Add keyword',()=>{list.push('');kwDraw(`kw-${a}-${list.length-1}`);kwEdit()},'quiet'):null)}));
+ if(focus)$(focus)?.focus()}
 const say=t=>{$('msg').textContent=t||(now==='form'&&!$('start').disabled?left():'');bar()};
 const bar=()=>{document.querySelector('footer').hidden=!$('msg').textContent&&$('start').hidden&&$('stop').hidden};
 const keep=()=>{stash();window.claude?.hot?.snapshot(()=>({f,at,job:job&&job.text?{...job,images:[]}:null}))};
@@ -242,18 +256,31 @@ const step=(name,text='')=>{const l=[...$('steps').children],cur=l.find(x=>x.cla
 const note=t=>{const s=$('steps').querySelector('.on small');if(s)s.textContent=t};
 const STEPS=()=>f.task===IMAGES?['Planning the images','Drawing the images']:f.task===DRAFT?['Reading your article']:f.task===GSC?['Reading your Search Console data','Planning themes and articles','Checking for pages that compete']:[...(research(f)&&f.sheet==='Use my sheet'?['Reading your keyword sheet']:[]),...(research(f)?['Finding keywords']:[]),'Checking your website',...(f.task===FIND?[]:['Choosing a topic',...(several(f)?[]:WRITE_STEPS())])];
 const WRITE_STEPS=()=>[...(+val1('count')>1?['Finding related keywords']:[]),...(off('Research')?[]:['Researching and planning']),'Writing the article',...(off('Editing pass')?[]:['Editing the article']),'Checking and fixing',...(off('Final check')?[]:['Final check']),...(off('Images')?[]:['Planning the images','Drawing the images'])];
-// Several can be ticked. Returns the numbers of the ones left on. A name can be [name, chip text, chip icon, chip look].
-const tick2=(title,lead,names,max)=>new Promise((ok,no)=>{
- ctl.signal.addEventListener('abort',()=>{$('choice').replaceChildren();no({code:'cancelled'})},{once:true});const on=new Set(max?[]:names.map((x,i)=>i)),use=btn('Use these',()=>{$('choice').replaceChildren();ok([...on].sort((a,b)=>a-b))},'main'),count=()=>{if(max){use.disabled=!on.size||on.size>max;use.textContent=on.size>max?`Choose ${max} at most`:`Use ${on.size}`}};count();
- $('choice').replaceChildren(el('div',{className:'card stack'},el('h2',{textContent:title}),el('p',{className:'soft',textContent:lead}),el('div',{className:'opts cards'},...names.map((x,i)=>el('label',{},el('span',{},el('input',{type:'checkbox',checked:!max,onchange:e=>{on[e.target.checked?'add':'delete'](i);count()}}),el('b',{textContent:[x].flat()[0]}),Array.isArray(x)?el('span',{className:'chips',style:'margin-top:8px'},chip(...x.slice(1))):null),el('span',{className:'dot'},icon('ok'))))),el('div',{className:'row'},use)));
+// Several can be ticked. list holds {keyword, checked, pages}. Returns the numbers of the ones left on.
+const tick2=(title,lead,list,max)=>new Promise((ok,no)=>{
+ ctl.signal.addEventListener('abort',()=>{$('choice').replaceChildren();no({code:'cancelled'})},{once:true});
+ const use=btn('',()=>{$('choice').replaceChildren();ok(boxes.flatMap((b,i)=>b.checked?[i]:[]))},'main'),said=el('span',{className:'soft'}),boxes=list.map(k=>{const b=el('input',{type:'checkbox',checked:!max,onchange:()=>count()});b.setAttribute('aria-label',k.keyword);return b});
+ const all=max?null:el('input',{type:'checkbox',onchange:()=>{for(const b of boxes)b.checked=all.checked;count()}});all?.setAttribute('aria-label','Select all');
+ const count=()=>{const n=boxes.filter(b=>b.checked).length;said.textContent=`${n} of ${max||list.length} selected`;if(all){all.checked=n===list.length;all.indeterminate=n>0&&n<list.length}use.disabled=!!max&&(!n||n>max);use.textContent=max&&n>max?`Choose ${max} at most`:n?`Use ${many(n,'keyword')}`:max?'Use keywords':'Carry on without them'};count();
+ $('choice').replaceChildren(el('div',{className:'card stack'},el('h2',{textContent:title}),infoBar(lead),kwTable(list,{boxes,all}),el('div',{className:'row'},use,said)));
  note('Waiting for your choice');$('choice').scrollIntoView({block:'nearest'})});
+const infoBar=(...k)=>el('div',{className:'bar'},icon('warn'),el('div',{},...k));
+// The same table wherever keywords are listed. boxes: a tick box for each row. cols: more columns as [name, cell]. extra: what goes under the keyword. action: the last cell.
+const level=(text,list,tone='')=>el('span',{className:'level '+tone},el('span',{ariaHidden:'true'},...list.map((x,i)=>el('i',{className:i<=list.indexOf(text)?'f':''}))),text);
+const none=()=>el('span',{className:'soft',textContent:'Not estimated'}),svCell=k=>guess.has(k)?level(guess.get(k).sv,SVS):none(),kdCell=k=>{const g=guess.get(k);return g?level(g.kd,KDS,['good','','warn','bad'][KDS.indexOf(g.kd)]):none()};
+const siteChip=k=>!k.checked?chip('Not checked','warn'):k.pages?chip(`${many(k.pages,'page')} already`,'page'):chip('No competing page','ok','good');
+function kwTable(list,{boxes,all,cols=[],extra,action}={}){
+ const td=(node,c='',l)=>{const x=el('td',{className:c},node);if(l)x.dataset.l=l;return x},th=(t,c='')=>el('th',{className:c,scope:'col'},t);
+ return el('div',{className:'frame'},el('table',{className:'kwt'+(boxes?' pickable':'')},
+  el('thead',{},el('tr',{},boxes?th(all||'','tickcell'):null,th('Keyword'),...cols.map(c=>th(c[0],'fix')),th('Your website','fix'),th('Est. SV','fix'),th('Est. KD','fix'),action?th('','fix'):null)),
+  el('tbody',{},...list.map((k,i)=>{const row=el('tr',{},boxes?td(boxes[i],'tickcell'):null,td(el('div',{},el('b',{textContent:k.keyword}),extra?.(k)),'key'),...cols.map(c=>td(c[1](k)||'','fix')),td(siteChip(k),'fix'),td(svCell(k.keyword),'fix','SV'),td(kdCell(k.keyword),'fix','KD'),action?td(action(k),'fix'):null);if(boxes)row.onclick=e=>{if(e.target!==boxes[i])boxes[i].click()};return row}))))}
 // own: {ask, eg, button, value}. What the user types comes back as text instead of a number
 const ownBox=(own,end)=>{const box=el('input',{type:'text',id:'own',maxLength:200,autocomplete:'off',placeholder:own.eg,value:own.value||''}),send=()=>{const v=clean(box.value);v?end(v):box.focus()};box.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send()}};return el('div',{},el('label',{className:'ask',htmlFor:'own',textContent:own.ask}),box,el('div',{className:'row',style:'margin-top:10px'},btn(own.button,send,'main')))};
 const choose=(title,options,extra,lead,own)=>new Promise((ok,no)=>{
  const end=v=>{$('choice').replaceChildren();ok(v)};
  ctl.signal.addEventListener('abort',()=>{$('choice').replaceChildren();no({code:'cancelled'})},{once:true});
  const pack=(...k)=>el('div',{className:'card stack'},...k);
- $('choice').replaceChildren(pack(el('h2',{textContent:title}),...(lead?[el('div',{className:'soft'},lead)]:[]),...options.map((o,i)=>{const b=btn('',()=>end(i),'pick');b.append(el('span',{},o[0],el('small',{textContent:o[1]||''})),icon('go'));return b}),...(extra?[el('div',{className:'row'},ibtn('redo',extra,()=>end(-1)))]:[]),...(own?[ownBox(own,end)]:[])));
+ $('choice').replaceChildren(pack(el('h2',{textContent:title}),...(lead?[infoBar(lead)]:[]),el('div',{className:'picks'},...options.map((o,i)=>{const b=btn('',()=>end(i),'pick');b.append(el('span',{},o[0],el('small',{},o[1]||'')),icon('go'));return b})),...(extra?[el('div',{className:'row'},ibtn('redo',extra,()=>end(-1)))]:[]),...(own?[ownBox(own,end)]:[])));
  note('Waiting for your choice');$('choice').scrollIntoView({block:'nearest'});enter($('choice').querySelectorAll('.pick'))});
 
 // ---------- asking Claude
@@ -279,7 +306,7 @@ Best first. Reply with only JSON: {"keywords":["lower case"]}`,true);
   for(const k of found)intents.set(k,`${t.topic.title}: ${t.topic.angle}`);note('Checking them on your website');await Promise.all([checkSite(found),estimate([aim.keyword,...found])]);
   const taken=found.filter(k=>siteSeen.get(k)?.pages.length);let fine=found.filter(k=>!taken.includes(k)).sort((a,b)=>!!siteSeen.get(b)?.checked-!!siteSeen.get(a)?.checked).slice(0,need);
   const clear=k=>!!siteSeen.get(k)?.checked,unsure=fine.filter(k=>!clear(k)).length,safe=unsure?`${fine.length-unsure} of ${fine.length} checked for keyword cannibalisation`:'Checked for keyword cannibalisation: no competing page found';
-  if(fine.length&&f.mode==='Let me pick')fine=(await tick2('Which keywords should this article also target?',`${unsure?`${safe}. The rest could not be checked on your website.`:`${safe} on your website for any of these.`}${taken.length?` Left out because you already have a page: ${taken.join(', ')}.`:''} Untick any you do not want. ${NOTE}`,fine.map(k=>[k,[clear(k)?'No competing page':'Not checked',estOf(k)].filter(Boolean).join(' · '),...(clear(k)?['ok','good']:['warn'])]))).map(i=>fine[i]);
+  if(fine.length&&f.mode==='Let me pick')fine=(await tick2('Which keywords should this article also target?',`${unsure?`${safe}. The rest could not be checked on your website.`:`${safe} on your website for any of these.`}${taken.length?` Left out because you already have a page: ${taken.join(', ')}.`:''} ${NOTE}`,fine.map(k=>({keyword:k,checked:clear(k),pages:0})))).map(i=>fine[i]);
   aim.list.push(...fine);t.unseen=[...(t.unseen||[]),...fine.filter(k=>!siteSeen.get(k)?.checked)];t.taken=taken;t.short=fine.length<need&&f.mode!=='Let me pick'?need-fine.length:0;note(fine.length?`${fine.join(', ')}. ${safe}`:'No more that fit this article')}
  catch(e){if(FATAL.includes(e?.code))throw e;t.short=need;note('Could not be done, so the article is written without them')}}
 // What the business is, read from its own website. It goes into every prompt, so keywords, topics and articles stay in its industry.
@@ -293,7 +320,7 @@ Reply with only JSON: {"brand":"","industry":"the specific industry, such as CFD
 const bizBrief=()=>{const b=biz();return b?`\n\nThe business, read from its own website: ${b.brand||host(f.website)}. Industry: ${b.industry}. Offers: ${b.offers||'not confirmed'}. Customers: ${b.customers||'not confirmed'}.${b.subjects.length?` They want to learn about: ${b.subjects.join(', ')}.`:''}
 Read every keyword in the sense it has in that industry, and keep every keyword, topic, heading and example useful to those customers. Ignore other meanings of the same words, even in searches the user pasted, unless the user's instructions ask for them.`:''};
 const offNote=()=>{const no=['FAQ','Metadata'].filter(off);return no.length?`\n\nThe user left out: ${no.join(' and ')}. Write none and never report it as missing. This replaces every rule that asks for it, unless the task itself is the user asking for it.`:''};
-const brief=()=>'The user\'s choices:\n'+FIELDS.filter(x=>(shown(x)||(x.id==='notes'&&f.notes))&&!['article','sheetLink','gsc','more','count','articles','mains','skip',...PICS].includes(x.id)).map(x=>`- ${x.ask} ${val1(x.id)||'(empty)'}`).join('\n')+offNote()+bizBrief()+lane();
+const brief=()=>'The user\'s choices:\n'+FIELDS.filter(x=>(shown(x)||(x.id==='notes'&&f.notes))&&!['article','sheetLink','gsc','count','articles','mains','skip',...PICS].includes(x.id)).map(x=>`- ${x.ask} ${val1(x.id)||'(empty)'}`).join('\n')+offNote()+bizBrief()+lane();
 // The website's own WordPress categories, if rules/categories.md lists them.
 const catLines=()=>{const h=host(f.website);for(const part of h?(rules.categories||'').split(/^## /m).slice(1):[]){const[name,...l]=part.split('\n');if(h===clean(name)||h.endsWith('.'+clean(name)))return l.filter(x=>/^\s*- /.test(x)).map(x=>x.replace(/^\s*- /,'').trim())}return[]};
 const siteCats=()=>catLines().map(x=>x.replace(/\s*\(always\)$/,''));
@@ -487,9 +514,10 @@ function keywordView(r,sheet){
  const pagesOf=k=>k.urls?.length?el('ul',{className:'pages'},...k.urls.map(u=>el('li',{},/^https?:/i.test(u)?out(u,path(u)):u))):null;
  const bag=basket(l=>withParts('Write these',()=>launch(l)));
  const saveBtn=r.unsaved.length?ibtn('ok','Save to my sheet',()=>go(async()=>{const s=await openSheet();if(!s)return keywordView(r,sheet);const had=new Set([...s.words].map(sig));const fresh=r.unsaved.filter(k=>!had.has(sig(k.keyword))),dup=r.unsaved.length-fresh.length;sheet=s;if(fresh.length)await store(r,s,fresh);else{r.saved='';r.unsaved=[]}if(dup)r.saved+=` ${dup} already in your sheet.`;r.saved=r.saved.trim();keywordView(r,s)},['Reading your keyword sheet']),'main'):null;
- $('result').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'Keywords'}),el('p',{className:'hint',textContent:r.saved}),el('p',{className:'soft hint',textContent:'Press Write this for one article, or tick Select on up to 5 to write them together. '}),el('p',{className:'soft hint',textContent:NOTE}),
-   el('div',{className:'tools',style:'margin:20px 0 0'},bag.button,saveBtn,copyBtn('Copy for Ahrefs or Semrush',()=>r.list.map(k=>k.keyword).join(',')),ibtn('redo','Find 10 more',()=>go(async()=>{const n=await findKeywords(sheet,[...r.list,...r.skipped].map(k=>k.keyword));keywordView({...n,list:[...r.list,...n.list],skipped:[...r.skipped,...n.skipped],unsaved:[...r.unsaved,...n.unsaved]},sheet)},['Finding keywords','Checking your website'])))),
-  el('section',{className:'card'},...r.list.map(k=>el('div',{className:'kw'},el('div',{},el('b',{textContent:k.keyword}),k.why?el('div',{className:'soft',textContent:k.why}):null,k.angle?el('div',{className:'soft',textContent:'New angle: '+k.angle}):null,el('div',{className:'chips'},...estChips(k.keyword),k.intent?chip(k.intent):null,k.checked?chip(k.pages?`${many(k.pages,'page')} already`:'No page found',k.pages?'page':'ok',k.pages?'':'good'):chip('Website not checked','warn')),pagesOf(k),el('div',{className:'soft hint'},out(googleCheck(k.keyword),'See the site: search on Google'))),adder(bag,{keyword:k.keyword,more:[]},()=>withParts('Write this',()=>{f={...f,task:OWN,articles:'1',keyword:k.keyword,more:'',asked:'',mode:f.mode||'Let me pick'};fill();start()}))))),
+ $('result').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'Keywords'}),el('p',{className:'hint',textContent:r.saved}),el('p',{className:'hint',textContent:'Press Write this for one article, or tick Select on up to 5 to write them together.'}),
+   el('div',{className:'tools',style:'margin:16px 0'},bag.button,saveBtn,copyBtn('Copy for Ahrefs or Semrush',()=>r.list.map(k=>k.keyword).join(',')),ibtn('redo','Find 10 more',()=>go(async()=>{const n=await findKeywords(sheet,[...r.list,...r.skipped].map(k=>k.keyword));keywordView({...n,list:[...r.list,...n.list],skipped:[...r.skipped,...n.skipped],unsaved:[...r.unsaved,...n.unsaved]},sheet)},['Finding keywords','Checking your website']))),infoBar(NOTE)),
+  kwTable(r.list,{cols:[['Intent',k=>k.intent]],extra:k=>el('div',{className:'soft'},k.why?el('div',{textContent:k.why}):null,k.angle?el('div',{textContent:'New angle: '+k.angle}):null,pagesOf(k),out(googleCheck(k.keyword),'See the site: search on Google')),
+   action:k=>adder(bag,{keyword:k.keyword,more:[]},()=>withParts('Write this',()=>{f={...f,task:OWN,articles:'1',keyword:k.keyword,more:'',asked:'',mode:f.mode||'Let me pick'};fill();start()}))}),
   ...(r.skipped.length?[el('section',{className:'card'},el('h2',{textContent:'Skipped, already covered on your website'}),...r.skipped.map(k=>el('div',{className:'kw'},el('div',{},el('b',{textContent:k.keyword}),pagesOf(k)))))]:[]));view('result');enter($('result').children)}
 
 // ---------- Search Console export: what to write, what to improve, and where pages compete
@@ -571,13 +599,13 @@ function searchView(r){
  const bag=basket(l=>withParts('Write these',()=>{f={...f,type:'Article keyword',product:''};launch(l,true)}));
  const SAY={write:['Write new','ok','good','No page with this intent was found on your website.'],improve:['Improve existing page','page','','You already have a page for this intent. A second one would compete with it.'],compete:['Pages may compete','warn','','2 or more of your pages serve this intent. Merge them into the main one and redirect the others, or give each a clearly different intent. Do not write another.'],unsure:['Check first','warn','','The search could not see your website for this, so "no page" cannot be trusted. Use the Google link below. If you find no page, press No page found.']};
  const line=(name,text)=>text?el('div',{},el('span',{className:'soft',textContent:name+': '}),text):null;
- const row=(g,i)=>{const s=SAY[g.verdict],b=g.verdict==='write'?writeIt(g):g.verdict==='improve'?improve(g):g.verdict==='unsure'?el('div',{className:'stack',style:'gap:8px'},again(g),btn('No page found',()=>{g.verdict='write';g.byHand=true;siteSeen.set(g.keyword,{pages:[],angle:'',checked:true});stash();searchView(r)})):null;return el('div',{className:'kw'},el('div',{className:'stack',style:'gap:6px'},el('b',{textContent:`Blog ${i+1}: ${g.title||g.keyword}`}),line('Content intent',[g.type,g.intent].filter(Boolean).join(': ')),line('Main keyword',g.keyword),line('Other target keywords',g.also.slice(0,8).join(', ')+(g.also.length>8?` and ${g.also.length-8} more`:'')),
+ const row=(g,i)=>{const s=SAY[g.verdict],b=g.verdict==='write'?writeIt(g):g.verdict==='improve'?improve(g):g.verdict==='unsure'?el('div',{className:'stack',style:'gap:8px;justify-items:end'},again(g),btn('No page found',()=>{g.verdict='write';g.byHand=true;siteSeen.set(g.keyword,{pages:[],angle:'',checked:true});stash();searchView(r)})):null;return el('div',{className:'kw'},el('div',{className:'stack',style:'gap:6px'},el('b',{textContent:`Blog ${i+1}: ${g.title||g.keyword}`}),line('Content intent',[g.type,g.intent].filter(Boolean).join(': ')),line('Main keyword',g.keyword),line('Other target keywords',g.also.slice(0,8).join(', ')+(g.also.length>8?` and ${g.also.length-8} more`:'')),
    el('div',{className:'chips',style:'margin-top:4px'},chip(s[0],s[1],s[2]),...estChips(g.keyword),chip(`${n(g.impressions)} impressions`),chip(`${n(g.clicks)} clicks`),g.position?chip(`Position ${g.position.toFixed(1)}`):null,done.includes(g.keyword)?chip('Written','ok','good'):null),el('div',{className:'soft',textContent:g.byHand?'You checked this yourself and found no page.':s[3]}),
    g.pages.length?el('ul',{className:'pages',style:'margin:0'},...g.pages.map((u,i)=>el('li',{},g.verdict==='compete'&&g.known?(i?'Competes: ':'Keep as the main page: '):'',link(u)))):null,g.verdict==='write'&&g.ranks.length?el('div',{className:'soft'},'Ranks now, so link from it to the new article: ',link(g.ranks[0].url)):null,el('div',{className:'soft'},link(googleCheck(g.keyword),'See the site: search on Google'))),b)};
  const themes=[...new Set(r.items.map(g=>sig(g.theme)))].map(k=>r.items.filter(g=>sig(g.theme)===k));
  const writeIt=g=>done.includes(g.keyword)?null:adder(bag,{keyword:g.keyword,more:g.also,focus:focus(g)},()=>withParts('Write this',()=>{f={...f,task:OWN,articles:'1',type:'Article keyword',product:'',more:'',keyword:g.keyword,asked:asked(g),focus:focus(g),mode:f.mode||'Let me pick'};fill();start()}));
  const again=g=>btn('Check again',()=>go(async()=>{siteSeen.delete(g.keyword);r.items.splice(r.items.indexOf(g),1);const rest=r.todo;r.todo=[g];try{await moreSearches(r)}catch(e){if(!r.items.includes(g))r.items.push(g);throw e}finally{r.todo=rest}searchView(r)},['Checking for pages that compete']));
- const improve=g=>btn('Improve this page',()=>{f={...f,task:DRAFT,keyword:g.keyword,asked:asked(g),focus:focus(g),more:'',article:'',notes:''};at='Your links';editing=false;fill();view('form');say('Open the page, copy the whole article and paste it here.')});
+ const improve=g=>btn('Improve this page',()=>{f={...f,task:DRAFT,keyword:g.keyword,asked:asked(g),focus:focus(g),more:'',article:'',notes:''};at='Setup';editing=false;fill();view('form');say('Open the page, copy the whole article and paste it here.')});
  $('result').replaceChildren(...[el('section',{className:'hero'},el('h2',{className:'title',textContent:'What to do with your rankings'}),el('p',{className:'hint',textContent:'Each blog has its own intent and its own keywords. New ones are only suggested where your website has no page for that intent. Tick Select on up to 5 to write them together.'}),el('p',{className:'soft hint',textContent:NOTE}),
    el('p',{className:'soft hint',textContent:(r.pairs?'Your data shows which page ranks for each search, so competing pages were found in it and on your website.':'This export does not say which page ranks for which search, so pages were found by searching your website'+(knownPages().length?` and in the ${knownPages().length.toLocaleString()} pages your export lists`:'')+'. Hidden or unindexed pages can be missed.')+(r.loose?' The searches could not be planned into themes, so check the list for repeats.':'')}),
    el('div',{className:'tools',style:'margin:20px 0 0'},bag.button,!r.todo.length?null:ibtn('redo',`Check ${Math.min(PER,r.todo.length)} more`,()=>go(async()=>{const back=[...r.todo];try{await moreSearches(r)}catch(e){r.todo=back;throw e}searchView(r)},['Checking for pages that compete'])))),
@@ -1100,7 +1128,7 @@ function resultView(j){
  if(j.changed&&!(a.meta&&/^sec/.test(j.changed.part||'')))out.push(changedCard(j));
  if(tabs.length)out.push(tabsView(tabs));
  const act=[],more=[];
- if(a.meta||j.images.length){const box=el('textarea',{rows:2,id:'change',placeholder:a.meta?'Make the introduction shorter, shorten the meta description, or give image 2 as PNG':'Give image 2 as PNG'}),lab=el('label',{className:'ask',htmlFor:'change',textContent:'Ask for a change to anything, or press Edit beside one part above'});
+ if(a.meta||j.images.length){const box=el('textarea',{rows:2,id:'change',placeholder:a.meta?'Make the introduction shorter, shorten the meta description, or give image 2 as PNG':'Give image 2 as PNG'}),lab=el('label',{className:'ask',htmlFor:'change',textContent:'Ask for a change to anything, or press Edit beside any part'});
   act.push(el('div',{},lab,box,el('div',{className:'row',style:'margin-top:10px'},btn('Apply change',()=>{const w=clean(box.value);if(!w){say('Type what should change first.');return box.focus()}go(()=>applyChange(j,w))},'main'))))}
  if(a.meta){
   if(j.t)more.push(btn('Choose another topic',()=>go(async()=>{const t=await findTopic(j.keyword,[j.t.topic.title]);const n=await write(j.keyword,t);n.found=j.found;await finish(n)})))}
@@ -1194,7 +1222,7 @@ async function apart(items){
 // Start to finish: the best keywords from the list, one for each different intent
 async function pickSeveral(r,sheet){
  const want=+f.articles,free=()=>[...r.list].sort((a,b)=>(b.checked&&!b.pages)-(a.checked&&!a.pages)),item=k=>({keyword:k.keyword,more:[]});step('Choosing the keywords');
- if(f.mode==='Let me pick'){const l=free(),on=await tick2(`Pick up to ${want} keywords`,`Each one gets its own article. ${NOTE}`,l.map(k=>k.keyword+(k.checked?k.pages?` (${many(k.pages,'page')} already)`:'':' (website not checked)')+(estOf(k.keyword)&&` · ${estOf(k.keyword)}`)),want);return apart(on.map(i=>item(l[i])))}
+ if(f.mode==='Let me pick'){const l=free(),on=await tick2(`Pick up to ${want} keywords`,`Each one gets its own article. ${NOTE}`,l,want);return apart(on.map(i=>item(l[i])))}
  let l=free(),a=await alike(l.map(k=>k.keyword));
  if(a.groups.length<want){const m=await findKeywords(sheet,[...r.list,...r.skipped].map(k=>k.keyword)).catch(e=>{if(e.code==='nokeywords')return null;throw e});if(m){r.list.push(...m.list);r.skipped.push(...m.skipped);r.unsaved.push(...m.unsaved);r.saved=m.saved;step('Choosing the keywords');l=free();a=await alike(l.map(k=>k.keyword))}}
  return a.groups.slice(0,want).map(g=>({...item(l[g[0]]),unsure:!a.sure}))}
@@ -1228,7 +1256,7 @@ function batchView(b){
  view('result');enter($('result').children);stash()}
 // Lets the user collect several keywords from a list, then write them together
 const basket=run=>{const items=[],button=btn('',()=>run([...items]),'main'),draw=()=>{button.hidden=!items.length;button.textContent=`Write ${many(items.length,'article')}`};draw();return{items,button,draw}};
-const adder=(bag,item,write1)=>{const box=el('input',{type:'checkbox',onchange:()=>{const at=bag.items.indexOf(item);if(at<0&&bag.items.length>=5){box.checked=false;return say('5 articles at most in one go.')}at<0?bag.items.push(item):bag.items.splice(at,1);bag.draw();say('')}});box.setAttribute('aria-label',`Select ${item.keyword} to write together with others`);return el('div',{className:'stack',style:'gap:4px;justify-items:center'},btn('Write this',write1),el('label',{className:'tick'},box,'Select'))};
+const adder=(bag,item,write1)=>{const box=el('input',{type:'checkbox',onchange:()=>{const at=bag.items.indexOf(item);if(at<0&&bag.items.length>=5){box.checked=false;return say('5 articles at most in one go.')}at<0?bag.items.push(item):bag.items.splice(at,1);bag.draw();say('')}});box.setAttribute('aria-label',`Select ${item.keyword} to write together with others`);return el('div',{className:'row',style:'flex-wrap:nowrap'},btn('Write this',write1),el('label',{className:'tick'},box,'Select'))};
 
 // ---------- fix an article
 const EMBED='iframe,video,audio,object,embed,script,img[src^="data:"]',BLOCKS='p,h1,h2,h3,h4,h5,h6,ul,ol,table,blockquote,figure,div,section,article,pre';
@@ -1406,7 +1434,7 @@ async function start(){
   if(several(f))return newBatch(await pickSeveral(r,sheet),r.saved);
   while(!t){
    let i=Math.max(0,r.list.findIndex(k=>k.checked&&k.pages===0));
-   if(f.mode==='Let me pick'){step('Choosing a keyword');i=await choose('Pick a keyword',r.list.map(k=>[k.keyword,[estOf(k.keyword),k.intent,!k.checked?'website not checked':k.pages?`${many(k.pages,'page')} already`:'no page found on your website',k.why].filter(Boolean).join(' · ')]),'Find 10 more',NOTE);
+   if(f.mode==='Let me pick'){step('Choosing a keyword');i=await choose('Pick a keyword',r.list.map(k=>[k.keyword,el('span',{},k.why||'',el('span',{className:'bits'},siteChip(k),el('span',{},'SV ',svCell(k.keyword)),el('span',{},'KD ',kdCell(k.keyword)),k.intent||''))]),'Find 10 more',NOTE);
     if(i<0){const m=await findKeywords(sheet,[...r.list,...r.skipped].map(k=>k.keyword));r.list=[...m.list,...r.list];r.skipped.push(...m.skipped);r.unsaved.push(...m.unsaved);r.saved=m.saved;continue}}
    keyword=r.list[i].keyword;note('Chosen: '+keyword);aimAt(keyword);t=await findTopic(keyword,[],f.mode==='Let me pick')}
   t.found=r?.saved||'';const j=await write(keyword,t);j.found=t.found;await finish(j)},STEPS())}
@@ -1417,7 +1445,7 @@ $('b-past').onclick=async()=>{if(ctl&&!ctl.signal.aborted)return say('Stop the c
  const page=(...k)=>{$('past').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'Past articles'})),el('section',{className:'card stack'},...k));screen('past',()=>$('b-past').onclick());view('past')};page(el('p',{className:'soft',textContent:'Loading...'}));
  try{const s=await db.collection('articles').orderBy('at','desc').limit(50).get();
   if(!s.docs.length)return page(el('div',{className:'empty'},icon('page'),el('b',{textContent:'No articles yet'}),el('p',{className:'soft',textContent:'Finished articles are kept here.'}),btn('New article',()=>$('b-new').click())));
-  page(...s.docs.map(d=>{const v=d.data();const b=btn('',()=>resultView({...JSON.parse(JSON.stringify(v)),id:d.id,images:[]}),'pick');b.append(el('span',{},v.text.title,el('small',{textContent:`${v.keyword} · ${new Date(v.at).toLocaleDateString()}`})),icon('go'));return b}),el('p',{className:'soft',textContent:'Images are not kept. Download them before you leave.'}))}
+  page(el('div',{className:'picks'},...s.docs.map(d=>{const v=d.data();const b=btn('',()=>resultView({...JSON.parse(JSON.stringify(v)),id:d.id,images:[]}),'pick');b.append(el('span',{},v.text.title,el('small',{textContent:`${v.keyword} · ${new Date(v.at).toLocaleDateString()}`})),icon('go'));return b})),el('p',{className:'soft',textContent:'Images are not kept. Download them before you leave.'}))}
  catch{page(el('p',{textContent:'Past articles could not be loaded.'}))}};
 
 // ---------- image settings screen

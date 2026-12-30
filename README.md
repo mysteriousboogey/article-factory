@@ -86,7 +86,7 @@ The search runs through Claude, not Google itself, so confirm important ones wit
 
 ## Several articles in one go
 
-Choose 1 to 5 under **How many articles?** The app picks a keyword with a different intent for each, or you add one line for each article. In a keyword list or Search Console plan, tick **Select** on the ones you want, then press **Write articles**.
+Choose 1 to 5 under **How many articles?** The app picks a keyword with a different intent for each, or you type them yourself: each article has its own card, with one box for each keyword and an **Add keyword** button. A pasted list is split into boxes. In a keyword list or Search Console plan, tick **Select** on the ones you want, then press **Write articles**.
 
 Every article is planned first, so any questions come at the start. Then they are written one after the other, and each is told which keywords belong to the others. If two would compete, the app asks whether to combine them. If one fails, the rest carry on. If you stop, it carries on from the last finished step.
 
@@ -94,7 +94,7 @@ More articles take longer and use more of your Claude limit.
 
 ## More than one keyword for an article
 
-Choose how many keywords one article should target: 1, 3, 5 or 10. The app researches the extra ones. It keeps only those with the same intent that your website has no page about. With **Let me pick**, you can untick any before it writes. If you already have them, add them under **Other keywords for the same topic**.
+Choose how many keywords one article should target: 1, 3, 5 or 10. The app researches the extra ones. It keeps only those with the same intent that your website has no page about. With **Let me pick**, a table shows each one with its website check, SV and KD, and you can untick any before it writes. If you already have them, press **Add keyword** and type each one in its own box. The app finds the rest.
 
 ## Choose what to include
 
@@ -165,4 +165,4 @@ The skill comes with no website, sheet link or account details, and never carrie
 
 ## Third-party code
 
-`app/purify.min.js` is DOMPurify (Apache 2.0 or MPL 2.0) and `app/motion.min.js` is Motion (MIT). Their notices are in the files.
+`app/purify.min.js` is DOMPurify (Apache 2.0 or MPL 2.0) and `app/motion.min.js` is Motion (MIT). Their notices are in the files. `app/selawik-400.woff2` and `app/selawik-600.woff2` are Selawik, Microsoft's open font (SIL Open Font License 1.1, in `app/selawik-LICENSE.txt`).
