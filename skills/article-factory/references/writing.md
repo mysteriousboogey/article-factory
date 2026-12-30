@@ -26,6 +26,7 @@ Use the website's own style if the user has given one. Otherwise:
 | The reader | "You" |
 | H2 | Title Case: "Which Shoe Suits Your Running Style?" Keep short words such as a, of, for, to, and, in lower case unless first or last |
 | H3 | Sentence case: "How to check the fit" |
+| Numbers | Digits for every count from 2 up, headings and metadata included: "3 styles", never "three styles". Do not mix the two. Keep "one" as a word unless it is a measurement. If a digit reads badly, reword the sentence, such as "both" for "the two" |
 | Tone | A knowledgeable colleague explaining something in person. Warm and plain, never chatty, never salesy |
 
 "We" speaks for the company only. Never use it to claim tests, results, clients or experience that were not confirmed.
@@ -42,6 +43,14 @@ Find what a specialist would know and a quick summary would miss. Collect:
 - **What other articles leave out.** This is often the best reason to read ours.
 - **Material for one example** that can run through the article.
 
+### What people search
+
+Collect 5 to 10 real questions and phrases people search about the keyword. They become the H2s and FAQ, which gives the article a better chance in "People also ask" and AI Overviews.
+
+- Start with any the user pasted from Google. Then search the keyword on its own and with what, how, why, which and the industry name, and note the questions and wording that come back.
+- Keep only those that mean the same thing as the article. "Market structure" in economics is a different topic from market structure in trading.
+- Note where each one was seen. Never say something is a Google suggestion or a "People also ask" question unless it was seen there or the user pasted it. If none can be found, use natural questions and claim nothing about them.
+
 Use a fact only if a source supports it. If sources disagree, give the range and say what it depends on. If a figure cannot be found, explain what decides it instead of writing "often" or "usually" and moving on. Do not name sources in the article. List the ones behind important figures under **To check**.
 
 ## 2. Plan
@@ -51,7 +60,7 @@ Work this out before writing. Do not show it.
 - **The point:** one sentence the reader should remember. If a section does not support it, cut the section.
 - **The running example:** one person, product or situation that returns in most sections, so each one adds to the last. For a comparison, take the same situation through every option.
 - **The path:** for each section, the question the reader has by then, what it adds that is new, and why the next one follows.
-- **The shape:** sections must not all be built the same way. Choose for each one: explain step by step, walk through the example, compare, correct a mistake, or help the reader decide.
+- **The shape:** sections must not all be built the same way. Choose for each one: explain step by step, walk through the example, compare, correct a mistake, or help the reader decide. Mark the sections that are steps, options or matching points: those get a list.
 - **One home for each idea:** define a term once, where it is first needed. Do not define it again later or in the FAQ.
 
 The running example may use imagined numbers only if it is clearly imagined, such as "Say you run 20 km a week". Get the arithmetic right. Where money, health or safety is involved, show what happens when it goes wrong as well as when it goes right.
@@ -87,7 +96,7 @@ Lead the reader in. Do not open with a dictionary definition or "This article co
 - Mix the lengths. Follow a longer sentence with a short one. Most stay under 20 words.
 - Use everyday words. Explain a technical term in the same sentence, the first time it appears.
 - Say who does what: "Traders mark the high", not "The high is marked".
-- Be exact. "About three setups a day" beats "several", if research supports it.
+- Be exact. "About 3 setups a day" beats "several", if research supports it.
 - Say how sure we are once. "May" is enough, without "could potentially".
 - For a hard idea, use one everyday comparison, then leave it.
 
@@ -102,8 +111,22 @@ The reader should never wonder why they are reading this now.
 ### Headings
 
 - Tell the reader what they will get from the section.
-- Mix the forms. No more than half may be questions, and never repeat one pattern such as "How Do X Use Y?" down the page. Use only the questions people really search.
-- Under a question, answer it early. Do not repeat the heading as the first sentence.
+- Make at least half of the H2s questions, worded the way people search. Mix the openings, such as what, how, which and when, and never repeat one pattern such as "How Do X Use Y?" down the page.
+- Put the keyphrase, a synonym or a related search phrase in at least half of the H2s, where it reads naturally. Never force the exact keyphrase into every one.
+- Under a question, give the direct answer in the first 1 or 2 sentences, so it makes sense on its own. Then explain. Do not repeat the heading as the first sentence.
+
+### Lists
+
+Use a list when the reader would want to scan or follow along: steps in order, options to choose from, criteria, or matching a situation to a choice. Introduce it with a sentence, keep the items alike in form, and give each one a useful detail. A short bold label can open each item. Reasoning and stories stay as paragraphs, and most sections still need some.
+
+**Buried**
+> Road shoes suit pavements, trail shoes grip mud, and racing shoes trade comfort for speed.
+
+**Better**
+> Match the shoe to where you run most:
+> - **Road shoes:** light and smooth, for pavements and treadmills
+> - **Trail shoes:** deeper grip, for mud and loose stones
+> - **Racing shoes:** less cushioning, for race day rather than daily miles
 
 ### Links to our own pages
 
@@ -123,7 +146,7 @@ If an offer has a limit, such as countries whose residents cannot use it, do not
 
 ### Conclusion
 
-Do not retell the article. Help the reader act: match common situations to a first step ("If you mostly run on roads, start with..."), or return to the opening question with what they now know. Keep any risk warning that matters. Give it a heading of its own.
+Do not retell the article. Help the reader act: match common situations to a first step ("If you mostly run on roads, start with..."), as a list when there are 3 or more, or return to the opening question with what they now know. Keep any risk warning that matters. Give it a heading of its own.
 
 ### FAQ
 
@@ -139,6 +162,8 @@ Now read it as a strict editor who did not write it. Weak sections may be rewrit
 - Does the example keep coming back, and does it teach?
 - Do several sections make the same moves in the same order? Change the shape of some.
 - Is anything said twice? Keep the better one.
+- Is any section really a set of steps, options or matching points? Turn it into a list.
+- Would people type these H2s into a search bar? Reword the ones they would not.
 
 **Ask of each paragraph**
 - Would a person say this aloud to a customer?

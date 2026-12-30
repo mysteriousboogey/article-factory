@@ -23,6 +23,18 @@ Run the Article Factory command, or ask Claude to use Article Factory. An app op
 
 Each article is researched, planned, written and then edited in a separate pass, following `references/writing.md`. Then the SEO checks run. If the research or editing cannot be finished, the article is still made and **To check** says so.
 
+## Use Search Console data
+
+Choose **Use my Search Console data** and add the zip from **Performance > Search results > Export > Download CSV**. The app sorts your searches into themes. Each theme can have several blogs, such as "What is X" and "X vs Y", and each blog gets its own content intent, main keyword and other target keywords. No keyword is given to two blogs. When one is written, it is told to leave the other blogs' keywords alone.
+
+It then searches your website for each blog and says what to do:
+
+- **Write a new article:** you show up in Google, but no page with that intent was found
+- **Improve the page you have:** one page already serves that intent, so a second article would compete
+- **Pages that may compete:** 2 or more pages serve it, with a suggested main page if the data shows one
+
+Searches in the top 3 and ones with your brand name are left out. The standard export does not say which page ranks for which search. A table with both a query and a page column, such as one from Looker Studio, finds competing pages more reliably. The check cannot see pages that Google has not indexed. The export stays in that copy of the app until you press **Clear** or replace it.
+
 ## Fix an existing article
 
 Choose **Fix an article** and paste it in. The app reads it, shows what could be better and lists the parts it found, such as the title, headings, examples, links, FAQ and metadata. Tick anything that must stay exactly as it is, then choose:
@@ -31,6 +43,8 @@ Choose **Fix an article** and paste it in. The app reads it, shows what could be
 - **Generate optimized metadata:** writes the metadata and leaves the article alone
 
 Both let you customise the metadata first. After a fix, **Changes** shows the text before and after. 
+
+Paste what you see in Google's search suggestions and "People also ask" into **What people search on Google**, and the ones that fit shape the headings. The same box is there for **Write with my keyword**.
 
 Tick **Update old facts** to have a fix search the web first. It corrects old figures, dates and rules, and fills thin sections. The **Facts** tab lists each one with its source, so you can open it before publishing. An old fact inside a part you kept is left alone and listed under **To check**. Without this option, a fix adds no new facts.
 
@@ -41,15 +55,46 @@ Videos and embeds cannot be read, so add them again in WordPress.
 Articles are written and checked using targets based on Yoast SEO's guidance, including:
 
 - how often the keyphrase appears, and where: introduction, headings, SEO title, meta description and slug
-- meta description length
+- meta description length, 145 to 158 characters by default
+- question H2s, and the keyphrase or a synonym in at least half of the H2s
+- numbers written as digits throughout
 - sentence, paragraph and section length
 - passive voice and transition words
 
 It fixes what it can and lists the counted checks that still fail under **To check**. You don't need Yoast to use the skill. If you do use it, the results won't match its score exactly. This project is not affiliated with or endorsed by Yoast.
 
+## How it checks for competing pages
+
+- **Your website:** each keyword gets its own `site:` search. "No page" counts only if the search showed at least one page from your website. Otherwise it says the website could not be checked. Pages listed in your Search Console export are compared too, and a page counts only if a search or the export really showed it.
+- **Articles written together:** keywords with the same intent are never given to two articles without asking you. Each finished article is then checked for the others' keywords in its title, headings, FAQ questions and metadata, and reworded if needed.
+
+The search runs through Claude, not Google itself, so confirm important ones with the Google link beside each keyword.
+
+## Several articles in one go
+
+Choose 1 to 5 under **How many articles?** The app picks a keyword with a different intent for each, or you add one line for each article. In a keyword list or Search Console plan, press **Add** on the ones you want, then **Write articles**.
+
+Every article is planned first, so any questions come at the start. Then they are written one after the other, and each is told which keywords belong to the others. If two would compete, the app asks whether to combine them. If one fails, the rest carry on. If you stop, it carries on from the last finished step.
+
+More articles take longer and use more of your Claude limit.
+
+## More than one keyword for an article
+
+Choose how many keywords one article should target: 1, 3, 5 or 10. The app researches the extra ones. It keeps only those with the same intent that your website has no page about. With **Let me pick**, you can untick any before it writes. If you already have them, add them under **Other keywords for the same topic**.
+
+## Image settings
+
+The app asks once about your cover overlay, text on the cover, text or labels on the inside images, style, colours, colour codes and sizes. It then uses the same answers for every article, in new copies of the app too. Change them under **Settings > Image settings**, or in the **Images** tab.
+
+When there is text on an image, the app checks that every word is there, inside the frame, large enough and not overlapping. It redraws once if not. Still look at each image before you publish.
+
+## Going back and carrying on
+
+Leaving while an article is being made asks first. **Pick up where you left off** on the first screens opens your last article, keyword list or Search Console plan, or carries on a stopped article from its last finished step. It also works after a reload. **Clear** removes it.
+
 ## Metadata settings
 
-Press **Metadata settings** in the app to change how each field is written: length, website name, keyphrase, instructions, a fixed value, or whether to include it at all. By default the SEO title is 55 to 60 characters with the website's name counted.
+Press **Settings** in the app to change how each field is written: length, website name, keyphrase, instructions, a fixed value, or whether to include it at all. By default the SEO title is 55 to 60 characters with the website's name counted.
 
 Changes save by themselves and carry over to the next run. Reset one field, or press **Reset everything to default**.
 
@@ -63,7 +108,7 @@ Article Factory uses AI, so it won't get everything 100% right. Facts, figures, 
 - **Claude in Chrome:** used in the chat version to estimate search volume from Google Trends.
 - **WordPress categories:** list your website's categories in `skills/article-factory/references/categories.md`, replacing the `example.com` sample. Without a list, Claude uses the closest match from your blog. If you install from the zip, edit the file inside it before uploading.
 
-The skill comes with no website, sheet link or account details, and does not save the ones you enter during setup. It keeps only the keywords already written about, your finished articles, and any metadata settings you change, including a website name if you type one there.
+The skill comes with no website, sheet link or account details, and never carries the ones you enter over to a new copy. Each copy keeps your current work in its own private storage, including the website you entered but not the sheet link, so you can pick it up again. Press **Clear** to remove it. New copies start with only the keywords already written about, your image settings and any metadata settings you change, including a website name if you type one there.
 
 ## Licence
 

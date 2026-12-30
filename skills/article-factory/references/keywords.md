@@ -226,7 +226,8 @@ Do this for every keyword on the final list, before anything is added to the she
 
 1. Search Google for `site:domain "keyword"`, using the main website's domain without https:// or www, for example `site:example.com "running shoes"`. Use the user's own browser if it is connected, otherwise the app's search tool.
 2. Count the pages that are mainly about that keyword, or the same thing in other words: it is in the title, the link or the main heading. A page that only mentions it in passing does not count, and neither does the product page the user gave. Open a page if the result is unclear.
-3. Decide by the count:
+3. "None" counts only if the search returned at least one page from the website for something. If it returned only other websites, search for the domain with the keyword, then for the domain alone. If no page from the website ever comes back, the check could not be done. If the user gave a Search Console export, also look through its page list. Count only pages that a search or that list really showed.
+4. Decide by the count:
 
 | Pages already about it | Do this |
 | --- | --- |
@@ -237,6 +238,30 @@ Do this for every keyword on the final list, before anything is added to the she
 **Suggested angle:** read the existing pages first, then suggest one angle they do not cover, in one short line. It could be a different audience, question, level, use, comparison or time frame. It must still match what people searching that keyword want and what the company offers. Never suggest a reworded version of an existing page. If no real new angle is left, skip the keyword.
 
 If Google blocks the search, try the app's search tool once. If that fails too, do not add the unchecked keywords. Show them, say the website check could not be done, and use a box to ask: **Add anyway**, **Try again** or **Skip them**.
+
+## Search Console data
+
+When the user gives a Search Console export, find what to write and what to improve without making pages compete:
+
+1. Read the queries with their clicks, impressions and position. Leave out ones with the brand name and ones already in the top 3. Put the most impressions with the fewest clicks first.
+2. Plan themes and articles. A theme is a subject, and each article in it has one content intent, its own main keyword and its own other target keywords. Searches with the same intent share one article, even if the words differ. A different intent, such as explaining, comparing, how to or choosing, gets a separate article. For the theme "running shoes":
+   - **Blog 1, explain:** what are running shoes, why running shoes matter
+   - **Blog 2, compare:** running shoes vs trainers, are running shoes better than trainers
+
+   Every keyword belongs to one article only. An article never targets another one's keywords in its title, headings, FAQ or metadata.
+3. For each article, search the website as in **Check the company's website for duplicates**. If the export has both query and page columns, also count every page with 20% or more of the impressions.
+4. Decide by the count. A page on the same theme with a different intent does not count. This replaces the table in that section, and a new angle never makes a second page acceptable:
+
+| Pages with the same intent | Do this |
+| --- | --- |
+| None | Write a new article |
+| 1 | Improve that page with **Fix an existing article**. Never write a second one |
+| 2 or more | They may compete. Name the page with the most clicks as the main one if the data shows it, and suggest merging and redirecting the others. Write nothing new |
+| Could not be checked | Say so and suggest nothing |
+
+Show the result by theme, with each article's working title, content intent, main keyword, other target keywords and what to do.
+
+The standard export lists queries and pages in separate tables. Never guess which page ranks for which query from it.
 
 ## Add them to Keyword Ideas
 

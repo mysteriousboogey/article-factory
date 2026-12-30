@@ -50,7 +50,7 @@ The command opens the Article Factory app, and the whole run happens there: setu
 
 Always create a **new** artifact, because a new one opens beside the chat by itself and an old one does not. Never update or link to an old copy instead.
 
-1. **Keywords already written about, and metadata settings:** if the user already has an artifact titled "Article Factory", read the document `app/settings` in the newest one's database (in Claude, `list_artifacts`, then `db_get`) and write only its `done` list and its `meta` object, if it has one, to a file called `settings.json`, as `{"done": [...], "meta": {...}}`. Copy `meta` exactly: it holds the metadata settings the user changed in the app. Never carry over a website, link or any other setup answer. If there is neither or they cannot be read, leave this file out. Never let this step hold up the next one.
+1. **Keywords already written about, metadata settings and image settings:** if the user already has an artifact titled "Article Factory", read the document `app/settings` in the newest one's database, or the next newest that has it, trying 5 at most (in Claude, `list_artifacts`, then `db_get`) and write only its `done` list and its `meta` and `images` objects, if it has them, to a file called `settings.json`, as `{"done": [...], "meta": {...}, "images": {...}}`. Copy `meta` and `images` exactly: they hold the metadata and image settings the user chose in the app. Never read or copy `app/work`, which is unfinished work that stays in its own copy. Never carry over a website, link or any other setup answer. If there is neither or they cannot be read, leave this file out. Never let this step hold up the next one.
 2. **Create it** from these files as they are, never rewritten or redesigned, private, with the title "Article Factory" and the icon "pencil":
 
 | Serve as | File |
@@ -88,6 +88,20 @@ Without the app, the first thing the user sees is Box 1. No introduction or rese
 "How should it run?"
 - Straight through: the best keyword and topic are picked for you
 - Let me pick: you choose the keyword and the topic
+
+For **Start to finish** and **Write with my keyword**, then show **Box 1b**
+
+"How many articles?"
+- 1
+- 2
+- 3
+- 5
+
+"How many keywords should one article target?"
+- 1
+- 3
+- 5
+- 10
 
 Then:
 - **Start to finish:** carry on with Box 2.
@@ -140,6 +154,12 @@ For "Let me pick", stop only twice: a box with the best 4 keywords at step 2, an
 
 If something fails, use the best option left, carry on, and mention it in **To check**. Stop only if the website cannot be read at all. The user can interrupt at any time: follow what they say, then carry on from there.
 
+### Several articles
+
+Pick a different keyword for each article. No two may have the same intent, meaning one page would satisfy someone searching either. If two of the user's own keywords do, show a box: "Combine them" or "Keep them separate". For **Write with my keyword**, ask for one line for each article.
+
+Plan every article before writing the first, so all questions come at the start. Then write them one after the other, each with its own images and its own full output. An article never targets another one's keywords in its title, headings, FAQ or metadata. When each is finished, check those places for the others' keywords and reword any that target them. If one fails, carry on with the rest and say so at the end.
+
 ## Final output
 
 Send it all together, in the order it goes into WordPress (in Claude, send the text with `SendUserMessage`, because text before a box can be shortened):
@@ -154,7 +174,7 @@ Send it all together, in the order it goes into WordPress (in Claude, send the t
 
 Every part must be complete. Never leave a placeholder, "[insert]" or a part to be written later. Do not show the full keyword table unless asked.
 
-Never save the website, sheet link or any other setup answer, in memory or anywhere else, and never offer to. The app keeps the metadata settings by itself.
+Never save the website, sheet link or any other setup answer, in memory or anywhere else, and never offer to. The app keeps the metadata and image settings by itself, and unfinished work inside its own copy.
 
 **Last box**, clickable:
 
@@ -169,4 +189,5 @@ Never save the website, sheet link or any other setup answer, in memory or anywh
 ## Shortcuts
 
 - **An existing article to fix, or a pasted draft to check:** follow **Fix an existing article** in `article.md`.
+- **A Search Console export in the chat:** follow **Search Console data** in `keywords.md`.
 - **"/article-factory setup":** do only **First-time setup** in `keywords.md`.

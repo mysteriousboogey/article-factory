@@ -28,6 +28,8 @@ If a needed link is empty or does not work, show the box again. Read the links q
 
 Use it exactly as given. It is the focus keyphrase.
 
+**More than one keyword.** One article can target up to 10 keywords on the same topic. Use the ones the user gives, and research the rest up to the number they asked for. Each must have the same intent as the main keyword and be fully answered by this article. Leave out any that needs an article of its own, or that the website already has a page about. The first keyword stays the focus keyphrase. Answer what each of the others asks in a heading, a paragraph or an FAQ answer, in natural wording. Never list them or repeat them for their own sake. If too few fit, use fewer and say so.
+
 ## 3. Topic box
 
 **Check the website first, every time.** Never suggest a topic before this is done:
@@ -79,9 +81,10 @@ These are the fixed limits. `writing.md` says how to write within them: the voic
 - The title is the H1. Do not repeat it in the article body.
 - The exact keyphrase appears in the first paragraph of the introduction.
 - 6 to 7 H2 sections, including the conclusion but not the FAQ, which is given separately. Short, specific, never repeated, one idea each. H3s where useful.
+- A list wherever a section is steps, options or matching points: `<ol>` for steps in order, `<ul>` for the rest. Never leave 3 or more parallel points buried in a paragraph.
 - Tables only where they help a comparison.
-- FAQ: 3 to 5 unnumbered questions, kept out of the article and given with the metadata. Answer first, about 2 sentences, 3 at most unless accuracy or risk needs more.
-- No bold paragraphs and no bold used as headings.
+- FAQ: 3 to 5 questions without numbering, kept out of the article and given with the metadata. Answer first, about 2 sentences, 3 at most unless accuracy or risk needs more.
+- No bold paragraphs and no bold used as headings. A list item may start with a short bold label.
 
 **Links and CTA**
 - Links are optional, apart from the one for a product page keyword.
@@ -107,7 +110,7 @@ These are the fixed limits. `writing.md` says how to write within them: the voic
 | Focus keyphrase | The chosen keyword |
 | Synonyms | 3 to 5 close variations that also appear in the text |
 | SEO title | Starts with the exact keyphrase and ends with the website's name, as in "Title - Website Name". 55 to 60 characters in total, with the dash and the name counted. 65 maximum. Shorten by dropping detail, never by cutting words off |
-| Meta description | Exact keyphrase, gives a reason to click. Aim for 120 to 135 characters; if that cannot work, 156 maximum |
+| Meta description | Exact keyphrase, plus one synonym or related search phrase where it reads naturally. Gives a reason to click and ends with a short call to action that fits the article, such as "Read now!" or "Learn how." Aim for 145 to 158 characters, 160 maximum |
 | Excerpt | 1 or 2 plain sentences, includes the keyphrase, sums up the article, never copies the meta description or the introduction. Aim for 120 to 135 characters; if that cannot work, 156 maximum |
 | Slug | Lowercase, hyphenated, short, includes the keyphrase, no year. |
 | Content type, category, primary category | From the user's list, or the website's list in `categories.md` if it has one. Otherwise the closest match among the categories on the website's own blog. "To confirm" only if none can be found. |
@@ -133,7 +136,9 @@ Count with code if possible; otherwise say the numbers are estimates. Fix failur
 | Text without a subheading | 350 words at most |
 | H2 length | 60 characters or fewer |
 | H2 capitals | Title Case, unless the user or house style says otherwise |
-| Question headings | Half of the H2s at most |
+| Question headings | At least half of the H2s |
+| Keyphrase in H2 | At least half of the H2s, synonyms included |
+| Numbers | Digits for every count from 2 up, in the text, headings, FAQ and metadata, unless the user or house style says otherwise |
 
 These follow Yoast's guidance but will not match its score exactly. If the user pastes Yoast warnings, fix the ones you recognise and show the rest for them to review.
 
