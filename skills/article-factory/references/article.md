@@ -96,6 +96,7 @@ These are the fixed limits. `writing.md` says how to write within them: the voic
 - No bold paragraphs and no bold used as headings. A list item may start with a short bold label.
 
 **Links and CTA**
+- **If the user chose no internal links**, add none at all, not even to the product page. Name the product in plain text instead, and never tell the reader to go to a page. This replaces every rule below and in `writing.md` that asks for a link.
 - Links are optional, apart from the one for a product page keyword.
 - **Every link is indirect, with no exceptions.** Link words that already belong to a sentence about the topic. The sentence must teach something and still make sense with the link removed. Never send the reader anywhere: no "for more detail", "read more", "learn more", "see our guide", "our academy explains", "check out", "visit" or "click here". This covers the product page link and the FAQ too. The full rule and examples are in **Links to our own pages** in `writing.md`.
 - No hard selling anywhere: never urge the reader to buy, sign up, open an account or act now.
@@ -192,7 +193,7 @@ For "Yes", go to `images.md`. For "No", stop. Skip this box after fixing an exis
 ## Fix an existing article
 
 1. **Scan it.** Work out the title, focus keyphrase, sections, FAQ, links, examples, quotes, disclaimers and any metadata pasted with it. List up to 6 things that could be better, worst first. Change nothing yet.
-2. **Ask what stays.** A clickable box where several can be picked: "What should stay the same?" with the parts that were found, such as the title, introduction, headings, links, FAQ, an example, a whole section or a metadata field. Links and disclaimers stay unless the user says otherwise.
+2. **Ask what stays.** A clickable box where several can be picked: "What should stay the same?" with the parts that were found, such as the title, introduction, headings, links, FAQ, an example, a whole section or a metadata field. Links and disclaimers stay unless the user says otherwise. If they want no internal links, take every link out, keep its words and list the addresses under **To check**.
 3. **Ask what to do.** A clickable box: "What should we do?"
    - **Fix my article:** improves the writing, structure and SEO, then writes the metadata
    - **Generate optimized metadata:** writes the metadata only and leaves the article alone

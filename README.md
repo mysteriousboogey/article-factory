@@ -94,6 +94,12 @@ The app asks once about your cover overlay, text on the cover, text or labels on
 
 When there is text on an image, the app checks that every word is there, inside the frame, large enough and not overlapping. It redraws once if not. Still look at each image before you publish.
 
+## Internal links
+
+Press **Settings** and choose **Add internal links** or **No internal links**. With none, new articles have no links at all, not even to the product page, and the app removes any that slip in. The choice is kept for every article and for new copies of the app.
+
+When you fix an article with this setting on **No internal links**, its links are taken out and listed under **To check**. Tick **Links** to keep them. Any other part you keep stays word for word, links included.
+
 ## Going back and carrying on
 
 Leaving while an article is being made asks first. **Pick up where you left off** on the first screens opens your last article, keyword list or Search Console plan, or carries on a stopped article from its last finished step. It also works after a reload. **Clear** removes it.
@@ -127,7 +133,7 @@ Article Factory uses AI, so it won't get everything 100% right. Facts, figures, 
 - **Claude in Chrome:** used in the chat version to estimate search volume from Google Trends.
 - **WordPress categories:** list your website's categories in `skills/article-factory/references/categories.md`, replacing the `example.com` sample. Without a list, Claude uses the closest match from your blog. If you install from the zip, edit the file inside it before uploading.
 
-The skill comes with no website, sheet link or account details, and never carries the ones you enter over to a new copy. Each copy keeps your current work in its own private storage, including the website you entered but not the sheet link, so you can pick it up again. Press **Clear** to remove it. New copies start with only the keywords already written about, your image settings and any metadata settings you change, including a website name if you type one there.
+The skill comes with no website, sheet link or account details, and never carries the ones you enter over to a new copy. Each copy keeps your current work in its own private storage, including the website you entered but not the sheet link, so you can pick it up again. Press **Clear** to remove it. New copies start with only the keywords already written about, your image settings, your internal link setting and any metadata settings you change, including a website name if you type one there.
 
 ## Licence
 

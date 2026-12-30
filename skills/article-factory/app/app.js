@@ -132,6 +132,12 @@ const picsAsked=()=>{if(!pics.asked){picsTouched=true;pics={...pics,asked:true};
 const pic=id=>id==='coverText'&&val1('overlay')!=='No overlay'?'No text':val1(id);
 const picBrief=()=>'The user\'s image settings:\n'+PICS.map(id=>`- ${FIELDS.find(x=>x.id===id).ask} ${pic(id)||'(empty)'}`).join('\n');
 
+// ---------- internal links. Kept for every article and every new copy of the app
+let noLinks=false,linksTouched=false;
+const setLinks=async off=>{noLinks=off;linksTouched=true;const ok=await saveDone();say(ok?'Saved for every article.':'This change works now, but it could not be saved for next time.')};
+// With no address allowed, tidy() takes every link out and keeps its words. This tells Claude, so the wording does not lean on one.
+const linkNote=links=>links?.none||(Array.isArray(links)&&!links.length)?'\nThis article has no internal links. Add none, not even to the product page, and never report a missing one. This replaces every rule that asks for a link. Never tell the reader to go to a page either.':'';
+
 // ---------- setup form
 const shown=x=>!x.when||x.when(f);
 const optHtml=(x,l,h,i)=>{const inp=`<input type="radio" name="${x.id}" id="${x.id}-${i}" value="${l}">`,dot=`<span class="dot">${svg('ok')}</span>`,text=`<span><b>${l}</b>${h?`<small>${h}</small>`:''}</span>`;
@@ -685,13 +691,13 @@ function checks(a){ // the countable part of "Check and fix"
  a.words=n;return out}
 const asText=a=>`===TITLE===\n${a.title}\n===ARTICLE===\n${a.html}\n===METADATA===\n${META.filter(m=>ms(m).on||a.meta[m]).map(m=>`${m}: ${a.meta[m]||''}`).join('\n')}\n===FAQ===\n${a.faq.map(q=>`Q: ${q[0]}\nA: ${q[1]}`).join('\n')}\n===CHECK===\n${a.check.map(c=>'- '+c).join('\n')}`;
 const fit=(b,a,links)=>{b.html=thaw(tidy(b.html,links).html,a.lock);return carry(b,a)};
-const rework=async(a,links,task,rule,verb)=>fit(parse(await askText(rule,`${task}${lockNote(a)}\n\n${asText(frozen(a))}\n\n${FORMAT()}`,false,verb&&writing(verb))),a,links);
+const rework=async(a,links,task,rule,verb)=>fit(parse(await askText(rule,`${task}${linkNote(links)}${lockNote(a)}\n\n${asText(frozen(a))}\n\n${FORMAT()}`,false,verb&&writing(verb))),a,links);
 const revise=(a,links,why)=>rework(a,links,`${why}\nMake the smallest edits that work, keep everything else word for word, and return the whole thing again.`,['article','write']);
 const EDITS='"edits":[{"find":"text copied exactly from below, long enough to appear only once","replace":"the new text"}]';
 // Puts edits into the text. One whose text is not there exactly once is left out and counted.
 function putEdits(t,edits){let missed=0;for(const e of (Array.isArray(edits)?edits:[]).filter(e=>typeof e?.find==='string'&&e.find&&typeof e.replace==='string')){if(t.split(e.find).length!==2)missed++;else t=t.replace(e.find,()=>e.replace)}return{t,missed}}
 async function smallFix(a,links,why){ // asks only for the words that change; null if they do not fit
- const src=asText(frozen(a)),r=await askJson(['article','fix'],`${why}${lockNote(a)}
+ const src=asText(frozen(a)),r=await askJson(['article','fix'],`${why}${linkNote(links)}${lockNote(a)}
 Make the smallest edits that work and leave everything else alone. Keep the HTML tags and the layout, and do not add facts or links that are not already there.
 Reply with only JSON: {${EDITS}}. To remove text, use an empty replace.\n\n${src}`);
  const{t}=putEdits(src,r?.edits);if(t===src)return null;
@@ -735,7 +741,7 @@ Reply with only JSON: {"metadata":{${want.map(m=>`"${m}":["","","","",""]`).join
 async function finalScan(a,links){
  step('Final check','Reading every rule against the finished article');const L=a.lock;let open=[];
  try{const src=asText(frozen(a)),bad=counted(a).filter(x=>!held(x,L)),r=await askJson(['article','edit'],`This is the last check before the user gets the article. Be strict. Go through every writing rule, structure rule and metadata rule one at a time and compare the title, article, metadata and FAQ below with it. Report every real breach, however small, and never one that is not there.
-${bad.length?`The app already counted these with code, so fix them too:\n- ${bad.join('\n- ')}\n`:''}For each breach give the smallest edit that fixes it. Add no facts, figures or links, and never change a fact, a number or risk wording.${lockNote(a)}
+${bad.length?`The app already counted these with code, so fix them too:\n- ${bad.join('\n- ')}\n`:''}For each breach give the smallest edit that fixes it. Add no facts, figures or links, and never change a fact, a number or risk wording.${linkNote(links)}${lockNote(a)}
 Reply with only JSON: {"problems":[{"rule":"the rule that is broken, in a few plain words","find":"text copied exactly from below, long enough to appear only once","replace":"the new text, or null if a small edit cannot fix it"}]}. Use an empty list if everything meets the rules.\n\n${src}`);
   const list=(Array.isArray(r?.problems)?r.problems:[]).filter(p=>clean(p?.rule)).slice(0,15);let t=src;
   for(const p of list){const q=typeof p.replace==='string'&&p.find?putEdits(t,[p]):null;if(!q||q.missed||q.t===t)open.push(p);else t=q.t}
@@ -751,7 +757,7 @@ const FATAL=['cancelled','rate_limited','not_granted','session_expired','samplin
 const aboutArticle=(keyword,t)=>`Keyword and focus keyphrase, used exactly: ${keyword}
 Topic: ${t.topic.title}. Angle: ${t.topic.angle}
 Company: ${t.brand||host(f.website)}. Confirmed: ${t.offers||'nothing confirmed, so make no claims about it'}
-${f.type===PRODUCT?`Product page to link once, on natural words inside a sentence about the topic and never as a call to action: ${f.product}\nConfirmed product facts: ${JSON.stringify(t.productFacts||[])}\n`:''}`;
+${f.type===PRODUCT?`${noLinks?'Product page the article is about. Mention the product by name and never link it':'Product page to link once, on natural words inside a sentence about the topic and never as a call to action'}: ${f.product}\nConfirmed product facts: ${JSON.stringify(t.productFacts||[])}\n`:''}`;
 // Real facts and a plan first, so the writer is not left with a title and an angle
 async function investigate(keyword,t){
  step('Researching and planning',canSearch?'Looking for facts, examples and common mistakes':'Web search is not available, so only well-established facts are used');
@@ -765,7 +771,7 @@ const numbers=t=>new Set((String(t).replace(new RegExp(COUNTED,'gi'),x=>COUNT.in
 async function polish(a,links,plan,t){
  step('Editing the article');
  try{const b=carry(parse(await askText(['article','edit'],`Do "4. Edit" on this draft: read it as a strict editor who did not write it, and rewrite whatever is weak, whole sections if needed. Return the whole thing.
-${plan?`The research and plan behind it, the only source for new facts:\n${JSON.stringify(plan)}\n`:'There is no research to draw on, so add no facts.\n'}\n${asText(a)}\n\n${FORMAT()}`,false,writing('Editing'))),a);
+${plan?`The research and plan behind it, the only source for new facts:\n${JSON.stringify(plan)}\n`:'There is no research to draw on, so add no facts.\n'}${linkNote(links)}\n${asText(a)}\n\n${FORMAT()}`,false,writing('Editing'))),a);
   b.html=tidy(b.html,links).html;const n=h=>flat(h).split(' ').length;if(n(b.html)<n(a.html)*.6||b.faq.length<Math.min(3,a.faq.length))throw{code:'badedit'};
   const known=numbers(flat(a.html)+JSON.stringify([a.faq,plan,t])),added=[...numbers(flat(b.html)+' '+b.faq.flat().join(' '))].filter(x=>!known.has(x));
   b.check=[...a.check,...(added.length?[`Numbers added while editing, so check them: ${added.join(', ')}`]:[])];return b}
@@ -773,21 +779,21 @@ ${plan?`The research and plan behind it, the only source for new facts:\n${JSON.
 async function write(keyword,t,from){ // from: a run that was stopped. Its finished steps are not done again.
  const cp=from||{keyword,t,f:slim(f)};if(from)aim=copy(from.aim)||null;else{await relate(keyword,t);cp.aim=copy(aim)}work.run=cp;stash();const mark=(k,v)=>{cp[k]=copy(v);stash()};
  if(t.biz)bizSeen.set(host(f.website),t.biz);siteName=clean(t.brand);if(!('plan'in cp))mark('plan',await investigate(keyword,t));const plan=cp.plan;
- const links=[...t.links.map(l=>l.url),...(f.type===PRODUCT&&f.product?[f.product]:[])];
+ const links=noLinks?[]:[...t.links.map(l=>l.url),...(f.type===PRODUCT&&f.product?[f.product]:[])];
  let a,cut=cp.cut;if(cp.draft)a=copy(cp.draft);else{step('Writing the article');a=parse(await askText(['article','write'],`Do "3. Write": write the whole article and metadata.
-${aboutArticle(keyword,t)}${plan?`Research and plan. Follow the plan and use the facts that help. Under CHECK, list every researched figure you used with its source, and each H2 that came from "searches" with where it was seen:\n${JSON.stringify(plan)}\n`:''}Confirmed internal links, the only URLs you may use: ${JSON.stringify(t.links)}
-Every link is indirect: put it on words a sentence about the topic already needs, and never tell the reader to go to a page
+${aboutArticle(keyword,t)}${plan?`Research and plan. Follow the plan and use the facts that help. Under CHECK, list every researched figure you used with its source, and each H2 that came from "searches" with where it was seen:\n${JSON.stringify(plan)}\n`:''}${links.length?`Confirmed internal links, the only URLs you may use: ${JSON.stringify(t.links)}
+Every link is indirect: put it on words a sentence about the topic already needs, and never tell the reader to go to a page`:linkNote(links)}
 ${FORMAT()}`,false,writing()));
  const c=tidy(a.html,links);cut=cp.cut=c.cut;a.html=c.html;a.meta['Focus keyphrase']=keyword;if(!plan)a.check.push('The research step could not be finished, so the facts in this article were not looked up. Check them all.');mark('draft',a)}
- if(cp.edited)a=copy(cp.edited);else{a=await polish(a,links,plan,t);mark('edited',a)}a.meta['Focus keyphrase']=keyword;
+ if(cp.edited)a=copy(cp.edited);else{a=await polish(a,links,plan,t);mark('edited',a)}if(noLinks)a.html=tidy(a.html,links).html;a.meta['Focus keyphrase']=keyword;
  a=settle(addAlways(await checkAndFix(settle(a),links)));a.meta['Focus keyphrase']=keyword;a=await finalScan(a,links);noName(a);
  if(t.given?.length)a.check.push(`Your website already has a page about these keywords you added, so this article may compete with it: ${t.given.join('; ')}`);if(t.unseen?.length)a.check.push(`Your website could not be checked for these keywords. Search Google for them with site: before you publish: ${t.unseen.join(', ')}`);
  if(t.taken?.length)a.check.push(`Not targeted, because your website already has a page about them: ${t.taken.join(', ')}`);if(t.short)a.check.push(`${t.short} fewer keyword(s) than you asked for: no more were found that fit this article.`);
- if(cut)a.check.push(`${cut} link(s) that were not confirmed or were repeated were removed.`);
+ if(cut&&!noLinks)a.check.push(`${cut} link(s) that were not confirmed or were repeated were removed.`);
  if(!t.biz)a.check.push('Your industry could not be confirmed from your website. Check that the article suits your business.');if(t.offTopic)a.check.push('This keyword has little to do with your business, so the article may bring in the wrong readers.');if(t.leftOut?.length)a.check.push(`Pasted searches left out because they are about a different subject: ${t.leftOut.join(', ')}`);
  if(clean(t.limits)&&!wantsLimits())a.check.push(`Left out of the article. Add it yourself if your compliance team needs it: ${clean(t.limits)}`);
  if(!t.checked)a.check.push('Repeats on your website could not be checked.');if(t.existing?.length)a.check.push(`Your website already has ${many(t.existing.length,'page')} about this keyword, so this article may compete with ${t.existing.length>1?'them':'it'}. Improving that page may be better than publishing this: ${t.existing.join(', ')}`);
- if(f.type===PRODUCT)a.check.push('Remove any automatic link to the product page, so it is linked only once.');
+ if(f.type===PRODUCT)a.check.push(noLinks?'Internal links are off in Settings, so the product page is not linked.':'Remove any automatic link to the product page, so it is linked only once.');
  return{keyword,links,t,text:a,images:[],aim:copy(aim)}}
 
 // ---------- images
@@ -1048,7 +1054,7 @@ async function save(j){
  if(!db||!j.text.meta)return;
  try{if(!j.id)j.id='a'+Date.now();const{keyword,links,t,text,found,fix,same,aim}=j;await db.doc('articles/'+j.id).set(JSON.parse(JSON.stringify({keyword,links,t:t||null,text,found:found||'',fix:fix||null,aim:aim||null,same:!!same,at:Date.now()})));$('b-past').hidden=false}catch{say('This article could not be saved to Past articles. Copy it before you leave.')}}
 // What a new copy of the app starts with: the keywords already written about, the metadata settings the user changed and the image settings. Never the website, sheet link or other setup answers.
-async function saveDone(){const s=JSON.parse(JSON.stringify({done,meta:custom,images:pics}));let ok=false;try{localStorage.setItem('af',JSON.stringify(s));ok=true}catch{}try{if(db){await db.doc('app/settings').set(s);ok=true}}catch{ok=false}return ok}
+async function saveDone(){const s=JSON.parse(JSON.stringify({done,meta:custom,images:pics,internalLinks:noLinks?'off':'on'}));let ok=false;try{localStorage.setItem('af',JSON.stringify(s));ok=true}catch{}try{if(db){await db.doc('app/settings').set(s);ok=true}}catch{ok=false}return ok}
 async function keepDone(j){for(const k of [j.keyword,...(j.aim?.list||[])])if(!done.includes(k))done.push(k);work.run=null;await saveDone();await save(j);stash()}
 async function finish(j){
  await keepDone(j);resultView(j);view('run');
@@ -1156,7 +1162,7 @@ ${all}`)||{};
 function keepOptions(d,special){
  const ns=d.blocks.map((b,n)=>n).filter(n=>!d.gone.has(n)&&!d.faqAt.has(n)),tag=n=>d.blocks[n].tag,t=n=>flat(d.blocks[n].html),heads=ns.filter(n=>isHead(d.blocks[n])),main=heads.some(n=>tag(n)==='H2')?heads.filter(n=>tag(n)==='H2'):heads;
  const first=main.length?ns.indexOf(main[0]):ns.length,intro=ns.slice(0,first),tables=ns.filter(n=>tag(n)==='TABLE'),links=ns.reduce((c,n)=>c+(d.blocks[n].html.match(/<a /g)||[]).length,0);d.sections=main.length;
- const parts=[d.title&&{id:'title',name:'Title',text:d.title},intro.length&&main.length&&{id:'intro',name:'Introduction',text:t(intro[0]),at:intro},heads.length&&{id:'heads',name:'All headings',text:`${many(heads.length,'heading')}, same words and order`,at:heads},links&&{id:'links',name:'Links',text:`${many(links,'link')}, same words and address`,on:true},tables.length&&{id:'tables',name:'Tables',text:many(tables.length,'table'),at:tables},d.faq.length&&{id:'faq',name:'FAQ',text:many(d.faq.length,'question')}].filter(Boolean);
+ const parts=[d.title&&{id:'title',name:'Title',text:d.title},intro.length&&main.length&&{id:'intro',name:'Introduction',text:t(intro[0]),at:intro},heads.length&&{id:'heads',name:'All headings',text:`${many(heads.length,'heading')}, same words and order`,at:heads},links&&{id:'links',name:'Links',text:`${many(links,'link')}, same words and address`,on:!noLinks},tables.length&&{id:'tables',name:'Tables',text:many(tables.length,'table'),at:tables},d.faq.length&&{id:'faq',name:'FAQ',text:many(d.faq.length,'question')}].filter(Boolean);
  const inside=special.map((p,i)=>({id:'part'+i,name:clean(p.name)||clean(p.kind),kind:clean(p.kind),at:ns.filter(n=>n>=p.from&&n<=p.to),on:/disclaimer/i.test(p.kind)})).filter(p=>p.at.length).map(p=>({...p,text:`${p.kind}: ${t(p.at[0])}`}));
  const secs=main.map((n,i)=>{const a=ns.indexOf(n),z=i+1<main.length?ns.indexOf(main[i+1]):ns.length;return{id:'sec'+n,name:t(n),text:`Whole section, ${ns.slice(a+1,z).map(t).join(' ').split(/\s+/).filter(Boolean).length} words`,at:ns.slice(a,z)}});
  const metas=META.filter(m=>d.meta[m]&&m!=='Focus keyphrase').map(m=>({id:'meta:'+m,name:m,text:d.meta[m]}));
@@ -1231,12 +1237,14 @@ async function fixArticle(d){
  aimAt(d.keyword);
  const facts=d.refresh&&canSearch?d.facts||(d.facts=await lookUp(d,lockUp(d).a)):null,news=facts&&facts.old.length+facts.add.length>0;
  step('Fixing the article',d.keep.size?`Keeping ${d.keep.size} part(s) as they are`:'');const{a:was,links,kept:names}=lockUp(d);let a=null;
+ // With links off, only the images keep their addresses. Kept parts are put back whole, links included
+ const unlink=noLinks&&!d.keep.has('links');if(unlink){links.none=true;links.hrefs=[...new DOMParser().parseFromString(was.html,'text/html').querySelectorAll('img[src]')].map(e=>e.getAttribute('src'))}
  for(let i=0;!a;i++)try{a=await rework(was,links,`Do "4. Edit" on the user's own article: read it as a strict editor who did not write it, and rewrite whatever is weak, whole sections if needed. Then make it meet the writing rules and the metadata settings. Return the whole thing.
-${news?`These checked facts are the only source for anything new:\n${JSON.stringify({old:facts.old.map(({text,now})=>({text,now})),add:facts.add.map(({section,fact})=>({section,fact}))})}\nCorrect each "old" one outside the kept parts, wherever it appears. Use an "add" fact where it makes its section more useful, and leave out the rest. Do not name sources. Add nothing else, and keep the meaning, every other fact and all risk wording.`:'There is no research to draw on, so add no facts, figures or claims. Keep the meaning, every fact and all risk wording.'} ${d.keep.has('links')?'Keep every link, with the same words and address.':'Keep the links that help the reader, with the same address, and reword any sentence that points the reader to a page so the link sits on natural words.'} Never add a link.${d.problems.length?`\nProblems already found:\n- ${d.problems.join('\n- ')}`:''}`,['article','edit'],'Fixing');
+${news?`These checked facts are the only source for anything new:\n${JSON.stringify({old:facts.old.map(({text,now})=>({text,now})),add:facts.add.map(({section,fact})=>({section,fact}))})}\nCorrect each "old" one outside the kept parts, wherever it appears. Use an "add" fact where it makes its section more useful, and leave out the rest. Do not name sources. Add nothing else, and keep the meaning, every other fact and all risk wording.`:'There is no research to draw on, so add no facts, figures or claims. Keep the meaning, every fact and all risk wording.'} ${unlink?'Take out every link and keep its words, rewording a sentence that only pointed to a page.':d.keep.has('links')?'Keep every link, with the same words and address.':'Keep the links that help the reader, with the same address, and reword any sentence that points the reader to a page so the link sits on natural words.'} Never add a link.${d.problems.length?`\nProblems already found:\n- ${d.problems.join('\n- ')}`:''}`,['article','edit'],'Fixing');
   const size=h=>flat(h).split(' ').length;if(size(a.html)<size(was.html)*.6)throw{code:'lost'}}
  catch(e){a=null;if(e?.code!=='lost'||i)throw e;note('A part went missing, so this is being done again')}
  a.meta['Focus keyphrase']=clean(d.keyword);a=settle(addAlways(await checkAndFix(settle(a),links)));a.meta['Focus keyphrase']=clean(d.keyword);a=await finalScan(a,links);
- const lost=relink(a,was.html);if(lost.length&&d.keep.has('links'))a.check.push(`Links that no longer fit the text, so add them again if you need them: ${lost.join(', ')}`);
+ const lost=unlink?[]:relink(a,was.html);if(unlink){const at=h=>[...new DOMParser().parseFromString(h,'text/html').querySelectorAll('a[href]')].map(x=>x.getAttribute('href')),still=at(a.html),out=[...new Set(at(was.html))].filter(u=>!still.includes(u));if(out.length)a.check.push(`Links taken out, because internal links are off in Settings: ${out.join(', ')}`);if(still.length)a.check.push(`Links left in the parts you kept: ${[...new Set(still)].join(', ')}`)}if(lost.length&&d.keep.has('links'))a.check.push(`Links that no longer fit the text, so add them again if you need them: ${lost.join(', ')}`);
  if(!was.lock.blocks.every(b=>a.html.includes(b)))throw{code:'lost'};
  const say1=x=>numbers([x.title,flat(x.html),...x.faq.flat()].join(' ')),x=say1(was),y=say1(a),sourced=numbers(news?JSON.stringify([facts.old.map(o=>o.now),facts.add.map(o=>o.fact)]):''),more=[...y].filter(n=>!x.has(n)&&!sourced.has(n)),swapped=numbers(news?JSON.stringify(facts.old.map(o=>o.text)):''),less=[...x].filter(n=>!y.has(n)&&!swapped.has(n));
  if(more.length)a.check.push(`Numbers that were not in your article, so check them: ${more.join(', ')}`);if(less.length)a.check.push(`Numbers from your article that are no longer there: ${less.join(', ')}`);
@@ -1341,13 +1349,13 @@ function settingsView(next){ // next: {text, run, kept} when this is the step be
   if(m==='Focus keyphrase')kids.push(el('p',{className:'soft',textContent:'This is always your exact keyword, because the SEO checks depend on it.'}));
   const rest=el('div',{className:'fields'},...kids),on=el('input',{type:'checkbox',checked:s.on,onchange:e=>put('on',e.target.checked)});
   const d=el('details',{className:'card set',open},el('summary',{},el('span',{},el('b',{textContent:m}),sub),mark,icon('go')),el('div',{className:'fields'},el('label',{className:'tick'},on,'Include this in the metadata'),rest,el('div',{className:'row'},one)));d.dataset.m=m;fresh.call();return d};
- draw();$('settings').replaceChildren(el('section',{className:'hero stack'},el('h2',{className:'title',textContent:next?'Customise your metadata':'Settings'}),el('p',{className:'soft',textContent:next?`Open a field to change how it is written, or press ${next.text} to use these. Changes are saved for next time too.`:'Open a field to change how it is written. Changes save by themselves and apply to the next article or edit.'}),el('div',{className:'row'},reset,undo)),...(next?[]:[(()=>{const b=btn('',()=>imagesView(null),'pick');b.append(el('span',{},el('b',{textContent:'Image settings'}),el('small',{textContent:['overlay','coverText','labels','style','size'].filter(id=>id!=='coverText'||val1('overlay')==='No overlay').map(id=>`${SHORT[id]}: ${val1(id)}`).join(' · ')})),icon('go'));return b})(),el('h2',{textContent:'Metadata'})]),list);
+ draw();$('settings').replaceChildren(el('section',{className:'hero stack'},el('h2',{className:'title',textContent:next?'Customise your metadata':'Settings'}),el('p',{className:'soft',textContent:next?`Open a field to change how it is written, or press ${next.text} to use these. Changes are saved for next time too.`:'Open a field to change how it is written. Changes save by themselves and apply to the next article or edit.'}),el('div',{className:'row'},reset,undo)),...(next?[]:[(()=>{const b=btn('',()=>imagesView(null),'pick');b.append(el('span',{},el('b',{textContent:'Image settings'}),el('small',{textContent:['overlay','coverText','labels','style','size'].filter(id=>id!=='coverText'||val1('overlay')==='No overlay').map(id=>`${SHORT[id]}: ${val1(id)}`).join(' · ')})),icon('go'));return b})(),el('section',{className:'card fields',id:'link-set'},el('fieldset',{},el('legend',{textContent:'Internal links'}),el('div',{className:'opts cards'},...[['Add internal links','Links to your own pages where they fit the sentence',false],['No internal links','None at all, not even to the product page',true]].map(([l,h,off])=>el('label',{},el('input',{type:'radio',name:'link-set',value:l,checked:noLinks===off,onchange:()=>setLinks(off)}),el('span',{},el('b',{textContent:l}),el('small',{textContent:h})),el('span',{className:'dot'},icon('ok'))))),el('p',{className:'soft hint',textContent:'Used for every article from now on. When you fix an article, tick Links there to keep the ones it has.'}))),el('h2',{textContent:'Metadata'})]),list);
  screen(next?'metastep':'settings',()=>settingsView(next));view('settings')}
 $('b-set').onclick=openSettings;
 
 // ---------- boot
 fill();view('form');
-const use=s=>{done=[...new Set([...done,...(s?.done||[]).map(String)])];if(s?.meta&&!touched)custom=trimMeta(s.meta);if(s?.images&&!picsTouched){pics=trimPics(s.images);f={...f,...picVals()};fill()}};
+const use=s=>{done=[...new Set([...done,...(s?.done||[]).map(String)])];if(s?.meta&&!touched)custom=trimMeta(s.meta);if(s?.images&&!picsTouched){pics=trimPics(s.images);f={...f,...picVals()};fill()}if(['on','off'].includes(s?.internalLinks)&&!linksTouched)noLinks=s.internalLinks==='off'};
 window.claude?.hot?.ready?.(d=>{if(d?.f){f={...DEFAULTS,...d.f};if(d.at)at=d.at;fill()}if(d?.job)resultView(d.job)});
 $('start').disabled=true;say('Loading...');
 (async()=>{
@@ -1355,10 +1363,10 @@ $('start').disabled=true;say('Loading...');
  if(!files){say('The app is missing its rules files. Run the command again to open a new copy.');return}
  rules=Object.fromEntries(files);rules.ideas=ideaRules(rules.keywords);$('start').disabled=false;say('');
  try{const r=await fetch('settings.json');if(r.ok)use(await r.json())}catch{}
- try{const old=JSON.parse(localStorage.getItem('af'));use(old);if(old?.form)localStorage.setItem('af',JSON.stringify({done:old.done||[],meta:custom,images:pics}))}catch{}
+ try{const old=JSON.parse(localStorage.getItem('af'));use(old);if(old?.form)localStorage.setItem('af',JSON.stringify({done:old.done||[],meta:custom,images:pics,internalLinks:noLinks?'off':'on'}))}catch{}
  ready.sample.then(async s=>{sample=s;await learn()});
  ready.mcp.then(m=>{mcp=m});ready.downloads.then(d=>{downloads=d});
- db=await ready.db;if(db){try{const s=await db.doc('app/settings').get();if(s.exists){use(s.data());if(s.data().form)await saveDone()}else if(done.length||Object.keys(custom).length||Object.keys(pics).length)await saveDone(); // a new copy keeps its own history at once, so the next one can read it. The line above clears answers older versions saved
+ db=await ready.db;if(db){try{const s=await db.doc('app/settings').get();if(s.exists){use(s.data());if(s.data().form)await saveDone()}else if(done.length||Object.keys(custom).length||Object.keys(pics).length||noLinks)await saveDone(); // a new copy keeps its own history at once, so the next one can read it. The line above clears answers older versions saved
   const a=await db.collection('articles').limit(1).get();$('b-past').hidden=!a.docs.length}catch{}}
  await loadWork();
 })();

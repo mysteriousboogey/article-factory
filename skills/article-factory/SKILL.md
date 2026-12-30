@@ -50,7 +50,7 @@ The command opens the Article Factory app, and the whole run happens there: setu
 
 Always create a **new** artifact, because a new one opens beside the chat by itself and an old one does not. Never update or link to an old copy instead.
 
-1. **Keywords already written about, metadata settings and image settings:** if the user already has an artifact titled "Article Factory", read the document `app/settings` in the newest one's database, or the next newest that has it, trying 5 at most (in Claude, `list_artifacts`, then `db_get`) and write only its `done` list and its `meta` and `images` objects, if it has them, to a file called `settings.json`, as `{"done": [...], "meta": {...}, "images": {...}}`. Copy `meta` and `images` exactly: they hold the metadata and image settings the user chose in the app. Never read or copy `app/work`, which is unfinished work that stays in its own copy. Never carry over a website, link or any other setup answer. If there is neither or they cannot be read, leave this file out. Never let this step hold up the next one.
+1. **Keywords already written about, metadata settings and image settings:** if the user already has an artifact titled "Article Factory", read the document `app/settings` in the newest one's database, or the next newest that has it, trying 5 at most (in Claude, `list_artifacts`, then `db_get`) and write only its `done` list, its `meta` and `images` objects and its `internalLinks` value, if it has them, to a file called `settings.json`, as `{"done": [...], "meta": {...}, "images": {...}, "internalLinks": "on"}`. Copy `meta`, `images` and `internalLinks` exactly: they hold the metadata, image and internal link settings the user chose in the app. Never read or copy `app/work`, which is unfinished work that stays in its own copy. Never carry over a website, link or any other setup answer. If there is neither or they cannot be read, leave this file out. Never let this step hold up the next one.
 2. **Create it** from these files as they are, never rewritten or redesigned, private, with the title "Article Factory" and the icon "pencil":
 
 | Serve as | File |
@@ -102,6 +102,10 @@ For **Start to finish** and **Write with my keyword**, then show **Box 1b**
 - 3
 - 5
 - 10
+
+"Internal links?"
+- Add internal links
+- No internal links
 
 Then:
 - **Start to finish:** carry on with Box 2.
@@ -174,7 +178,7 @@ Send it all together, in the order it goes into WordPress (in Claude, send the t
 
 Every part must be complete. Never leave a placeholder, "[insert]" or a part to be written later. Do not show the full keyword table unless asked.
 
-Never save the website, sheet link or any other setup answer, in memory or anywhere else, and never offer to. The app keeps the metadata and image settings by itself, and unfinished work inside its own copy.
+Never save the website, sheet link or any other setup answer, in memory or anywhere else, and never offer to. The app keeps the metadata, image and internal link settings by itself, and unfinished work inside its own copy.
 
 **Last box**, clickable:
 

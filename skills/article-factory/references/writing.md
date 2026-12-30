@@ -143,7 +143,7 @@ Use a list when the reader would want to scan or follow along: steps in order, o
 
 ### Links to our own pages
 
-A link is optional. Add one only where the reader would want to go further, and leave it out if nothing fits. The one link required for a product page keyword still applies.
+A link is optional. Add one only where the reader would want to go further, and leave it out if nothing fits. The one link required for a product page keyword still applies. If the user chose no internal links, add none and skip this part.
 
 **Every link is indirect.** The reader is never told to go anywhere. The sentence is about the topic, and the link sits on words it needed anyway.
 
