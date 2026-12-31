@@ -74,6 +74,8 @@ Work this out before writing. Do not show it.
 
 - **The point:** one sentence the reader should remember. If a section does not support it, cut the section.
 - **The running example:** one person, product or situation that returns in most sections, so each one adds to the last. For a comparison, take the same situation through every option.
+- **What the reader knows:** assume a beginner who has only just met the keyword, unless the topic is clearly for experts. List what they must understand first, in order. If they need A to follow B, A comes first.
+- **The mix-up:** what people confuse the subject with, such as a similar name or a wider term. If there is one, ask "Are they the same?" early and answer it, before rules, costs or comparisons.
 - **The path:** for each section, the question the reader has by then, what it adds that is new, and why the next one follows.
 - **The shape:** sections must not all be built the same way. Choose for each one: explain step by step, walk through the example, compare, correct a mistake, or help the reader decide. Mark the sections that are steps, options or matching points: those get a list, but never the conclusion.
 - **One home for each idea:** define a term once, where it is first needed. Do not define it again later or in the FAQ.
@@ -82,19 +84,39 @@ The running example may use imagined numbers only if it is clearly imagined, suc
 
 ## 3. Write
 
+### Reading order
+
+This comes before every counted check, and before the user's own writing style.
+
+- **The whole before its parts.** Say what the subject is before its steps, rules, costs, types or alternatives. Never mention a part, such as a challenge or a fee, before the reader knows what it belongs to.
+- **Answer the heading that was asked.** Under "What Is X?", the first sentence says what X is, with X as its subject. It never starts with a part of X, or with something related to it.
+- **No unknown words.** A term is explained in the sentence where it first appears, or it waits until it can be.
+- **Compare late.** An alternative comes only after the reader understands the first thing.
+- **An expert article says so.** If the website already explains the basics, define the subject in a sentence, link to that page as the link rules allow, and make the title show the narrower subject.
+
+**Jumps ahead**
+> **What Is a Running Shoe Fitting?**
+> A gait test is a short run on a treadmill. You then get a list of shoes.
+
+**Better**
+> **What Is a Running Shoe Fitting?**
+> A running shoe fitting is a short session in a shop where someone helps you find shoes that suit how you run. Most include a gait test, which is a short run on a treadmill so they can watch how your foot lands.
+
 ### Introduction
 
-Lead the reader in. Do not open with a dictionary definition or "This article compares...". Use 2 or 3 paragraphs that cover:
+Give a concrete answer, then lead the reader in. Someone who reads only the introduction should know what the subject is. Use 2 or 3 paragraphs, not a list, that cover:
 
-1. **A way in:** a question they would say yes to, a situation they know, or a surprising fact. The exact keyphrase goes in this first paragraph, where it fits naturally.
-2. **Why it matters** to this reader, by name if there are clear groups.
+1. **A way in and the answer:** a question they would say yes to, a situation they know or a common mix-up, then a plain answer to the main question behind the keyword. The answer makes sense on its own, as a search summary would give it. The exact keyphrase goes in this first paragraph.
+2. **The related questions** people have next, such as whether it is the same as a similar term, and why it matters to this reader.
 3. **Where this is going:** the point of the article in a sentence, not a list of its sections.
+
+Do not open with "This article compares...", and do not bring in details the reader cannot place yet.
 
 **Flat**
 > Running shoe cushioning is the layer of foam between your foot and the ground. It affects comfort and impact. This article compares three types of cushioning so you can see how each one works.
 
 **Better**
-> Have you ever tried on two pairs of running shoes in the same size and found that they feel nothing alike? Much of that comes down to running shoe cushioning.
+> Have you ever tried on two pairs of running shoes in the same size and found that they feel nothing alike? Much of that comes down to running shoe cushioning, the layer of foam between your foot and the ground.
 >
 > It matters whether you jog twice a week or are training for your first marathon. The foam that feels wonderful in the shop can feel unsteady an hour into a run.
 >
@@ -200,6 +222,12 @@ Answer real questions the article did not. Never repeat a definition or a sectio
 ## 4. Edit
 
 Now read it as a strict editor who did not write it. Weak sections may be rewritten in full: small word changes do not fix a dull section.
+
+**First, read it as a beginner** who knows only the keyword. Stop at the first place you would be lost, fix it, then start again from the top.
+- After the introduction, could you say what the subject is in your own words?
+- Does any sentence use a term, step or cost that has not been explained yet?
+- Does the first sentence under each heading answer that heading, and not a nearby question?
+- Is a likely mix-up with a similar term cleared up early?
 
 **Ask of the whole article**
 - Would the reader learn something they could not guess?

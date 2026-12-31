@@ -261,11 +261,10 @@ Do this for every keyword on the final list, before anything is added to the she
 
 | Pages already about it | Do this |
 | --- | --- |
-| None | Keep it. Leave Suggested angle empty |
-| 1 to 3 | Keep it and suggest a new angle |
-| 4 or more | Skip it and take the next best candidate, checking that one the same way |
+| None | Keep it |
+| 1 or more | Skip it, list it with the page to update, and take the next best candidate, checking that one the same way |
 
-**Suggested angle:** read the existing pages first, then suggest one angle they do not cover, in one short line. It could be a different audience, question, level, use, comparison or time frame. It must still match what people searching that keyword want and what the company offers. Never suggest a reworded version of an existing page. If no real new angle is left, skip the keyword.
+**A new angle never makes a second page on the same keyword acceptable.** Both pages would compete for the same search, so improve the old one with **Fix an existing article**. If the subject has a search the old pages do not answer, suggest that as a different keyword, in 2 to 6 words people really type, and check it on its own. Never suggest a reworded version of the same keyword.
 
 If Google blocks the search, try the app's search tool once. If that fails too, do not add the unchecked keywords. Show them, say the website check could not be done, and use a box to ask: **Add anyway**, **Try again** or **Skip them**.
 
@@ -280,7 +279,7 @@ When the user gives a Search Console export, find what to write and what to impr
 
    Every keyword belongs to one article only. An article never targets another one's keywords in its title, headings, FAQ or metadata.
 3. For each article, search the website as in **Check the company's website for duplicates**. If the export has both query and page columns, also count every page with 20% or more of the impressions.
-4. Decide by the count. A page on the same theme with a different intent does not count. This replaces the table in that section, and a new angle never makes a second page acceptable:
+4. Decide by the count. A page on the same theme with a different intent does not count. This replaces the table in that section:
 
 | Pages with the same intent | Do this |
 | --- | --- |
@@ -309,7 +308,7 @@ Write each keyword on the next empty row below the last keyword. Never overwrite
 - **Intent:** Informational, Commercial, Navigational or Transactional.
 - **Projected SV:** the range from Google Trends, or the estimated one.
 - **Projected KD:** the estimated range, if the tab has the column.
-- **Suggested angle:** only for keywords the website already has 1 to 3 pages about.
+- **Suggested angle:** leave it empty, unless the user kept a keyword the website already has a page about.
 
 Read the rows back to check that they were added and match the template.
 
@@ -319,7 +318,7 @@ This is a keyword tool, so the reply is the result and nothing else:
 
 1. The table: Keyword, Intent, Projected SV, Projected KD, Suggested angle. Highest projected SV first. For a mix, one table for each type. Mark a projection below the user's target with "(below target)". Leave out the Suggested angle column if it is empty for all.
 2. One line: "Added [number] to Keyword Ideas. SV and KD are only estimates. Double-check them in Ahrefs, Semrush or any tool of your choice."
-3. Only if any were skipped by the website check, one line: "Skipped, already well covered on your website:" with the keywords.
+3. Only if any were skipped by the website check, one line: "Already on your website, so update these pages instead:" with each keyword and its page.
 
 If the user chose not to add any, say that nothing was added.
 

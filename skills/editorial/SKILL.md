@@ -143,7 +143,7 @@ The user can type others, such as metadata, research, the editing pass or the fi
 
 Then:
 - **Start to finish:** carry on with Box 2.
-- **Write with my keyword:** show Box 2, then the keyword box in `article.md`, then Box 4. Skip Box 3 and steps 1 and 2 of **Full run**. The rest runs the same way, and "Let me pick" stops only for the topic.
+- **Write with my keyword:** show Box 2, then the keyword box in `article.md`, then Box 4. Skip Box 3 and steps 1 and 2 of **Full run**. The rest runs the same way, and "Let me pick" stops only for the topic. If the website already has a page about the keyword, always stop for the box in **3. Topic box** in `article.md`, however the run was set.
 - **Find keywords** or **Make images:** go to that file now and do only that part. The answer on how to run does not apply.
 
 **Box 2:** "Which website?" with any websites already given in this chat as buttons. If there are none, a text box, as set out in **Buttons, not typing**: "Paste the link to your main website". For a product page keyword, then show "Which product page should it lead to?" with the 4 best matches found on the website.
@@ -181,7 +181,7 @@ If they choose to connect or set one up, do **Part 1** of **First-time setup** i
 
 ## Full run
 
-After the last setup box, work through every step without stopping, reporting progress or asking for approval.
+After the last setup box, work through every step without stopping, reporting progress or asking for approval. The one exception is a keyword the website already has a page about.
 
 1. **Keywords:** find, check and save them as in `keywords.md`, without its boxes. Add every keyword that passes, including those below the SV target. If the website check cannot be done, do not add the unchecked keywords to the sheet. If Google Trends is not set up, estimate SV as in **Estimated SV and KD**. Wherever keywords are offered or listed, show their estimated SV and KD with the note from that part.
 2. **Pick the keyword:** the one that fits the website best and has no page about it yet (for a product page keyword, the one whose searchers are most likely to want that product), then the highest Projected SV that meets the target.

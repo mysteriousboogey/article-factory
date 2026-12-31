@@ -92,9 +92,14 @@ Articles are written and checked using targets based on Yoast SEO's guidance, in
 - numbers written as digits throughout
 - sentence and section length, and full paragraphs instead of a string of short ones
 - a conclusion written in paragraphs, never bullet points or numbering
-- a meta description that says what the article covers and does not repeat the title's phrase
+- a meta description in full sentences that makes the reader want to click, with no colon, and does not repeat the title's phrase
+- a "What Is X?" section that starts by saying what X is
 - internal links placed on natural words in a sentence, never "read more", "see our guide" or "our academy explains", and no hard selling
 - transition words in about 30% of sentences, never forced in, and passive voice
+
+Before the counted checks, the app reads the draft as a beginner who knows only the keyword, and rewrites anything that comes out of order. This also comes before your saved writing style.
+
+If your website already has a page about your keyword, the app stops before writing and asks whether to update that page, use a different keyword or write a separate article anyway.
 
 Before you see the article, a **Final check** reads every rule against it once more and counts the metadata again. The maximum lengths in your settings are never passed: a field that is over is rewritten, and shortened by the app if no rewrite fits.
 
@@ -179,7 +184,7 @@ An image whose place cannot be found in the text is listed under **Images to pla
 
 ## Metadata settings
 
-Press **Settings** in the app to change how each field is written: length, website name, keyphrase, instructions, a fixed value, or whether to include it at all. By default the SEO title is 55 to 60 characters with the website's name counted, as in "Title | Website Name". You can switch the sign to a dash.
+Press **Settings** in the app to change how each field is written: length, website name, keyphrase, instructions, a fixed value, or whether to include it at all. By default the SEO title is 50 to 60 characters with the website's name counted, as in "Title | Website Name". You can switch the sign to a dash.
 
 Tables are copied at full width, because many WordPress themes shrink them. If your theme or editor removes that, set the table to full width in WordPress.
 

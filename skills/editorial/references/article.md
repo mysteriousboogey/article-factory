@@ -48,6 +48,14 @@ If the check cannot be done, say that repeats could not be checked.
 - Questions the user pasted from Google can mix meanings. Leave out those about another subject, and say which ones.
 - Go outside the industry only if the user asks for it. If the keyword has little to do with the business, say so with the topics.
 
+**If the website already has a page about the keyword, stop before suggesting topics.** A new angle on the same keyword still competes with the old page. Say which page it is, with its link, and show a clickable box: "Your website already has a page about this"
+
+- Update that page: go to **Fix an existing article**
+- Use a different keyword: name one that the page does not answer, if there is one, then check it the same way
+- Write a separate article anyway
+
+If they choose a separate article, it must answer a different search from the old page, and its title must show that. Explain the basics in 1 or 2 sentences at most, and never repeat the old page's sections.
+
 Suggest 3 topics, each with a clearly different angle, such as a different audience, question, level, comparison or use. Each must match what people searching the keyword want and must not repeat an existing page.
 
 **For a product page keyword**, each topic must also lead naturally to the chosen product page. That page does not count as a repeat.
@@ -90,7 +98,8 @@ These are the fixed limits. `writing.md` says how to write within them: the voic
 
 **Structure**
 - The title is the H1. Do not repeat it in the article body.
-- The exact keyphrase appears in the first paragraph of the introduction.
+- The exact keyphrase and a plain answer to the main question behind it appear in the first paragraph of the introduction.
+- The article follows **Reading order** in `writing.md`: what the subject is comes before its parts, costs, rules or alternatives.
 - 6 to 7 H2 sections, including the conclusion but not the FAQ, which is given separately. Short, specific, never repeated, one idea each. H3s where useful.
 - A list wherever a section is steps, options or matching points: `<ol>` for steps in order, `<ul>` for the rest. Never leave 3 or more parallel points buried in a paragraph. The conclusion is the exception, below.
 - The conclusion, and any summary or takeaways section, is always written in paragraphs. Never use bullet points, numbering or a table there, however many points it has.
@@ -124,8 +133,8 @@ These are the fixed limits. `writing.md` says how to write within them: the voic
 | --- | --- |
 | Focus keyphrase | The chosen keyword |
 | Synonyms | 3 to 5 close variations that also appear in the text |
-| SEO title | Starts with the exact keyphrase and ends with the website's name, as in "Title \| Website Name", unless the user's house style uses another sign. 55 to 60 characters in total, with the sign and the name counted. 65 maximum. Shorten by dropping detail, never by cutting words off |
-| Meta description | Exact keyphrase, then what this article covers: 2 or 3 specific things the reader will learn, so it could not describe any other page. Beyond the keyphrase, worded differently from the SEO title, with a synonym or related search phrase instead of the title's phrase. Ends with a short call to action that fits the article, such as "Read now!" or "Learn how." Aim for 145 to 158 characters, 160 maximum |
+| SEO title | Starts with the exact keyphrase and ends with the website's name, as in "Title \| Website Name", unless the user's house style uses another sign. 50 to 60 characters in total, with the sign and the name counted. 60 maximum. Shorten by dropping detail, never by cutting words off |
+| Meta description | Makes the right reader want to click. Opens with the question they have in mind, such as "Do you know the difference between trail and road running shoes?", or with a full sentence about their problem. Then says what this article will clear up, so it could not describe any other page. Includes the exact keyphrase. Full sentences only: no colon, no list of topics and no "X explained". Never promises results or profit. Beyond the keyphrase, worded differently from the SEO title, with a synonym or related search phrase instead of the title's phrase. May end with a short call to action if there is room. Aim for 145 to 158 characters, 160 maximum |
 | Excerpt | 1 or 2 plain sentences, includes the keyphrase, sums up the article, never copies the meta description or the introduction. Aim for 120 to 135 characters; if that cannot work, 156 maximum |
 | Slug | Lowercase, hyphenated, short, includes the keyphrase, no year. |
 | Content type, category, primary category | From the user's list, or the website's list in `categories.md` if it has one. Otherwise the closest match among the categories on the website's own blog. "To confirm" only if none can be found. |
@@ -143,6 +152,8 @@ Count with code if possible; otherwise say the numbers are estimates. Fix failur
 | Keyphrase in H2 and H3 | 30% to 75%, synonyms included |
 | Keyphrase in introduction | Present |
 | Metadata | As set out in **Metadata** |
+| Colon in meta description | None |
+| "What Is X?" headings | The first sentence below is about X itself |
 | Sentences over 20 words | 25% at most |
 | Longest paragraph | 90 words or 6 sentences |
 | Short paragraphs | Never 2 in a row under 30 words. Join them |
@@ -165,9 +176,10 @@ These follow Yoast's guidance but will not match its score exactly. If the user 
 
 The last step before sending anything. Be strict:
 
-1. Read every rule in **Writing rules**, **Metadata** and **Check and fix** one at a time against the finished title, article, metadata and FAQ. Fix every breach.
-2. Count every metadata field again with code, because a fix can push one over. Keep going until each is within its maximum.
-3. List anything that still fails under **To check**. Never say everything passes unless it was checked again after the last change.
+1. Read the article from the top as a beginner, as in **4. Edit** in `writing.md`. Fix anything out of order before the smaller rules.
+2. Read every rule in **Writing rules**, **Metadata** and **Check and fix** one at a time against the finished title, article, metadata and FAQ. Fix every breach.
+3. Count every metadata field again with code, because a fix can push one over. Keep going until each is within its maximum.
+4. List anything that still fails under **To check**. Never say everything passes unless it was checked again after the last change.
 
 When the user asks for a change to a metadata field, make it, count it again and keep it within its maximum.
 
