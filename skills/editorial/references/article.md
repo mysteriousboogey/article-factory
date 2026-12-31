@@ -134,8 +134,8 @@ These are the fixed limits. `writing.md` says how to write within them: the voic
 | Focus keyphrase | The chosen keyword |
 | Synonyms | 3 to 5 close variations that also appear in the text |
 | SEO title | Starts with the exact keyphrase and ends with the website's name, as in "Title \| Website Name", unless the user's house style uses another sign. 50 to 60 characters in total, with the sign and the name counted. 60 maximum. Shorten by dropping detail, never by cutting words off |
-| Meta description | Makes the right reader want to click. Opens with the question they have in mind, such as "Do you know the difference between trail and road running shoes?", or with a full sentence about their problem. Then says what this article will clear up, so it could not describe any other page. Includes the exact keyphrase. Full sentences only: no colon, no list of topics and no "X explained". Never promises results or profit. Beyond the keyphrase, worded differently from the SEO title, with a synonym or related search phrase instead of the title's phrase. May end with a short call to action if there is room. Aim for 145 to 158 characters, 160 maximum |
-| Excerpt | 1 or 2 plain sentences, includes the keyphrase, sums up the article, never copies the meta description or the introduction. Aim for 120 to 135 characters; if that cannot work, 156 maximum |
+| Meta description | Makes the right reader want to click. Opens with the question they have in mind, such as "Do you know the difference between trail and road running shoes?", or with a full sentence about their problem. Then says what this article will clear up, so it could not describe any other page. Includes the exact keyphrase. Full sentences only: no colon, no list of topics and no "X explained". Never promises results or profit. Beyond the keyphrase, worded differently from the SEO title, with a synonym or related search phrase instead of the title's phrase. No call to action such as "Read now!", because many websites also show this text above the article. Aim for 145 to 158 characters, 160 maximum |
+| Excerpt | Exactly the same text as the meta description, because many websites show it as the summary above the article. Only if the user wants a separate one: 1 or 2 plain sentences that sum up the article, include the keyphrase and never copy the introduction, 120 to 135 characters, 156 maximum |
 | Slug | Lowercase, hyphenated, short, includes the keyphrase, no year. |
 | Content type, category, primary category | From the user's list, or the website's list in `categories.md` if it has one. Otherwise the closest match among the categories on the website's own blog. "To confirm" only if none can be found. |
 
@@ -215,11 +215,11 @@ For "Yes", go to `images.md`. For "No", stop. Skip this box after fixing an exis
 4. **For a fix, offer to update old facts.** A clickable box: "Look up facts on the web?" with "Update old facts" and "Use only what is in my article".
 5. **Offer the metadata settings.** A clickable box: "Use the standard metadata settings?" with "Yes" and "Change something". Then do the work.
 
-**Fixing:** do **4. Edit** in `writing.md`, then the metadata and **Check and fix**.
+**Fixing:** do **4. Edit** in `writing.md`, the beginner's read included, then the metadata and **Check and fix**.
 
 - Kept parts stay word for word, even when a check fails because of them. Compare them with the original before replying, and list those checks under **To check**
 - Reword any sentence that points readers to a page, so its link sits on natural words. Keep the address. Links the user chose to keep stay as they are, and are listed under **To check**
-- Add no facts, figures, claims or links, except as set out below. Keep the meaning, every fact and all risk wording
+- Write any new section or point the user asks for, from their own words and checked facts. Otherwise add no facts, figures, claims or links, except as set out below. Keep the meaning, every fact and all risk wording
 - **Update old facts**, only if chosen: search the web for every figure, date, price and rule that can change. Correct the old ones and add up to 6 missing facts to thin sections. Use only what the search results show, never memory. If a kept part holds an old fact, leave it and say so. List each change with its source under **To check**, and anything that could not be confirmed
 - An article that is already over 1,500 words is not cut for length, and may have more than 7 H2 sections, unless the user asks
 - Reply as in **Reply format**, then list what changed and any number that was added or removed

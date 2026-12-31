@@ -97,7 +97,7 @@ Articles are written and checked using targets based on Yoast SEO's guidance, in
 - internal links placed on natural words in a sentence, never "read more", "see our guide" or "our academy explains", and no hard selling
 - transition words in about 30% of sentences, never forced in, and passive voice
 
-Before the counted checks, the app reads the draft as a beginner who knows only the keyword, and rewrites anything that comes out of order. This also comes before your saved writing style.
+Before the counted checks, the app reads the draft as a beginner who knows only the keyword, and rewrites anything that comes out of order. **Fix my article** does the same. After **Apply change**, it only tells you where a beginner may get lost, so nothing you did not ask for is changed. This also comes before your saved writing style.
 
 If your website already has a page about your keyword, the app stops before writing and asks whether to update that page, use a different keyword or write a separate article anyway.
 
@@ -184,7 +184,7 @@ An image whose place cannot be found in the text is listed under **Images to pla
 
 ## Metadata settings
 
-Press **Settings** in the app to change how each field is written: length, website name, keyphrase, instructions, a fixed value, or whether to include it at all. By default the SEO title is 50 to 60 characters with the website's name counted, as in "Title | Website Name". You can switch the sign to a dash.
+Press **Settings** in the app to change how each field is written: length, website name, keyphrase, instructions, a fixed value, or whether to include it at all. By default the SEO title is 50 to 60 characters with the website's name counted, as in "Title | Website Name". You can switch the sign to a dash. The excerpt is the same text as the meta description, because many websites show it as the summary above the article. Choose **Its own text** under **Excerpt** for a separate one.
 
 Tables are copied at full width, because many WordPress themes shrink them. If your theme or editor removes that, set the table to full width in WordPress.
 

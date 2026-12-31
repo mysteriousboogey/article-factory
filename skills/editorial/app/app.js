@@ -81,13 +81,13 @@ const enter=list=>{list=[...list].flatMap(e=>e.matches('.box')?[...e.children].s
 // ---------- metadata settings
 // The standard rule for each field. Keep them the same as the Metadata table in article.md, which the chat version uses.
 // from and to are what to aim for, limit is the most allowed. Only what the user changes is saved.
-const TITLE='SEO title',ADD='Add it for me',AUTO='My website adds it',NONE='Leave it out',START='At the start',ANY='Anywhere',NEED_KEY='Include it',NO_KEY='Not needed';
+const TITLE='SEO title',ADD='Add it for me',AUTO='My website adds it',NONE='Leave it out',START='At the start',ANY='Anywhere',NEED_KEY='Include it',NO_KEY='Not needed',DESC='Meta description',TWIN='Same as the meta description',OWNTEXT='Its own text';
 const META_DEFAULTS={
  'Focus keyphrase':{on:true},
  Synonyms:{on:true,from:3,to:5,rule:'Close variations of the keyphrase that also appear in the article.'},
  [TITLE]:{on:true,name:ADD,sep:'|',site:'',from:50,to:60,limit:60,key:START,rule:'Say what the reader will get. Shorten by dropping detail, never by cutting words off.'},
- 'Meta description':{on:true,from:145,to:158,limit:160,key:NEED_KEY,rule:'Make the right reader want to click. Open with the question they have in mind, such as "Do you know the difference between trail and road running shoes?", or with a full sentence about their problem. Then say what this article will clear up, so it could not describe any other page. Full sentences only: no colon, no list of topics and no "X explained". Never promise results or profit. Beyond the keyphrase, word it differently from the SEO title, with a synonym or related search phrase instead of the title\'s phrase. It may end with a short call to action if there is room.'},
- Excerpt:{on:true,from:120,to:135,limit:156,key:NEED_KEY,rule:'1 or 2 plain sentences that sum up the article. Never copy the meta description or the introduction.'},
+ 'Meta description':{on:true,from:145,to:158,limit:160,key:NEED_KEY,rule:'Make the right reader want to click. Open with the question they have in mind, such as "Do you know the difference between trail and road running shoes?", or with a full sentence about their problem. Then say what this article will clear up, so it could not describe any other page. Full sentences only: no colon, no list of topics and no "X explained". Never promise results or profit. Beyond the keyphrase, word it differently from the SEO title, with a synonym or related search phrase instead of the title\'s phrase. Leave out calls to action such as "Read now!": many websites also show this text above the article.'},
+ Excerpt:{on:true,source:TWIN,from:120,to:135,limit:156,key:NEED_KEY,rule:'1 or 2 plain sentences that sum up the article. Never copy the introduction.'},
  Slug:{on:true,key:NEED_KEY,rule:'Lowercase, hyphenated and short, with no year.'},
  'Content type':{on:true,fixed:'',rule:'The closest match to what the website uses. "To confirm" only if none can be found.'},
  Category:{on:true,fixed:'',rule:"From the website's list if there is one, otherwise the closest match on its own blog. \"To confirm\" only if none can be found."},
@@ -106,7 +106,11 @@ const tail=()=>{const s=ms(TITLE),n=clean(s.site)||siteName;return s.name===NONE
 const bareTitle=t=>{const n=tail().slice(3).toLowerCase(),s=clean(t);return n&&s.toLowerCase().endsWith(n)&&/\s[-–—|]\s*$/.test(s.slice(0,-n.length))?s.slice(0,-n.length).replace(/\s[-–—|]\s*$/,'').trim():s};
 const fullTitle=t=>bareTitle(t)+tail(),size=t=>[...(t||'')].length;
 const titleRoom=()=>{const s=ms(TITLE),n=size(tail()),k=zh()?2:1;return{from:Math.max(10/k,s.from-n),to:Math.max(20/k,s.to-n),limit:Math.max(24/k,s.limit-n)}};
+// Many websites show the excerpt as the summary above the article, so by default it is the meta description, which is written to be read
+const twins=()=>{const e=ms('Excerpt');return e.on&&e.source===TWIN&&!clean(e.fixed)&&ms(DESC).on};
+const twin=a=>{if(twins()&&a.meta[DESC]&&!a.lock?.meta?.Excerpt)a.meta={...a.meta,Excerpt:a.meta[DESC]};return a};
 const metaRules=()=>'## Metadata\n\nThe user\'s settings. They replace any other metadata rule.'+(wordNumbers()?'':' Write counts as digits, such as "3 styles", never "three styles".')+'\n\n'+metaOn().map(m=>{const s=ms(m),r=m===TITLE?titleRoom():s;
+ if(m==='Excerpt'&&twins())return'- **Excerpt:** Exactly the same text as the Meta description.';
  return`- **${m}:** `+[m==='Focus keyphrase'?'The chosen keyword, exactly as given.':'',m==='Synonyms'?`${s.from} to ${s.to}, separated by commas.`:'',
   s.limit?`${r.from} to ${r.to} characters, spaces included, and never over ${r.limit}.`:'',m===TITLE&&tail()?`Leave out the website name: the app counts and handles "${tail()}" itself.`:'',
   s.key===START?'Start with the exact keyphrase.':s.key===ANY||s.key===NEED_KEY?'Include the exact keyphrase.':'',clean(s.fixed)?`Always exactly: ${clean(s.fixed)}`:s.rule].filter(Boolean).join(' ')}).join('\n');
@@ -130,7 +134,7 @@ function settle(a){a.site=siteName;if(!a.lock?.all)a.html=capitals(a.html,a.lock
 const carry=(b,a)=>{b.site=a.site;if(a.lock)b.lock=a.lock;b.check=[...new Set([...a.check,...b.check])];b.meta={...a.meta,...b.meta};return relock(b)};
 const SPLIT=/[,;،؛，、；]/;
 function metaChecks(a,k){const out=[],low=s=>(s||'').toLowerCase(),body=low(flat(a.html));
- for(const m of metaOn()){const s=ms(m),v=a.meta[m]||'',t=m===TITLE;if(m==='Focus keyphrase')continue;
+ for(const m of metaOn()){const s=ms(m),v=a.meta[m]||'',t=m===TITLE;if(m==='Focus keyphrase'||(m==='Excerpt'&&twins()))continue;
   if(!v){out.push(`The ${m} is missing.`);continue}
   if(m==='Synonyms'){const l=v.split(SPLIT).map(clean).filter(Boolean),not=l.filter(x=>!body.includes(low(x)));if(l.length<s.from||l.length>s.to)out.push(`There are ${l.length} synonyms. Use ${s.from} to ${s.to}.`);if(not.length)out.push(`Synonyms that are not in the article: ${not.join(', ')}. Use ones that are.`)}
   if(s.limit&&!wordNumbers()&&!clean(s.fixed)&&COUNTED.test(v))out.push(`Number written as a word (${COUNTED.exec(v)[0]}) in the ${m}. Use digits.`);
@@ -144,7 +148,7 @@ function metaChecks(a,k){const out=[],low=s=>(s||'').toLowerCase(),body=low(flat
   for(let i=0;i<x.length;i++)for(let j=i+least;j<=x.length;j++){const t=x.slice(i,j).join(' ');if(y.includes(` ${t} `)&&t.length>long.length)long=t}
   if(long)out.push(`The Meta description repeats "${long}" from the title. Keep the exact keyphrase and say the rest another way.`)}
  const w=m=>new Set(low(a.meta[m]).match(/[\p{L}\p{N}]+/gu)||[]),x=w('Excerpt'),y=w('Meta description'),same=[...x].filter(z=>y.has(z)).length;
- if(x.size&&y.size&&same/Math.min(x.size,y.size)>.75)out.push('The Excerpt is too close to the Meta description. Write it another way.');return out}
+ if(!twins()&&x.size&&y.size&&same/Math.min(x.size,y.size)>.75)out.push('The Excerpt is too close to the Meta description. Write it another way.');return out}
 
 let f={...DEFAULTS},done=[],rules={},ctl=null,job=null,sample,db,mcp,downloads;
 // The website whose space is open, all websites, and app/main: {v, remember, site, busy}. opened: nothing is saved before what is stored has been read
@@ -886,7 +890,7 @@ const fieldOf=x=>/synonyms/i.test(x)?'Synonyms':META.map(m=>[x.indexOf(m),m]).fi
 const most=(m,asks)=>Math.min(ms(m).limit||Infinity,asks?.get(m)?.max||Infinity),fullSize=(m,v)=>size(m===TITLE?fullTitle(v):v);
 // The maximum is never passed. If no rewrite fits, whole sentences go first, then whole words.
 function capMeta(a,asks){
- for(const m of metaOn()){const s=ms(m),t=m===TITLE,top=most(m,asks);if(!s.limit||!a.meta[m]||clean(s.fixed)||a.lock?.meta?.[m]||fullSize(m,a.meta[m])<=top)continue;
+ for(const m of metaOn()){const s=ms(m),t=m===TITLE,top=most(m,asks);if(!s.limit||!a.meta[m]||(m==='Excerpt'&&twins())||clean(s.fixed)||a.lock?.meta?.[m]||fullSize(m,a.meta[m])<=top)continue;
   const end=v=>t||/[.!?。！？؟।]$/.test(v)||lang()==='Thai'?v:v+(zh()?'。':lang()==='Hindi'?'।':'.'),trim=v=>v.replace(/[\s,;:–—|-]+$/,'').replace(/(\s+(a|an|the|and|or|but|to|of|in|on|for|with|by|at|from|your|how|is|are|that|when|if|so))+$/i,'').replace(/[\s,;:–—|-]+$/,'');let v=t?bareTitle(a.meta[m]):clean(a.meta[m]);
   if(!t){const l=en()?v.split(/(?<=[.!?])\s+/):sentences(v),by=zh()?'':' ';while(l.length>1&&fullSize(m,l.join(by))>top)l.pop();v=l.join(by)}
   if(JOINED.test(v)&&cutter){const l=[...cutter.segment(v)].map(x=>x.segment);while(l.length>1&&fullSize(m,end(l.join('').trim()))>top)l.pop();v=l.join('').replace(/[\s，、；：,;:]+$/,'')}
@@ -923,7 +927,7 @@ Reply with only JSON: {"problems":[{"rule":"the rule that is broken, in a few pl
  note(a.failed.length?`${a.failed.length} left, listed in To check`:'Everything matches the rules');return a}
 // After the user changes something. A run that made only metadata is not judged on its article.
 const rescan=(j,a)=>j.same?metaChecks(a,(a.meta['Focus keyphrase']||'').toLowerCase()):checks(a);
-const noName=a=>{if(!en())a.check.push(`Written in ${lang()}. Ask a fluent speaker to read it before you publish.`);if(ms(TITLE).on&&a.meta[TITLE]&&ms(TITLE).name!==NONE&&!tail())a.check.push('The website name was not found, so the SEO title was counted without it. Add the name in Settings.')};
+const noName=a=>{twin(a);if(!en())a.check.push(`Written in ${lang()}. Ask a fluent speaker to read it before you publish.`);if(ms(TITLE).on&&a.meta[TITLE]&&ms(TITLE).name!==NONE&&!tail())a.check.push('The website name was not found, so the SEO title was counted without it. Add the name in Settings.')};
 const FATAL=['cancelled','rate_limited','not_granted','session_expired','sampling_disabled'];
 const aboutArticle=(keyword,t)=>`Keyword and focus keyphrase, used exactly: ${keyword}
 Topic: ${t.topic.title}. Angle: ${t.topic.angle}
@@ -1256,7 +1260,7 @@ function shape(html,links,only){
  return out}
 function swapPart(html,idx,nodes){const{d,list}=blocksOf(html),first=list[idx[0]];first.before(...nodes);for(const i of idx)list[i].remove();return d.innerHTML.trim()}
 // Puts a change in place, keeps the version before it for Undo and counts the rules again
-async function commit(j,next,info){const was=j.text;siteName=was.site||'';aim=j.aim||null;const b={...was,...next};b.failed=rescan(j,b);j.undo=was;j.text=b;j.changed={ask:'',notes:[],...info,list:compare(was,b)};await save(j)}
+async function commit(j,next,info){const was=j.text;siteName=was.site||'';aim=j.aim||null;const b={...was,...next};if(b.meta[DESC]!==was.meta[DESC]&&b.meta.Excerpt===was.meta.Excerpt)twin(b);b.failed=rescan(j,b);j.undo=was;j.text=b;j.changed={ask:'',notes:[],...info,list:compare(was,b)};await save(j)}
 const undoIt=async j=>{j.text=j.undo;j.undo=null;j.changed=null;await save(j);resultView(j);say('The change was undone.')};
 const changedCard=j=>el('section',{className:'card stack',id:'changed'},el('div',{},el('h2',{textContent:j.changed.list.length?'What changed':'Nothing was changed'}),el('p',{className:'soft',textContent:j.changed.ask?`You asked: ${j.changed.ask}`:'You typed this change yourself.'})),
  j.changed.list.length?diffList(j.changed.list):null,...j.changed.notes.map(n=>el('p',{className:'soft',textContent:n})),
@@ -1403,7 +1407,7 @@ async function editText(j,ask){
  const a=j.text;siteName=a.site||'';const src=asText(a);
  const r=await askJson(['article','write'],`The user asks for this change to the finished article below: ${ask}
 The title, the article, the metadata and the FAQ are all below, and all of them can be edited.
-Make the smallest edits that do it and leave everything else alone. Do not add facts or links that are not already there.
+Make the smallest edits that do it and leave everything else alone. If the request moves, adds or rewrites sections, do all of it. Do not add facts that are not in the article or the request, or links that are not already there.
 Reply with only JSON: {${EDITS},"cannot":"one plain sentence if any part cannot be done, or empty"}. To remove text, use an empty replace. No edits if nothing needs to change.\n\n${src}`);
  const{t,missed}=putEdits(src,r.edits);let ok=!missed,b=null;if(ok)try{b=carry(parse(t),a);const c=tidy(b.html,j.links);b.html=c.html}catch{ok=false}
  if(!ok){note('Checking the whole article for this change');b=await revise(a,j.links,'The user asks for this change: '+ask);b.meta['Focus keyphrase']=a.meta['Focus keyphrase'];b=settle(b)}
@@ -1421,11 +1425,11 @@ Asking for a file format is never a redraw and never about the article. "The cov
  const jobs=(Array.isArray(r.images)?r.images:[]).map(x=>({m:j.images[x.image-1],n:x.image,format:clean(x.format).toLowerCase().replace('jpeg','jpg'),redraw:clean(x.redraw)})).filter(x=>x.format||x.redraw);
  if(jobs.length&&!j.images.length)notes.push('There are no images here yet. Press Make the images first.');
  const words=clean(r.article);let text=null;
- if(words){if(!has)notes.push('There is no article text to change in this run.');else{step('Changing the article',`"${words.slice(0,140)}"`);text=await editText(j,words);if(text.cannot)notes.push(text.cannot)}}
+ if(words){if(!has)notes.push('There is no article text to change in this run.');else{step('Changing the article',`"${words.slice(0,140)}"`);text=await editText(j,words);if(text.cannot)notes.push(text.cannot);if(text.b.html!==j.text.html)notes.push(...(await coldRead(text.b,j.keyword)).map(x=>`A beginner may still get lost. ${x}`))}}
  const asks=new Map();for(const x of Array.isArray(r.metadata)?r.metadata:[]){const m=META.find(m=>m.toLowerCase()===clean(x?.field).toLowerCase()),s=m&&ms(m);if(!m||!clean(x.ask))continue;
   if(!has)notes.push('There is no metadata in this run.');else if(m==='Focus keyphrase')notes.push('The focus keyphrase is always your exact keyword. Start a new article to use another one.');else if(!s.on)notes.push(`${m} is turned off. Turn it on in Settings or under What to include first.`);else if(clean(s.fixed))notes.push(`${m} always uses a fixed value. Change it in Settings.`);
   else asks.set(m,{ask:clean(x.ask),max:+x.max>0?+x.max:0});if(s.limit&&+x.max>s.limit)notes.push(`${m} stays within ${s.limit} characters, the most your settings allow.`)}
- if(asks.size){step('Changing the metadata',[...asks.keys()].join(', '));siteName=j.text.site||'';const b=await fixMeta({...copy(text?text.b:j.text)},asks);b.failed=rescan(j,b);
+ if(asks.size){step('Changing the metadata',[...asks.keys()].join(', '));siteName=j.text.site||'';const b=await fixMeta({...copy(text?text.b:j.text)},asks);if(asks.has(DESC)&&!asks.has('Excerpt'))twin(b);b.failed=rescan(j,b);
   for(const m of asks.keys())if(b.meta[m]===j.text.meta[m])notes.push(`${m} could not be rewritten this time. Try again, or press Edit beside it in the Metadata tab.`);text={b}}
  for(const x of jobs){if(!x.m)continue;const name=x.n>1?`Image ${x.n}`:'Cover';
   try{if(x.redraw||!x.m.svg){step(`Redrawing ${name==='Cover'?'the cover':name.toLowerCase()}`,x.redraw?`"${x.redraw.slice(0,140)}"`:'');await changeImage(j,x.m,x.redraw);list.push({what:`${name} redrawn`,before:'',after:x.redraw||'New drawing'})}
@@ -1614,14 +1618,14 @@ async function lookUp(d,was){
  try{const r=await sample(prompt(['research'],`Find what is out of date or missing in the user's article below. Today is ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}. Search the web for every figure, date, price, rule, law and named product feature that can change over time. Ignore opinions, made-up examples and events that are described as past. Prefer official and original sources.
 Never answer from memory: leave out anything you did not find in the search results. If sources disagree or you are not sure, put it under "unsure".
 Reply with only JSON: {"old":[{"text":"the outdated words copied exactly from the article, 3 to 20 words","now":"what is true today, in one short sentence","source":"https://..."}],"add":[{"section":"the thin section it helps","fact":"one useful fact that is missing","source":"https://..."}],"unsure":["one plain sentence for each claim the user should check"]}
-"old": every one you can prove. "add": 6 at most, only where a section is thin. Use empty lists if there is nothing.
+"old": every one you can prove. "add": 6 at most, only where a section is thin.${clean(d.notes)?' If the user\'s instructions ask for new sections, points or a table, find the facts those need first, and give up to 12.':''} Use empty lists if there is nothing.
 
 Title: ${was.title}
 ${was.html}
 ${was.faq.map(q=>q.join(' ')).join('\n')}`),opts(true));
   if(r.truncated)throw{code:'truncated'};
   const x=parseJson(r.text),seen=new Set((r.sources||[]).map(s=>norm(s.url))),has=whole(was),arr=v=>Array.isArray(v)?v:[],real=u=>/^https?:/i.test(u||'')&&seen.has(norm(u));if(!seen.size)throw{code:'nosearch'};
-  const facts={old:arr(x.old).map(o=>({text:clean(o?.text),now:clean(o?.now),source:clean(o?.source)})).filter(o=>o.text.length>2&&o.now&&real(o.source)&&has.includes(same(o.text))),add:arr(x.add).map(o=>({section:clean(o?.section),fact:clean(o?.fact),source:clean(o?.source)})).filter(o=>o.fact&&real(o.source)).slice(0,6),unsure:arr(x.unsure).map(clean).filter(Boolean).slice(0,8)};
+  const facts={old:arr(x.old).map(o=>({text:clean(o?.text),now:clean(o?.now),source:clean(o?.source)})).filter(o=>o.text.length>2&&o.now&&real(o.source)&&has.includes(same(o.text))),add:arr(x.add).map(o=>({section:clean(o?.section),fact:clean(o?.fact),source:clean(o?.source)})).filter(o=>o.fact&&real(o.source)).slice(0,clean(d.notes)?12:6),unsure:arr(x.unsure).map(clean).filter(Boolean).slice(0,8)};
   note(`${many(facts.old.length,'old fact')}, ${many(facts.add.length,'new fact')}`);return facts}
  catch(e){if(FATAL.includes(e?.code))throw e;note('Could not be done, so the article is fixed without it');return null}}
 // What happened to each old fact, worked out from the finished text
@@ -1629,14 +1633,19 @@ function settleFacts(facts,was,a){const L=was.lock,end=whole(a),fixedText=same([
  return{old:facts.old.map(o=>{const fresh=[...numbers(o.now)].filter(n=>!numbers(o.text).has(n)),got=numbers(end);return{...o,state:fixedText.includes(same(o.text))?'Kept, but out of date':end.includes(same(o.now))||(fresh.length&&fresh.every(n=>got.has(n)))?'Updated':end.includes(same(o.text))?'Not updated':'Reworded or removed'}}),add:facts.add}}
 async function fixArticle(d){
  aimAt(d.keyword);
+ const wants=clean(d.notes)?', except what the user asks for under "Other numbers or instructions". Write every section or point they ask for there, from their own words and the checked facts, and never make up a figure, date or source for it. Where they ask for a figure that is not there, leave it out and say so under CHECK':'';
  const facts=d.refresh&&canSearch?d.facts||(d.facts=await lookUp(d,lockUp(d).a)):null,news=facts&&facts.old.length+facts.add.length>0;
  step('Fixing the article',d.keep.size?`Keeping ${d.keep.size} part(s) as they are`:'');const{a:was,links,kept:names}=lockUp(d);let a=null;
  // With links off, only the images keep their addresses. Kept parts are put back whole, links included
  const unlink=noLinks&&!d.keep.has('links');if(unlink){links.none=true;links.hrefs=[...new DOMParser().parseFromString(was.html,'text/html').querySelectorAll('img[src]')].map(e=>e.getAttribute('src'))}
  for(let i=0;!a;i++)try{a=await rework(was,links,`Do "4. Edit" on the user's own article: read it as a strict editor who did not write it, and rewrite whatever is weak, whole sections if needed. Then make it meet the writing rules and the metadata settings. Return the whole thing.
-${news?`These checked facts are the only source for anything new:\n${JSON.stringify({old:facts.old.map(({text,now})=>({text,now})),add:facts.add.map(({section,fact})=>({section,fact}))})}\nCorrect each "old" one outside the kept parts, wherever it appears. Use an "add" fact where it makes its section more useful, and leave out the rest. Do not name sources. Add nothing else, and keep the meaning, every other fact and all risk wording.`:'There is no research to draw on, so add no facts, figures or claims. Keep the meaning, every fact and all risk wording.'} ${unlink?'Take out every link and keep its words, rewording a sentence that only pointed to a page.':d.keep.has('links')?'Keep every link, with the same words and address.':'Keep the links that help the reader, with the same address, and reword any sentence that points the reader to a page so the link sits on natural words.'} Never add a link.${d.problems.length?`\nProblems already found:\n- ${d.problems.join('\n- ')}`:''}`,['article','edit'],'Fixing');
+${news?`These checked facts are the only source for anything new:\n${JSON.stringify({old:facts.old.map(({text,now})=>({text,now})),add:facts.add.map(({section,fact})=>({section,fact}))})}\nCorrect each "old" one outside the kept parts, wherever it appears. Use an "add" fact where it makes its section more useful, and leave out the rest. Do not name sources. Add nothing else${wants}, and keep the meaning, every other fact and all risk wording.`:`There is no research to draw on, so add no facts, figures or claims${wants}. Keep the meaning, every fact and all risk wording.`} ${unlink?'Take out every link and keep its words, rewording a sentence that only pointed to a page.':d.keep.has('links')?'Keep every link, with the same words and address.':'Keep the links that help the reader, with the same address, and reword any sentence that points the reader to a page so the link sits on natural words.'} Never add a link.${d.problems.length?`\nProblems already found:\n- ${d.problems.join('\n- ')}`:''}`,['article','edit'],'Fixing');
   const size=bulk;if(size(a.html)<size(was.html)*.6)throw{code:'lost'}}
  catch(e){a=null;if(e?.code!=='lost'||i)throw e;note('A part went missing, so this is being done again')}
+ const lost1=await coldRead(a,clean(d.keyword));if(lost1.length)try{
+  const b=await rework(a,links,`A beginner read this article and got lost here:\n- ${lost1.join('\n- ')}\nFix each one, moving or rewriting a part where that is what it takes, as "Reading order" says. Leave the rest alone. Add no facts, figures or links, and keep every fact and all risk wording. Return the whole thing.`,['article','edit'],'Fixing');
+  if(bulk(b.html)<bulk(a.html)*.8||!was.lock.blocks.every(x=>b.html.includes(x)))throw{code:'badedit'};a=b}
+ catch(e){if(FATAL.includes(e?.code))throw e;a.check.push(...lost1.map(x=>`A beginner may get lost. ${x}`))}
  a.meta['Focus keyphrase']=clean(d.keyword);a=settle(addAlways(await checkAndFix(settle(a),links)));a.meta['Focus keyphrase']=clean(d.keyword);a=await finalScan(a,links);
  const lost=unlink?[]:relink(a,was.html);if(unlink){const at=h=>[...new DOMParser().parseFromString(h,'text/html').querySelectorAll('a[href]')].map(x=>x.getAttribute('href')),still=at(a.html),out=[...new Set(at(was.html))].filter(u=>!still.includes(u));if(out.length)a.check.push(`Links taken out, because internal links are off in Settings: ${out.join(', ')}`);if(still.length)a.check.push(`Links left in the parts you kept: ${[...new Set(still)].join(', ')}`)}if(lost.length&&d.keep.has('links'))a.check.push(`Links that no longer fit the text, so add them again if you need them: ${lost.join(', ')}`);
  if(!was.lock.blocks.every(b=>a.html.includes(b)))throw{code:'lost'};
@@ -2008,10 +2017,10 @@ function styleView(said,adding=!style||!!toCheck){
  screen('style',()=>styleView());view('settings');if(said)say(said)}
 
 // ---------- metadata settings screen. Every change is saved as it is made.
-const LABELS={from:'Aim for at least',to:'Aim for at most',limit:'Never over',name:'Website name after the title',sep:'Sign between the title and the website name',site:'Website name',key:'Exact keyphrase',fixed:'Always use this value',rule:'Instructions'};
-const HINTS={name:'Such as "Your title | Example". It is counted either way. Choose "My website adds it" if the name would show twice.',site:'Leave empty to use the name found on your website.',fixed:'Leave empty to let Claude choose.'};
-const CHOICES={name:[ADD,AUTO,NONE],sep:['|','-'],key:m=>m===TITLE?[START,ANY,NO_KEY]:[NEED_KEY,NO_KEY]};
-const isChanged=m=>!!custom[m],gist=m=>{const s=ms(m,true);return!s.on?'Not included':clean(s.fixed)?`Always "${clean(s.fixed)}"`:m==='Focus keyphrase'?'The chosen keyword':m==='Synonyms'?`${s.from} to ${s.to} variations`:s.limit?`${s.from} to ${s.to} characters, never over ${s.limit}${m===TITLE&&s.name!==NONE?', website name included':''}`:s.rule};
+const LABELS={source:'What to use',from:'Aim for at least',to:'Aim for at most',limit:'Never over',name:'Website name after the title',sep:'Sign between the title and the website name',site:'Website name',key:'Exact keyphrase',fixed:'Always use this value',rule:'Instructions'};
+const HINTS={source:'Many websites show the excerpt as the summary above the article. The other settings here are only used for its own text.',name:'Such as "Your title | Example". It is counted either way. Choose "My website adds it" if the name would show twice.',site:'Leave empty to use the name found on your website.',fixed:'Leave empty to let Claude choose.'};
+const CHOICES={source:[TWIN,OWNTEXT],name:[ADD,AUTO,NONE],sep:['|','-'],key:m=>m===TITLE?[START,ANY,NO_KEY]:[NEED_KEY,NO_KEY]};
+const isChanged=m=>!!custom[m],gist=m=>{const s=ms(m,true);return!s.on?'Not included':clean(s.fixed)?`Always "${clean(s.fixed)}"`:m==='Focus keyphrase'?'The chosen keyword':m==='Excerpt'&&twins()?TWIN:m==='Synonyms'?`${s.from} to ${s.to} variations`:s.limit?`${s.from} to ${s.to} characters, never over ${s.limit}${m===TITLE&&s.name!==NONE?', website name included':''}`:s.rule};
 async function setMeta(next,said){custom=trimMeta(next);touched=true;const ok=await saveDone();say(ok?said:'This change works now, but it could not be saved for next time.')}
 const openSettings=()=>settingsView(null);
 const setLocale=async x=>{locale=trimLocale({...locale,...x});localeTouched=true;f={...f,...locale};const ok=await saveDone();fill();say(ok?'Saved for every new article.':'This change works now, but it could not be saved for next time.')};
