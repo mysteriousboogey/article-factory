@@ -1137,6 +1137,79 @@ const copyBtn=(label,get,rich)=>{const b=ibtn('copy',label,async()=>{let t='Copi
 const val=(name,v,extra)=>{const b=copyBtn('Copy',()=>v);b.setAttribute('aria-label','Copy '+name);return el('div',{className:'val'},el('b',{},name,extra?el('em',{textContent:extra}):null),el('span',{textContent:v}),b)};
 let tab=null;
 
+// ---------- Word file
+// A .docx is a zip of XML files. They are stored without compression, so no library is needed.
+const bytes=s=>new TextEncoder().encode(s),le=(...p)=>Uint8Array.from(p.flatMap(([v,n])=>Array.from({length:n},(_,i)=>v>>>8*i&255)));
+const CRC=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n}),crcOf=b=>{let c=-1;for(const x of b)c=CRC[(c^x)&255]^c>>>8;return(c^-1)>>>0};
+function zip(files){
+ const out=[],dir=[];let at=0,len=0;
+ for(const[name,b]of files){const n=bytes(name),info=le([20,2],[0x800,2],[0,2],[0,2],[33,2],[crcOf(b),4],[b.length,4],[b.length,4],[n.length,2],[0,2]);
+  out.push(le([0x04034b50,4]),info,n,b);const d=[le([0x02014b50,4],[20,2]),info,le([0,2],[0,2],[0,2],[0,4],[at,4]),n];dir.push(...d);at+=30+n.length+b.length;len+=46+n.length}
+ return[...out,...dir,le([0x06054b50,4],[0,4],[files.length,2],[files.length,2],[len,4],[at,4],[0,2])]}
+const WORDLANG={Malay:'ms-MY',Hindi:'hi-IN',Arabic:'ar-SA',Thai:'th-TH','Chinese (Simplified)':'zh-CN','Chinese (Traditional)':'zh-TW'};
+const BLOCK=/^(P|DIV|H[1-6]|UL|OL|LI|TABLE|BLOCKQUOTE|PRE|HR|FIGURE|FIGCAPTION)$/,WIDTH=9026; // A4 with normal margins, in twentieths of a point
+// Turns the page's own HTML into Word's, with real headings, lists, tables and links
+function wordFile(body){
+ const xt=s=>esc(s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'')),rtl=lang()==='Arabic',rels=[],lists=[];
+ const rel=(type,target,out)=>rels.push(`<Relationship Id="r${rels.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${esc(target)}"${out?' TargetMode="External"':''}/>`)&&'r'+rels.length;
+ rel('styles','styles.xml');rel('numbering','numbering.xml');
+ const link=h=>{if(!h||h[0]==='#')return'';try{const u=new URL(h,host(f.website)?'https://'+host(f.website):undefined);return/^(https?|mailto|tel):$/.test(u.protocol)?u.href:''}catch{return''}};
+ const runs=(nodes,s,out=[])=>{for(const n of nodes){const t=n.tagName;
+  if(n.nodeType===3){const last=out[out.length-1],put=v=>{if(v)out.push({...s,t:v})};if(s.pre)n.data.split('\n').forEach((l,i)=>{if(i)out.push({br:1});put(l)});else{const v=n.data.replace(/[ \t\r\n]+/g,' ');put(!last||last.br||last.t?.endsWith(' ')?v.replace(/^ /,''):v)}}
+  else if(t==='BR')out.push({br:1});
+  else if(t==='IMG')out.push({...s,t:`<Image: ${n.alt||'no alt text'}>`,href:link(n.getAttribute('src'))||s.href})
+  else if(n.nodeType===1)runs(n.childNodes,{...s,b:s.b||/^(STRONG|B)$/.test(t),i:s.i||/^(EM|I)$/.test(t),v:t==='SUP'?'superscript':t==='SUB'?'subscript':s.v,code:s.code||t==='CODE',href:t==='A'?link(n.getAttribute('href')):s.href},out)}
+  return out};
+ const run=r=>{if(r.br)return'<w:r><w:br/></w:r>';
+  const x=`<w:r><w:rPr>${r.code?'<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>':''}${r.b?'<w:b/><w:bCs/>':''}${r.i?'<w:i/><w:iCs/>':''}${r.href?'<w:color w:val="0563C1"/><w:u w:val="single"/>':''}${r.v?`<w:vertAlign w:val="${r.v}"/>`:''}${rtl?'<w:rtl/>':''}</w:rPr><w:t xml:space="preserve">${xt(r.t)}</w:t></w:r>`;
+  return r.href?`<w:hyperlink r:id="${rel('hyperlink',r.href,true)}">${x}</w:hyperlink>`:x};
+ const para=(list,c)=>`<w:p><w:pPr>${c.style?`<w:pStyle w:val="${c.style}"/>`:''}${c.page?'<w:pageBreakBefore/>':''}${c.num?`<w:numPr><w:ilvl w:val="${c.level}"/><w:numId w:val="${c.num}"/></w:numPr>`:''}${c.line?'<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="BFBFBF"/></w:pBdr>':''}${!c.num&&c.level>=0?`<w:ind w:left="${720*(c.level+1)}"/>`:''}</w:pPr>${list.map(run).join('')}</w:p>`;
+ const table=t=>{
+  const rows=[...t.rows],cols=Math.max(1,...rows.map(r=>[...r.cells].reduce((n,c)=>n+c.colSpan,0))),w=Math.floor(WIDTH/cols),down=[];
+  const cell=(span,merge,head,inner)=>`<w:tc><w:tcPr><w:tcW w:w="${w*span}" w:type="dxa"/>${span>1?`<w:gridSpan w:val="${span}"/>`:''}${merge}${head?'<w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/>':''}</w:tcPr>${inner||'<w:p/>'}</w:tc>`;
+  return(t.caption?blocks(t.caption.childNodes,{b:true}):'')+`<w:tbl><w:tblPr>${rtl?'<w:bidiVisual/>':''}<w:tblW w:w="${w*cols}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>`).join('')}</w:tblBorders><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="115" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="115" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${`<w:gridCol w:w="${w}"/>`.repeat(cols)}</w:tblGrid>${rows.map(r=>{
+   let at=0,x='';const above=()=>{while(down[at]?.left){const d=down[at];d.left--;x+=cell(d.span,'<w:vMerge/>',d.head,'');at+=d.span}};
+   for(const c of r.cells){above();const head=c.tagName==='TH',span=c.colSpan;down[at]={left:c.rowSpan-1,span,head};x+=cell(span,c.rowSpan>1?'<w:vMerge w:val="restart"/>':'',head,blocks(c.childNodes,{b:head,style:'TableText'}));at+=span}
+   above();while(at<cols){x+=cell(1,'',false,'');at++;above()}
+   return`<w:tr><w:trPr><w:cantSplit/>${r.parentNode.tagName==='THEAD'?'<w:tblHeader/>':''}</w:trPr>${x}</w:tr>`}).join('')}</w:tbl><w:p/>`};
+ function blocks(nodes,c={}){
+  let out='',loose=[];const flush=()=>{const r=runs(loose,{b:c.b,pre:c.pre});loose=[];if(r.some(x=>x.br||clean(x.t))){out+=para(r,c);c={...c,num:0}}}; // only the first paragraph of a list item has the bullet
+  for(const n of nodes){const t=n.tagName||'';if(!BLOCK.test(t)){loose.push(n);continue}flush();
+   if(t==='HR')out+=para([],{line:true});
+   else if(t==='TABLE')out+=n.rows.length?table(n):'';
+   else if(t==='UL'||t==='OL'){const level=Math.min(8,(c.level??-1)+1),num=t==='OL'?lists.push(level)+1:1;for(const li of n.children)out+=blocks(li.childNodes,{...c,num,level})}
+   else{out+=blocks(n.childNodes,{...c,...(/^H\d$/.test(t)?{style:t==='H1'?'Title':'Heading'+t[1],page:n.className==='page'}:t==='BLOCKQUOTE'?{style:'Quote'}:t==='PRE'?{pre:true}:n.className==='place'?{style:'ImagePlace'}:{})});c={...c,num:0}}}
+  flush();return out}
+ const main=blocks(body.childNodes),W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',L=WORDLANG[lang()],levels=(kind,text)=>Array.from({length:9},(_,i)=>`<w:lvl w:ilvl="${i}"><w:start w:val="1"/><w:numFmt w:val="${kind}"/><w:lvlText w:val="${text(i)}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="${720*(i+1)}" w:hanging="360"/></w:pPr></w:lvl>`).join('');
+ const style=(id,name,before,after,size,more='',first='')=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr>${/^H/.test(id)?'<w:keepNext/>':''}${first}<w:spacing w:before="${before}" w:after="${after}"/>${more}${/^H/.test(id)?`<w:outlineLvl w:val="${id.slice(-1)-1}"/>`:''}</w:pPr><w:rPr>${/^(H|Title)/.test(id)?'<w:b/><w:bCs/>':id==='Quote'?'<w:i/><w:iCs/>':''}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr></w:style>`;
+ const xml=(name,s)=>[name,bytes('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+s)],R='xmlns="http://schemas.openxmlformats.org/package/2006/relationships"',T='application/vnd.openxmlformats-officedocument.wordprocessingml.';
+ return new Blob(zip([
+  xml('[Content_Types].xml',`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${T}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${T}styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${T}numbering+xml"/></Types>`),
+  xml('_rels/.rels',`<Relationships ${R}><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`),
+  xml('word/document.xml',`<w:document ${W} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${main}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`),
+  xml('word/_rels/document.xml.rels',`<Relationships ${R}>${rels.join('')}</Relationships>`),
+  xml('word/styles.xml',`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Tahoma"/><w:sz w:val="22"/><w:szCs w:val="22"/>${L?`<w:lang w:val="${L}" w:eastAsia="${L}" w:bidi="${L}"/>`:''}</w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr>${rtl?'<w:bidi/>':''}<w:spacing w:after="160" w:line="276" w:lineRule="auto"/></w:pPr></w:style>${style('Title','Title',0,240,44)}${[[2,32],[3,26],[4,24],[5,22],[6,22]].map(([n,s])=>style('Heading'+n,'heading '+n,n===2?360:240,120,s)).join('')}${style('Quote','Quote',120,160,22,'<w:ind w:left="567" w:right="567"/>')}${style('ImagePlace','Image Place',240,320,20,'<w:jc w:val="center"/>','<w:shd w:val="clear" w:color="auto" w:fill="FFF2CC"/>')}${style('TableText','Table Text',0,0,20)}</w:styles>`),
+  xml('word/numbering.xml',`<w:numbering ${W}><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/>${levels('bullet',()=>'•')}</w:abstractNum><w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="hybridMultilevel"/>${levels('decimal',i=>`%${i+1}.`)}</w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>${lists.map((l,i)=>`<w:num w:numId="${i+2}"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="${l}"><w:startOverride w:val="1"/></w:lvlOverride></w:num>`).join('')}</w:numbering>`)]))}
+// Where each image goes. It is saved with the article, because the pictures are not
+const placesOf=j=>j.images.length?j.images.map(({file,placement,alt})=>({file,placement,alt})):j.places||[];
+// The draft in two sections: the article with its title, a marker where each image goes and the FAQ, then the metadata on a new page
+function draftFile(j){
+ const a=j.text,{d}=blocksOf(a.html),own=[...d.children],put=(tag,text)=>d.append(el(tag,{textContent:text})),plain=s=>s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim(),rest=[],last=new Map();
+ placesOf(j).forEach((m,i)=>{
+  // The placement names a heading and quotes the paragraph the image goes under
+  const at=` ${plain(m.placement)} `,said=[...m.placement.matchAll(/["“「]([^"”」]+)["”」]/g)].map(x=>plain(x[1])).filter(Boolean),head=own.filter(n=>/^H[2-4]$/.test(n.tagName)&&plain(n.textContent)&&at.includes(` ${plain(n.textContent)} `)).sort((x,y)=>y.textContent.length-x.textContent.length)[0];
+  const spot=i&&(own.find(n=>n.tagName==='P'&&said.some(s=>plain(n.textContent).startsWith(s)))||(head&&(head.nextElementSibling||head)));
+  const p=el('p',{className:'place'},el('b',{textContent:`<${i?`Image ${i+1}`:'Cover image'}: ${m.file}>`}),el('br'),`Alt text: ${m.alt||'none'}`);
+  if(!i)d.prepend(p);else if(spot){(last.get(spot)||spot).after(p);last.set(spot,p)}else{p.append(el('br'),`Place it here: ${m.placement||'not given'}`);rest.push(p)}});
+ d.prepend(el('h1',{textContent:a.title}));
+ if(rest.length){put('h2','Images to place');d.append(...rest)}
+ if(a.faq.length){put('h2','FAQ');for(const[q,x]of a.faq){put('h3',q);x.split(/\n+/).forEach(l=>put('p',l))}}
+ d.append(el('h2',{className:'page',textContent:'Metadata'}),el('table',{},...[['WordPress title',a.title],...(j.aim?.list?.length?[['Target keywords',[j.aim.keyword,...j.aim.list].join(', ')]]:[]),...META.filter(m=>a.meta[m]).map(m=>[m,a.meta[m]])].map(([m,v])=>el('tr',{},el('th',{textContent:m}),el('td',{textContent:v})))));
+ return wordFile(d)}
+const wordBtn=j=>{const b=ibtn('down','Download Word file',async()=>{
+ downloads??=await ready.downloads;if(!downloads)return say('Downloads are not available here. Open Editorial on claude.ai or in the Claude app.');b.disabled=true;
+ try{await downloads.save({filename:`${slugify(j.text.meta.Slug||j.text.title)}.docx`,data:draftFile(j)});say(placesOf(j).length?'':'Saved without image places, because this article has none.')}catch(e){if(e?.code!=='declined')say('The Word file could not be saved. Try again.')}b.disabled=false});return b};
+
 // ---------- editing one part of a finished article
 // Every part has an Edit button. The user says what to change or types it, and only that part is replaced: the rest is never sent back, so it cannot change.
 const PLAIN=/^(P|H[2-4])$/,WHOLE=/^(P|H[2-6]|UL|OL|TABLE|FIGURE|BLOCKQUOTE|PRE|HR|IMG)$/;
@@ -1257,16 +1330,16 @@ function resultView(j){
   const art=el('div',{className:'art',dir:lang()==='Arabic'?'rtl':'ltr'}),code=el('pre',{textContent:wide(a.html),hidden:true});
   if(window.DOMPurify)art.append(...articleView(j));else{art.hidden=true;code.hidden=false}
   const flip=btn('Show HTML',()=>{code.hidden=!code.hidden;art.hidden=!code.hidden;flip.textContent=code.hidden?'Show HTML':'Show preview'});
-  tabs.push(['Article',0,[el('div',{className:'tools'},Object.assign(copyBtn('Copy article',()=>wide(a.html),true),{className:'main'}),copyBtn('Copy title',()=>a.title),copyBtn('Copy HTML',()=>wide(a.html)),flip),el('p',{className:'soft',style:'margin:-8px 0 18px',textContent:'Press Edit beside any section to change only that part.'}),el('div',{className:'vals only'},titleRow(j)),art,code]]);
+  tabs.push(['Article',0,[el('div',{className:'tools'},Object.assign(copyBtn('Copy article',()=>wide(a.html),true),{className:'main'}),copyBtn('Copy title',()=>a.title),copyBtn('Copy HTML',()=>wide(a.html)),wordBtn(j),flip),el('p',{className:'soft',style:'margin:-8px 0 18px',textContent:'Press Edit beside any section to change only that part.'}),el('div',{className:'vals only'},titleRow(j)),art,code]]);
   siteName=a.site||'';const count=m=>{const n=size(a.meta[m]),all=size(fullTitle(a.meta[m]));return`${n} characters${m===TITLE&&all!==n?`, ${all} with the website name`:''}`};
   tabs.push(['Metadata',0,[el('div',{className:'tools'},ibtn('set','Metadata settings',openSettings),(l=>l.length?chip(`${many(l.length,'problem')}, listed in To check`,'warn'):chip('Every field meets your settings','ok','good'))(metaChecks(a,(a.meta['Focus keyphrase']||'').toLowerCase()))),el('div',{className:'vals'},val('WordPress title',a.title),j.aim?.list?.length?val('Target keywords',[j.aim.keyword,...j.aim.list].join(', ')):null,j.t?.est?.length?el('div',{className:'val'},el('b',{textContent:'Estimated SV and KD'}),el('span',{},...j.t.est.map(x=>el('div',{textContent:x})),el('small',{className:'soft',textContent:NOTE}))):null,...META.filter(m=>a.meta[m]&&(m!=='Focus keyphrase'||ms(m).on)).map(m=>metaVal(j,m,META_DEFAULTS[m].limit?count(m):'')))]]);
   if(a.faq.length)tabs.push(['FAQ',a.faq.length,[el('div',{className:'tools'},copyBtn('Copy the whole FAQ',()=>a.faq.map(q=>q.join('\n')).join('\n\n'))),el('div',{className:'vals'},...a.faq.map((q,i)=>faqRow(j,i)))]])}
  if(a.meta)tabs.push(factsTab(j),qualityTab(j));
  if(j.images.length)tabs.push(['Images',j.images.length,[el('div',{className:'tools'},ibtn('set','Image settings',()=>imagesView({text:'Redo all images',run:()=>redoImages(j)}))),el('div',{className:'pics'},...j.images.map((m,i)=>{const spot=el('div'),label=i?`Image ${i+1}`:'Cover',done1=()=>{shut=null;spot.replaceChildren()},fig=el('figure',{},m.url?el('img',{src:m.url,alt:m.alt,width:m.size[0],height:m.size[1]}):el('p',{className:'none soft',textContent:'Not drawn yet. Press Redo to try again.'}),
   el('figcaption',{},el('div',{},el('b',{textContent:i?`Image ${i+1}`:'Cover'}),el('div',{className:'soft',textContent:`${m.placement}. ${m.size.join(' x ')} px${m.blob?`, ${Math.ceil(m.blob.size/1000)} KB`:''}`})),
-   el('div',{className:'row'},m.url&&downloads?ibtn('down','Download',async()=>{try{await downloads.save({filename:m.file,data:m.blob})}catch(e){if(e.code!=='declined')say('That image could not be saved here. Right-click it to save it.')}}):null,m.svg?btn('Edit',()=>{opening(done1);spot.replaceChildren(editor(()=>label,{close:done1,eg:'Such as: make the background lighter, or replace the bull with a chart',ask:w=>runPart(j,label,w,'img'+i,async()=>{await changeImage(j,m,w);j.undo=null;j.changed={ask:w,notes:[],list:[{what:`${label} redrawn`,before:'',after:w}]}})}));spot.scrollIntoView({block:'nearest'})}):null,ibtn('redo','Redo',()=>go(async()=>{step(`Redrawing ${m.file}`);await redoImage(j,m);tab='Images';resultView(j)})))),spot,
-  m.svg?el('div',{className:'row',role:'group',ariaLabel:'Format'},el('b',{className:'soft',textContent:'Format'}),...Object.keys(TYPES).map(k=>{const b=btn(k.toUpperCase(),async()=>{const y=scrollY;try{await setFormat(m,k);resultView(j);scrollTo(0,y)}catch{say(`This browser cannot make a ${k.toUpperCase()} file.`)}},'fmt');b.setAttribute('aria-pressed',String(m.type===k));return b}),m.type==='svg'?el('span',{className:'soft',textContent:m.words?.length?'For Canva, use PNG when the image has words.':'Made to open in Canva. It is 200 px wide, as Canva asks, and stays sharp at any size.'}):null):null,
-  el('div',{className:'vals'},val('File name',m.file),m.words?.length?val('Words on it',m.words.join(', ')):null,textRow('Alt text',m.alt,'alt'+i,{eg:'Such as: mention the 4-hour chart',save:async v=>{m.alt=v;stay(j,'Alt text saved.')},ask:w=>runPart(j,`${label} alt text`,w,'alt'+i,async()=>{const r=await askFields(j,'the alt text of an image',{alt:m.alt},w);const was=m.alt;m.alt=r.now.alt;j.undo=null;j.changed={ask:w,notes:r.notes,list:was===m.alt?[]:[{what:'Alt text changed',before:was,after:m.alt}]}})}),val('Prompt',m.prompt)));fig.dataset.part='img'+i;return fig})),el('p',{className:'soft',style:'margin-top:24px',textContent:'Download the images you want to keep. Only those of the last article are kept here, and My articles has none.'})]]);
+   el('div',{className:'row'},m.url&&downloads?ibtn('down','Download',async()=>{try{await downloads.save({filename:m.file,data:m.blob})}catch(e){if(e.code!=='declined')say('That image could not be saved here. Right-click it to save it.')}}):null,m.svg?btn('Edit',()=>{opening(done1);spot.replaceChildren(editor(()=>label,{close:done1,eg:'Such as: make the background lighter, or replace the bull with a chart',ask:w=>runPart(j,label,w,'img'+i,async()=>{await changeImage(j,m,w);await save(j);j.undo=null;j.changed={ask:w,notes:[],list:[{what:`${label} redrawn`,before:'',after:w}]}})}));spot.scrollIntoView({block:'nearest'})}):null,ibtn('redo','Redo',()=>go(async()=>{step(`Redrawing ${m.file}`);await redoImage(j,m);await save(j);tab='Images';resultView(j)})))),spot,
+  m.svg?el('div',{className:'row',role:'group',ariaLabel:'Format'},el('b',{className:'soft',textContent:'Format'}),...Object.keys(TYPES).map(k=>{const b=btn(k.toUpperCase(),async()=>{const y=scrollY;try{await setFormat(m,k);await save(j);resultView(j);scrollTo(0,y)}catch{say(`This browser cannot make a ${k.toUpperCase()} file.`)}},'fmt');b.setAttribute('aria-pressed',String(m.type===k));return b}),m.type==='svg'?el('span',{className:'soft',textContent:m.words?.length?'For Canva, use PNG when the image has words.':'Made to open in Canva. It is 200 px wide, as Canva asks, and stays sharp at any size.'}):null):null,
+  el('div',{className:'vals'},val('File name',m.file),m.words?.length?val('Words on it',m.words.join(', ')):null,textRow('Alt text',m.alt,'alt'+i,{eg:'Such as: mention the 4-hour chart',save:async v=>{m.alt=v;await save(j);stay(j,'Alt text saved.')},ask:w=>runPart(j,`${label} alt text`,w,'alt'+i,async()=>{const r=await askFields(j,'the alt text of an image',{alt:m.alt},w);const was=m.alt;m.alt=r.now.alt;await save(j);j.undo=null;j.changed={ask:w,notes:r.notes,list:was===m.alt?[]:[{what:'Alt text changed',before:was,after:m.alt}]}})}),val('Prompt',m.prompt)));fig.dataset.part='img'+i;return fig})),el('p',{className:'soft',style:'margin-top:24px',textContent:'Download the images you want to keep. Only those of the last article are kept here, and My articles has none.'})]]);
  if(todo.length)tabs.push(['To check',todo.length,[el('ul',{className:'todo'},...todo.map(t=>el('li',{},icon('warn'),el('span',{textContent:t}))))]]);
  if(j.fix)tabs.push(['Changes',j.fix.list.length,[j.fix.kept.length?el('p',{className:'soft',style:'margin-bottom:16px',textContent:`Kept as you wrote it: ${j.fix.kept.join(', ')}.`}):null,j.fix.list.length?diffList(j.fix.list):el('p',{textContent:'Nothing needed to change.'})].filter(Boolean)]);
  const fx=j.fix?.facts;if(fx&&fx.old.length+fx.add.length)tabs.push(['Updated facts',fx.old.length+fx.add.length,[el('ul',{className:'diff'},...fx.old.map(o=>el('li',{},el('b',{textContent:o.state}),el('p',{},el('span',{className:'soft',textContent:'In your article: '}),el('del',{textContent:o.text})),el('p',{},el('span',{className:'soft',textContent:'Found: '}),el('ins',{textContent:o.now})),srcLink(o.source))),...fx.add.map(o=>el('li',{},el('b',{textContent:o.section?`Found for "${o.section}"`:'New fact found'}),el('p',{textContent:o.fact}),srcLink(o.source))))]]);
@@ -1337,9 +1410,9 @@ Asking for a file format is never a redraw and never about the article. "The cov
  j.changed={ask,list,notes};if(jobs.length&&!words&&!asks.size)tab='Images';if(asks.size&&!words)tab='Metadata';resultView(j)}
 async function save(j){
  if(!db||!j.text.meta)return false;let lost=false;
- try{if(!j.id)j.id='a'+Date.now();const{keyword,links,t,text,found,fix,same,aim,lang,country,facts,review:report}=j,ref=db.doc(inSpace('articles/'+j.id)),d=await ref.get(),old=d.exists?d.data():null;
+ try{if(!j.id)j.id='a'+Date.now();const{keyword,links,t,text,found,fix,same,aim,lang,country,facts,review:report}=j,places=j.places=placesOf(j),ref=db.doc(inSpace('articles/'+j.id)),d=await ref.get(),old=d.exists?d.data():null;
   if(old?.text&&!sameText(old.text,text))try{await keepVersion(j.id,old)}catch{lost=true}
-  await ref.set(copy({keyword,links,t:t||null,text,found:found||'',fix:fix||null,aim:aim||null,same:!!same,lang:lang||ENGLISH,country:country||'',facts:facts||null,review:report||null,at:Date.now(),label:stateOf(old),folder:old?.folder||''}));$('b-past').hidden=false;if(lost)say('Saved, but the text before it could not be kept under Older versions.');return true}
+  await ref.set(copy({keyword,links,t:t||null,text,found:found||'',fix:fix||null,aim:aim||null,same:!!same,lang:lang||ENGLISH,country:country||'',facts:facts||null,review:report||null,places,at:Date.now(),label:stateOf(old),folder:old?.folder||''}));$('b-past').hidden=false;if(lost)say('Saved, but the text before it could not be kept under Older versions.');return true}
  catch(e){say(e?.code==='quota_exceeded'?'Editorial is full, so this article could not be saved. Copy it, then delete articles you no longer need.':'This article could not be saved to My articles. Copy it before you leave.');return false}}
 // The settings of a space: the keywords already written about, the metadata settings the user changed, the image settings and the writing style. Never the sheet link.
 const kept1=()=>JSON.parse(JSON.stringify({done,meta:custom,images:pics,internalLinks:noLinks?'off':'on',style:style||false,locale}));
@@ -1772,7 +1845,7 @@ async function refreshView(said){
  screen('refresh',()=>refreshView());view('settings');if(typeof said==='string')say(said)}
 
 // ---------- image settings screen
-const redoImages=j=>go(async()=>{await makeImages(j);resultView(j)},['Planning the images','Drawing the images']);
+const redoImages=j=>go(async()=>{await makeImages(j);await save(j);resultView(j)},['Planning the images','Drawing the images']);
 // Asks for the image settings the first time pictures are about to be made. After that they are used as they are.
 const withPics=(text,run)=>pics.asked?run():imagesView({text,run});
 // The same choice for articles started from a keyword list or a Search Console plan

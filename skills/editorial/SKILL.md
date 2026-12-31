@@ -232,4 +232,5 @@ Never save the website, sheet link or any other setup answer yourself, in memory
 - **An existing article to fix, or a pasted draft to check:** follow **Fix an existing article** in `article.md`.
 - **An article to use as a style reference:** if the user gives one in the chat and asks to write like it, follow **When the user gives a reference article** in `writing.md` for every article in this chat. To keep a style for later runs, they add it in the app under **Settings > Writing style**.
 - **A Search Console export in the chat:** follow **Search Console data** in `keywords.md`.
+- **"Export as Word" or "give me a docx":** the app has **Download Word file** on every finished article. For an article written in the chat, make a `.docx` in two sections. First the article: title, full text with real headings, lists, tables and links, a highlighted line where each image goes, such as `<Image 2: file-name.jpg>` with its alt text and never the picture itself, and the FAQ. Then, on a new page, every metadata field in a table. Never change the wording.
 - **"/editorial setup":** do only **First-time setup** in `keywords.md`.

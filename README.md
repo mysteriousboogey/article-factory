@@ -163,6 +163,20 @@ In a section, click one paragraph, heading, list or table to change only that. N
 
 To change several things at once, ask under **What next?**.
 
+## Export as a Word draft
+
+On a finished article, press **Download Word file** in the **Article** tab. The `.docx` has two sections.
+
+**Article:**
+
+- the title and full article, with real headings, lists, tables and links
+- a highlighted line where each image goes, such as `<Image 2: file-name.jpg>`, with its alt text. The pictures themselves are not in the file: download them from the **Images** tab
+- the FAQ
+
+**Metadata**, on a new page: every field, in a table.
+
+An image whose place cannot be found in the text is listed under **Images to place**. It also works from **My articles**, but articles saved before version 4.6.0 have no image places. **To check** is left out, so go through it in the app first.
+
 ## Metadata settings
 
 Press **Settings** in the app to change how each field is written: length, website name, keyphrase, instructions, a fixed value, or whether to include it at all. By default the SEO title is 55 to 60 characters with the website's name counted, as in "Title | Website Name". You can switch the sign to a dash.
@@ -191,7 +205,7 @@ Every article is kept under **My articles**, for the website that is open.
 - **Reopen and edit** any article by pressing it. Press **Options** to move, label or delete it.
 - **Older versions:** each time the text changes, the one before it is kept, up to the last 10. Open one to read it, and press **Restore this version** to bring it back. The text it replaces is kept too.
 
-Images are not kept, so download them before you leave.
+Images are not kept, only where each one goes, so download them before you leave.
 
 ## Languages
 
