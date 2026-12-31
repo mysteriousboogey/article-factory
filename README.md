@@ -27,7 +27,12 @@ Each article is researched, planned, written and then edited in a separate pass,
 
 Press **Settings > Writing style** and reference the article you are most proud of. Editorial works out how you write and follows it in new articles. You can add up to 3 articles.
 
-It learns:
+Choose how to add them:
+
+- **Paste the text:** learns everything below. Metadata is learned only if you paste it with the article.
+- **Use a link:** learns only how the text is worded. The app cannot open a page itself, so it relies on Claude's web search, which may show only part of the text. It cannot learn metadata, count the layout or keep passages. If the page does not come up in the search, the app says so and learns nothing. New, private or blocked pages often do not come up.
+
+From pasted text, it learns:
 
 - **How you write:** voice, tone, rhythm, introductions and endings
 - **How you lay out an article:** length, number of sections, paragraph length, lists, tables
