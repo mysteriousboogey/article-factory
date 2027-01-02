@@ -51,16 +51,17 @@ const CHECK='Check your choices',GROUPS=[ // wide: takes the full row. The rest 
  {id:'sheetLink',ask:'Google Sheet link',wide:true,hint:'For a new sheet, open sheets.new and paste its link.',p:'https://docs.google.com/spreadsheets/d/...',when:f=>research(f)&&f.sheet==='Use my sheet'}]],
 ['Content and images',[
  {id:'skip',ask:'What should it include?',parts:true,wide:true,hint:'Everything starts on. Untick what you do not need. Fewer parts finish sooner.',when:is(FULL,OWN)},
- {id:'overlay',ask:'Where does your cover overlay (logo and title) go?',o:[['No overlay'],['Left side'],['Right side'],['Bottom']],when:cover},
+ {id:'overlay',ask:'Cover overlay (logo and title)?',o:[['No overlay'],['Left side'],['Right side'],['Bottom']],when:cover},
  {id:'labels',ask:'Text on the inside images?',o:[['No text'],['Short labels'],['Labels and a heading']],when:cover},
  {id:'coverText',ask:'Text on the cover?',o:[['No text'],['Article title'],['Short headline']],when:f=>cover(f)&&(!f.overlay||f.overlay==='No overlay')},
  {id:'style',ask:'Image style?',o:[['Illustration'],['Infographic'],['Simple icons']],when:cover},
  {id:'colours',ask:'Brand colours?',o:[["Use my website's colours"],['Dark background'],['Light background']],when:cover},
- {id:'codes',ask:'Brand colour codes',p:'#0F3D2A, #B8F5D0',when:cover},
  {id:'size',ask:'Image sizes?',o:[['Standard','Cover 393 x 179 px, inside 638 x 410 px'],['Large','Cover 1200 x 630 px, inside 1200 x 800 px']],when:cover},
+ {id:'codes',ask:'Brand colour codes',p:'#0F3D2A, #B8F5D0',when:cover},
  {id:'imgNotes',ask:'Anything else for every image',p:'Always use a white background',rows:2,when:cover}]],
 [CHECK,[{id:'notes',ask:'Other numbers or instructions',p:'Type here',rows:3,wide:true,when:f=>!!f.task&&f.task!==DRAFT&&f.task!==GSC}]]];
 const SHORT={lang:'Language',country:'Readers in',mains:'Keywords',skip:'Included',task:'Task',type:'Keyword type',mode:'How it runs',length:'Keyword length',sv:'Search volume (SV)',kd:'Keyword difficulty (KD)',sheet:'Keyword sheet',overlay:'Cover overlay',coverText:'Text on the cover',labels:'Text on inside images',style:'Image style',codes:'Colour codes',imgNotes:'Image notes',articles:'Articles',count:'Keywords for each article',colours:'Brand colours',size:'Image sizes',notes:'Notes'};
+const TASKS=[['Write something new',[FULL,OWN]],['Plan what to write',[FIND,GSC]],['Work on what you have',[DRAFT,IMAGES]]];
 // Nothing is preselected or recommended. SKIPPED is what an unanswered optional question means.
 const DEFAULTS={},SKIPPED={length:'Mix of both',sv:'No preference',kd:'No preference',articles:'1',count:'1',overlay:'No overlay',coverText:'No text',labels:'No text',style:'Illustration',colours:"Use my website's colours",size:'Standard'};
 const val1=id=>id==='lang'?lang():clean(f[id])||SKIPPED[id]||'';
@@ -70,14 +71,16 @@ const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(t
 const btn=(text,onclick,className='')=>el('button',{type:'button',textContent:text,onclick,className});
 // ---------- look: icons and small movements
 const ICONS={[FULL]:'M4 19L15 8M13 6l5 5M18 3v3M21 6h-3M5 5v3M8 6.500H3M19 15v3M21 16.500h-4',[OWN]:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',[FIND]:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',[IMAGES]:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',[DRAFT]:'M6 3h8l5 5v13H6zM14 3v5h5M9 14l2 2 4-4',[GSC]:'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
+ moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5',
  set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',ok:'M5 12.500l4.500 4.500L19 7.500',go:'M9 5l7 7-7 7',warn:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v5M12 16h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1',down:'M12 4v11M7 11l5 5 5-5M5 20h14',redo:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',page:'M6 3h8l5 5v13H6zM14 3v5h5',Setup:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1','Keyword research':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z','Content and images':'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',link:'M9 5H5v14h14v-4M13 4h7v7M20 4l-9 9'};
 const svg=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
 const icon=n=>{const t=document.createElement('template');t.innerHTML=svg(n);return t.content.firstChild};
 const ibtn=(n,text,onclick,c)=>{const b=btn(text,onclick,c);b.prepend(icon(n));return b};
 const chip=(t,n,c=n==='warn'?n:'')=>el('span',{className:'chip '+c},n?icon(n):null,t);
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const move=(e,to,o)=>{if(!calm.matches&&window.Motion)try{Motion.animate(e,to,{duration:.2,ease:[.2,.8,.2,1],...o})}catch{}};
-const enter=list=>{list=[...list].flatMap(e=>e.matches('.box')?[...e.children].slice(1):e.matches('.hero')?[]:[e]).filter(e=>e.offsetParent);if(list.length)move(list,{opacity:[0,1],transform:['translateY(4px)','none']},{delay:window.Motion?.stagger(.02)})};
+const EASE=[.23,1,.32,1],move=(e,to,o)=>{if(!calm.matches&&window.Motion)try{Motion.animate(e,to,{duration:.26,ease:EASE,...o})}catch{}};
+// The gaps shrink and stop growing after the fifth item, so a long list never keeps anyone waiting
+const GAPS=[0,.04,.07,.09,.1],enter=list=>{list=[...list].flatMap(e=>e.matches('.box')?[...e.children].slice(1):e.matches('.hero')?[]:[e]).filter(e=>e.offsetParent);if(list.length)move(list,{opacity:[0,1],transform:['translateY(8px)','none']},{delay:i=>GAPS[Math.min(i,4)]})};
 // ---------- metadata settings
 // The standard rule for each field. Keep them the same as the Metadata table in article.md, which the chat version uses.
 // from and to are what to aim for, limit is the most allowed. Only what the user changes is saved.
@@ -157,7 +160,7 @@ const spaceOf=x=>x?`sites/${x.id}/`:'',inSpace=p=>spaceOf(site)+p;
 const ready={};for(const n of ['sample','db','mcp','downloads'])ready[n]=window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 
 // ---------- image settings. Asked once, then kept for every article of this website
-const PICS=['overlay','labels','coverText','style','colours','codes','size','imgNotes'];
+const PICS=['overlay','labels','coverText','style','colours','size','codes','imgNotes'];
 let pics={},picsTouched=false,picTimer;
 const trimPics=o=>{const out={};for(const id of PICS){const x=FIELDS.find(x=>x.id===id),v=clean(o?.[id]).slice(0,600);if(v&&(!x.o||x.o.some(y=>y[0]===v)))out[id]=v}if(o?.asked)out.asked=true;return out};
 const setPic=(id,v)=>{picsTouched=true;pics={...pics,[id]:v};f={...f,[id]:v};clearTimeout(picTimer);picTimer=setTimeout(saveDone,500)};
@@ -217,12 +220,12 @@ const shown=x=>!x.when||x.when(f);
 const optHtml=(x,l,h,i)=>{const inp=`<input type="radio" name="${x.id}" id="${x.id}-${i}" value="${l}">`,dot=`<span class="dot">${svg('ok')}</span>`,text=`<span><b>${l}</b>${h?`<small>${h}</small>`:''}</span>`;
  return x.id==='task'?`<label>${inp}<span class="ic">${svg(l)}</span>${text}${dot}</label>`:h?`<label>${inp}${text}${dot}</label>`:`<label>${inp}<span>${l}</span></label>`};
 const partsBox=()=>PARTS.map(([p,h])=>el('label',{},el('input',{type:'checkbox',checked:p===LINKS_ON?!noLinks:!skipped(p),oninput:e=>e.stopPropagation(),onchange:e=>{dirty=true;if(p===LINKS_ON)setLinks(!e.target.checked);else f={...f,skip:e.target.checked?(f.skip||[]).filter(x=>x!==p):[...(f.skip||[]),p]};show();say('');keep()}}),el('span',{},el('b',{textContent:p}),el('small',{textContent:h})),el('span',{className:'dot'},icon('ok'))));
-const head=t=>`<h2 class="sr" tabindex="-1">${t}</h2>`;
-$('form').innerHTML='<nav id="rail" aria-label="Steps"><ol></ol></nav>'+GROUPS.map(([t,fs])=>`<section class="card" data-n="${t}">${head(t)}<div class="fields">${t===CHECK?'<div id="review" class="wide"></div>':''}${fs.map(x=>{
+const head=t=>`<h2 class="sr" tabindex="-1">${t}</h2>`; // the steps above name it on screen
+$('form').innerHTML='<nav id="rail" aria-label="Steps"><ol></ol><span class="line" aria-hidden="true"><i></i></span></nav>'+GROUPS.map(([t,fs])=>`<section class="card" data-n="${t}">${head(t)}<div class="fields">${t===CHECK?'<div id="review" class="wide"></div>':''}${fs.map(x=>{
  const tag=`<span class="tag" id="t-${x.id}">Optional</span>`,end=`${x.hint?`<p class="soft hint" id="h-${x.id}">${x.hint}</p>`:''}<p class="err" id="e-${x.id}" role="alert" hidden></p></fieldset>`;
  if(x.parts)return`<fieldset id="w-${x.id}"><legend>${x.ask}${tag}</legend><div class="opts cards" id="parts"></div>${end}`;
  if(x.boxes)return`<fieldset id="w-${x.id}"><legend>${x.ask}${tag}</legend><div id="${x.id}"></div>${end}`;
- return x.o?`<fieldset id="w-${x.id}"><legend>${x.ask}${tag}</legend><div class="opts ${x.id==='task'?'list':x.o[0][1]?'cards':'seg n'+x.o.length}">${x.o.map(([l,h],i)=>optHtml(x,l,h,i)).join('')}</div>${end}`
+ return x.o?`<fieldset id="w-${x.id}"><legend>${x.ask}${tag}</legend><div class="opts ${x.id==='task'?'list':x.o[0][1]?'cards':'seg n'+x.o.length}">${x.id==='task'?TASKS.map(([t,l])=>`<div class="tasks"><h3 class="sr">${t}</h3><div>${l.map(n=>{const i=x.o.findIndex(o=>o[0]===n);return optHtml(x,...x.o[i],i)}).join('')}</div></div>`).join(''):x.o.map(([l,h],i)=>optHtml(x,l,h,i)).join('')}</div>${end}`
  :`<fieldset id="w-${x.id}"><label class="ask" for="${x.id}">${x.ask}${tag}</label>${x.pick?`<select id="${x.id}" name="${x.id}">${x.pick.map(v=>`<option>${v}</option>`).join('')}</select>`:x.rows?`<textarea id="${x.id}" name="${x.id}" rows="${x.rows}" placeholder="${x.p}"></textarea>`:`<input type="text" id="${x.id}" name="${x.id}" placeholder="${x.p}" autocomplete="off"${/link|website|product/i.test(x.id)?' inputmode="url"':''}${x.list?` list="l-${x.id}"`:''}>${x.list?`<datalist id="l-${x.id}">${x.list.map(v=>`<option value="${v}">`).join('')}</datalist>`:''}`}${end}`}).join('')}</div></section>`).join('');
 $('lead').after($('rail'));
 // What must be answered: id, short name, message, test
@@ -234,7 +237,8 @@ let at=GROUPS[0][0],editing=false;
 const stepOf=id=>GROUPS.find(g=>g[1].some(x=>x.id===id))[0],asks=()=>GROUPS.filter(g=>g[0]!==CHECK&&g[1].some(shown)),steps=()=>f.task?[...asks().map(g=>g[0]),...(f.task!==DRAFT?[CHECK]:[])]:['What to make','Setup',CHECK];
 const wrongSite=()=>f.type===PRODUCT&&shown(FIELDS.find(x=>x.id==='product'))&&host(f.product)!==host(f.website)&&!host(f.product).endsWith('.'+host(f.website))&&['product','','The product page is on a different website from the main one. Check both links.'];
 const left=()=>{const m=missing(at===CHECK?'':at);return m.length?`Still needed: ${m.map(x=>x[1]).join(', ')}`:at===CHECK?'Ready to start':''};
-const goTo=(t,edit=false)=>{at=t;editing=edit;show();say('');scrollTo(0,0);const s=$('form').querySelector('section:not([hidden])');s.querySelector('h2').focus({preventScroll:true});enter(s.children);keep()};
+const calmly=()=>{$('form').classList.add('paging');setTimeout(()=>$('form').classList.remove('paging'),80)}; // a whole step arrives as one, not field by field
+const goTo=(t,edit=false)=>{const from=steps().indexOf(at),way=steps().indexOf(t)<from?-1:1;calmly();at=t;editing=edit;show();say('');scrollTo(0,0);const s=$('form').querySelector('section:not([hidden])');s.querySelector('h2').focus({preventScroll:true});move(s,{opacity:[0,1],transform:[`translateX(${way*28}px)`,'none']},{duration:.3});keep()};
 const next=()=>{
  if(at===CHECK)return start();
  const bad=missing(at)[0]||(at==='Setup'&&wrongSite());if(bad)return fail(bad[0],bad[2]);
@@ -249,18 +253,22 @@ const answer=x=>{if(x.parts){const no=PARTS.map(p=>p[0]).filter(p=>p===LINKS_ON?
 const named=t=>t!=='Setup'?t:is(DRAFT,IMAGES)(f)?'Your article':f.task===GSC?'Your data':t;
 const show=()=>{const must=new Set(NEED.map(n=>n[0]).filter(id=>(id!=='website'||!noSite())&&(id!=='mains'||f.task!==DRAFT)));
  for(const x of FIELDS){$('w-'+x.id).hidden=!shown(x);$('t-'+x.id).hidden=must.has(x.id);if(x.hintFor)$('h-'+x.id).hidden=x.hintFor!==f.task}
- for(const[,fs]of GROUPS){let half=null;for(const x of fs.filter(shown)){const w=$('w-'+x.id);w.classList.toggle('wide',!!x.wide);if(x.wide){half?.classList.add('wide');half=null}else half=half?null:w}half?.classList.add('wide')} // one left alone in its row fills it
+ for(const[,fs]of GROUPS){let half=null;const rows=[];for(const x of fs.filter(shown)){const w=$('w-'+x.id);w.classList.toggle('wide',!!x.wide);if(half&&!x.wide&&!half.o!==!x.o){$('w-'+half.id).classList.add('wide');half=null}if(x.wide||!half)rows.push(x);if(x.wide){if(half)$('w-'+half.id).classList.add('wide');half=null}else half=half?null:x}if(half)$('w-'+half.id).classList.add('wide');const box=$('w-'+fs[0].id).closest('section').style;
+  // Rows of buttons and big boxes share the height that is left. max stops a short step from being stretched too far
+  box.setProperty('--rows',(fs[0].id==='notes'?'max-content ':'')+rows.map(x=>x.id==='task'||x.rows>5||x.id==='notes'?'minmax(min-content,1fr)':x.o||x.parts?'auto':'max-content').join(' '));
+  box.setProperty('--max',rows.some(x=>x.id==='task'||x.rows&&x.id!=='imgNotes'||x.boxes)?'none':rows.reduce((n,x)=>n+(x.parts?340:x.o?300:120),0)+'px')} // one left alone in its row fills it, and buttons never share a row with a text box
  if(shown(FIELDS.find(x=>x.boxes))&&kwKey!==kwState())kwDraw();
  const l=steps();if(!l.includes(at))at=l[0];const i=l.indexOf(at),stop=l.findIndex(t=>t!==CHECK&&missing(t).length); // later steps open once the ones before are answered
- for(const s of $('form').querySelectorAll('section')){s.hidden=s.dataset.n!==at}
+ for(const s of $('form').querySelectorAll('section')){s.hidden=s.dataset.n!==at;if(s.dataset.n!==GROUPS[0][0])s.querySelector('h2').textContent=named(s.dataset.n)}
+ $('rail').lastChild.firstChild.style.transform=`scaleX(${(i+1)/l.length})`;
  $('rail').firstChild.replaceChildren(...l.map((t,n)=>{const b=btn('',()=>goTo(t,at===CHECK&&t!==CHECK));b.append(el('span',{className:'n'},n<i?icon('ok'):String(n+1)),named(t));b.disabled=stop>=0&&n>stop&&n>i;if(n===i)b.setAttribute('aria-current','step');return el('li',{className:n<i?'ok':n===i?'on':''},b)}));
  $('start').textContent=now==='settings'&&onward?onward.text:now!=='form'||at===CHECK?'Start':editing?'Done':i&&i===l.length-1?'Scan my article':'Next';$('prev').hidden=now!=='form'||(i<1&&trail.length<2);
- if(at===CHECK)$('review').replaceChildren(...asks().map(([t,fs])=>{const b=btn('Change',()=>goTo(t,true),'fmt');b.setAttribute('aria-label','Change '+t);
+ if(at===CHECK){const l=asks().map(([t,fs])=>{const b=btn('Change',()=>goTo(t,true),'fmt');b.setAttribute('aria-label','Change '+t);
   // The task leads the page. Answers left empty share one line, so the real ones stand out.
   const first=t===GROUPS[0][0],l=fs.filter(shown).map(x=>[x,...answer(x)]),empty=l.filter(x=>x[1]==='Nothing added').map(([x])=>SHORT[x.id]||x.ask),given=l.filter(x=>x[1]!=='Nothing added');
-  return el('div',{className:first?'part lead':'part'},el('span',{className:'ic'},icon(first?f.task:t)),el('h3',{textContent:first?f.task:named(t)}),b,
-   !first&&given.length?el('dl',{},...given.map(([x,v,n])=>el('div',{className:v.length>60||v.includes('\n')?'long':''},el('dt',{textContent:SHORT[x.id]||x.ask}),el('dd',{},v,n?el('small',{textContent:n}):null)))):null,
-   first?el('p',{className:'soft',textContent:fs[0].o.find(o=>o[0]===f.task)?.[1]||''}):empty.length?el('p',{className:'soft',textContent:'Left empty: '+empty.join(', ')}):null)}),...(is(FULL,OWN)(f)?[(()=>{const b=btn(style?'Change':'Add yours',()=>styleView(),'fmt');b.setAttribute('aria-label',(style?'Change':'Add')+' your writing style');return el('div',{className:'part'},el('span',{className:'ic'},icon(OWN)),el('h3',{textContent:'Writing style'}),b,el('p',{className:'soft',textContent:styleName()}))})()]:[]))};
+  return el('div',{className:first?'part half':'part'},el('span',{className:'ic'},icon(first?f.task:t)),el('h3',{textContent:first?f.task:named(t)}),b,
+   !first&&given.length?el('dl',{style:`--n:${[0,1,2,3,4,3,3,4][given.length]||4}`},...given.map(([x,v,n])=>el('div',{className:v.length>60||v.includes('\n')?'long':''},el('dt',{textContent:SHORT[x.id]||x.ask}),el('dd',{},v,n?el('small',{textContent:n}):null)))):null,
+   first?el('p',{className:'soft',textContent:fs[0].o.find(o=>o[0]===f.task)?.[1]||''}):empty.length?el('p',{className:'soft',textContent:'Left empty: '+empty.join(', ')}):null)});if(is(FULL,OWN)(f))l.splice(1,0,(()=>{const b=btn(style?'Change':'Add yours',()=>styleView(),'fmt');b.setAttribute('aria-label',(style?'Change':'Add')+' your writing style');return el('div',{className:'part half'},el('span',{className:'ic'},icon(OWN)),el('h3',{textContent:'Writing style'}),b,el('p',{className:'soft',textContent:styleName()}))})());$('review').replaceChildren(...l)}drawSheet()};
 const fill=()=>{for(const x of FIELDS){if(x.parts)$('parts').replaceChildren(...partsBox());else if(x.boxes)kwRead();else if(x.o)for(const r of document.getElementsByName(x.id))r.checked=r.value===f[x.id];else $(x.id).value=x.pick?val1(x.id):x.id==='country'?country():f[x.id]||''}show()};
 // ---------- keyword boxes: a card for each article, a box for each keyword. Kept in f as mains (several articles) or keyword and more (one)
 let kws=[],kwKey='';const KW_MAX=10,kwCut=v=>v.split(/[,;\n\t،؛，、；]+/).map(clean).filter(Boolean),kwState=()=>`${kwCount()}|${f.task}|${f.count}`,kwCount=()=>ownBatch(f)?+f.articles:1;
@@ -279,20 +287,27 @@ function kwDraw(focus){
     const lab=el('label',{htmlFor:id,textContent:k?`Keyword ${k+1}`:'Main'});let del=null;if(k){del=ibtn('close','',()=>{list.splice(k,1);kwDraw(`kw-${a}-${k-1}`);kwEdit()},'quiet');del.title='Remove';del.setAttribute('aria-label',`Remove keyword ${k+1}`)}return el('div',{className:'kwline'},lab,box,del)}),
    list.length<KW_MAX?ibtn('plus','Add keyword',()=>{list.push('');kwDraw(`kw-${a}-${list.length-1}`);kwEdit()},'quiet'):null)}));
  if(focus)$(focus)?.focus()}
-const say=t=>{$('msg').textContent=t||(now==='form'&&!$('start').disabled?left():'');bar()};
+const say=t=>{const m=$('msg'),was=m.textContent;m.textContent=t||(now==='form'&&!$('start').disabled?left():'');bar();if(t&&m.textContent!==was)move(m,{opacity:[0,1],transform:['translateY(6px)','none']},{duration:.2})};
 const bar=()=>{document.querySelector('footer').hidden=!$('msg').textContent&&$('start').hidden&&$('stop').hidden};
 const keep=()=>{stash();window.claude?.hot?.snapshot(()=>({f,at,site:site?.id||'',job:job&&job.text?{...job,images:[]}:null}))};
 $('form').addEventListener('input',e=>{dirty=true;if(PICS.includes(e.target.name))setPic(e.target.name,e.target.value);f={...f,[e.target.name]:e.target.value};unfail(e.target.name);show();say('');keep()});
 // Keeps the headings and links of a pasted article. Dropped if the text is edited afterwards.
 const keepRich=(box,put)=>box.addEventListener('paste',e=>{const h=e.clipboardData?.getData('text/html'),t=clean(e.clipboardData?.getData('text/plain')),flatWs=s=>s.replace(/\s+/g,'');if(h&&/<(h\d|a|li|table|p)\b/i.test(h)&&!/^\s*</.test(t))setTimeout(()=>{const v=box.value;if(flatWs(v)===flatWs(t))put(h,v)})});
 keepRich($('article'),(rich,richFor)=>{f={...f,rich,richFor}});
+for(const l of $('w-task').querySelectorAll('label')){const v=l.querySelector('input').value;
+ l.addEventListener('click',e=>{if(!e.detail||e.target.tagName==='INPUT'||$('start').disabled)return;setTimeout(()=>{if(now==='form'&&at===GROUPS[0][0]&&f.task===v)next()},calm.matches?0:260)});
+ l.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){peek=v;drawSheet()}});l.addEventListener('pointerleave',()=>{if(peek){peek='';drawSheet()}})}
+// An optional choice can be taken back: clicking it again, or Space on the keyboard, clears it. f still holds the old answer when the click arrives
+const optional=id=>!!FIELDS.find(x=>x.id===id)?.o&&!NEED.some(n=>n[0]===id);
+$('form').addEventListener('click',e=>{const r=e.target,id=r.name;if(r.type!=='radio'||!optional(id)||f[id]!==r.value)return;
+ setTimeout(()=>{r.checked=false;dirty=true;if(PICS.includes(id))setPic(id,'');f={...f,[id]:''};unfail(id);show();say('');keep()})});
 $('form').addEventListener('submit',e=>{e.preventDefault()});
 $('form').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(!$('start').disabled)next()}});
 // Every finished screen is kept, so Back returns to it as it was, with the settings it had.
 const screen=(key,draw)=>{const top=trail[trail.length-1];if(top?.key==='form')top.f={...f};if(top?.key===key)Object.assign(top,{draw,f:{...f}});else trail.push({key,draw,f:{...f}})};
 const redraw=()=>{const top=trail[trail.length-1];f={...top.f,...picVals()};fill();top.draw()};
 const back=()=>{if(now==='run')$('leave').replaceChildren(),ctl?.abort();else if(trail.length>1)trail.pop();redraw()};
-const view=v=>{now=v;document.body.dataset.v=v;if(v==='run')$('sub').textContent='Keep this open. You can stop at any time.';if(v==='form')drawResume();else $('resume').hidden=true;if(v==='form')screen('form',()=>view('form'));$('form').hidden=v!=='form';$('run').hidden=v!=='run';$('result').hidden=!['run','result'].includes(v);$('past').hidden=v!=='past';$('settings').hidden=v!=='settings';$('b-set').hidden=v==='settings'||v==='run';$('b-site').hidden=!db||!opened||v==='run';$('start').hidden=v!=='form'&&!(v==='settings'&&onward);$('stop').hidden=v!=='run';$('b-new').hidden=v==='form';$('b-back').hidden=v==='form'||(trail.length<2&&v!=='run');show();say('');scrollTo(0,0);if(v==='past'||v==='settings')enter($(v).children);if(v==='form')enter($('form').querySelector('section:not([hidden])').children)};
+const view=v=>{calmly();now=v;document.body.dataset.v=v;if(v==='run')$('sub').textContent='Keep this open. You can stop at any time.';if(v==='form')drawResume();else $('resume').hidden=true;if(v==='form')screen('form',()=>view('form'));$('form').hidden=v!=='form';$('run').hidden=v!=='run';$('result').hidden=!['run','result'].includes(v);$('past').hidden=v!=='past';$('settings').hidden=v!=='settings';$('b-set').hidden=v==='settings'||v==='run';$('b-site').hidden=!db||!opened||v==='run';$('start').hidden=v!=='form'&&!(v==='settings'&&onward);$('stop').hidden=v!=='run';$('b-new').hidden=v==='form';$('b-back').hidden=v==='form'||(trail.length<2&&v!=='run');show();say('');scrollTo(0,0);if(v==='past'||v==='settings')enter($(v).children);if(v==='form')enter($('form').querySelector('section:not([hidden])').children)};
 
 // ---------- never lose work. Kept in the open space only, without the sheet link, and cleared with one press
 let work={},dirty=false,workTimer; // run: an article half made, last: the last result, list: keywords or a Search Console plan, batch: several articles, fix: a scanned article (this visit only)
@@ -318,12 +333,34 @@ function drawResume(){
 // Leaving a run asks first, because it stops the work
 const leave=then=>{if(!ctl)return then();const box=$('leave');box.replaceChildren(el('div',{className:'card stack'},el('h2',{textContent:'Stop this run?'}),el('p',{className:'soft',textContent:work.run||inBatch?'What is finished so far is kept, and you can carry on from there.':'It has only just started, so it would begin again next time.'}),el('div',{className:'row'},btn('Keep going',()=>box.replaceChildren(),'main'),btn('Stop and leave',()=>{box.replaceChildren();then()}))));box.scrollIntoView({block:'center'});box.querySelector('button').focus()};
 addEventListener('beforeunload',e=>{if(ctl)e.preventDefault()});
-const carryOn=()=>{const w=work.run;if(!w)return;f={...f,...w.f,...picVals()};go(resumed,WRITE_STEPS())};
+const carryOn=()=>{const w=work.run;if(!w)return;$('result').replaceChildren();f={...f,...w.f,...picVals()};go(resumed,WRITE_STEPS())};
 const resumed=async()=>{const w=work.run,j=await write(w.keyword,w.t,w);j.found=w.t.found||'';await finish(j)};
 
 // ---------- progress
 let t0=0,tick,part=''; // part: which article of several
-const paint=()=>{const l=[...$('steps').children],i=l.findIndex(x=>/on|no/.test(x.className));$('count').textContent=[part,i>=0&&l.length>1?`Step ${i+1} of ${l.length}`:''].filter(Boolean).join(' · ');$('fillbar').replaceChildren(...l.map(x=>el('i',{className:x.className})))};
+const paint=()=>{const l=[...$('steps').children],i=l.findIndex(x=>/on|no/.test(x.className));$('count').textContent=[part,i>=0&&l.length>1?`Step ${i+1} of ${l.length}`:''].filter(Boolean).join(' · ');const d=l.filter(x=>x.className==='ok').length,bad=l.some(x=>x.className==='no');$('fillbar').className=bad?'no':'';$('fillbar').firstChild.style.transform=`scaleX(${l.length?(d+(i>=0?.5:0))/l.length:0})`;drawSheet()};
+// ---------- the sheet: a small drawing of what will be made. It follows the choices in setup, then fills in as the run gets there.
+// Only a picture of state kept elsewhere: it reads f and the list of steps, and changes neither. The caption says the same in words.
+let peek='',sheetKey='';const sizeSheet=()=>{const d=$('sheet').querySelector('.desk');d.style.zoom=1;if(innerWidth>=960&&document.body.classList.contains('sheet'))d.style.zoom=Math.min(1.5,($('sheet').clientWidth-88)/270,Math.max(.5,($('sheet').clientHeight-76-$('caption').offsetHeight)/d.offsetHeight))};addEventListener('resize',sizeSheet);
+const bits=[...document.querySelectorAll('#paper [data-k],#snip')];
+const LIVE={cover:/images/i,pic:/images/i,title:/topic|keyword/i,row:/keyword|Search Console|themes|compete/i,meta:/^(Writing|Editing|Checking and|Final)/},BODY=/^(Writing|Editing|Checking and|Final|Checking the facts|Quality|Reading your article)/;
+const stageOf=k=>{const l=[...$('steps').children].filter(x=>(LIVE[k]||BODY).test(x.dataset.n));return!l.length?'done':l.some(x=>x.className==='on'||x.className==='no')?'live':l.every(x=>x.className==='ok')?'done':l.some(x=>x.className)?'live':'wait'};
+function drawSheet(){
+ const running=now==='run',on=now==='form'||(running&&$('steps').children.length>1&&!$('result').children.length);document.body.classList.toggle('sheet',on);if(!on)return;
+ const x={...f,task:(!running&&at===GROUPS[0][0]&&peek)||f.task},has=p=>!(is(FULL,OWN)(x)&&skipped(p)),page=is(FULL,OWN,DRAFT)(x),kind=!x.task?'blank':is(FIND,GSC)(x)?'list':x.task===IMAGES?'pics':x.task===DRAFT?'fix':'page',many1=is(FULL,OWN)(x),n=many1?+val1('articles')||1:1,marks=page?Math.max(1,+(many1&&val1('count'))||1):0;
+ const see={cover:(many1&&has('Images'))||kind==='pics'||kind==='blank',pic:(many1&&has('Images'))||kind==='pics',title:kind!=='list'&&kind!=='pics',intro:page||kind==='blank',text:page||kind==='blank',more:page,faq:page&&has('FAQ'),meta:page&&has('Metadata')&&ms(TITLE).on,go:many1&&x.type===PRODUCT,row:kind==='list'};
+ const t=running?work.run?.t?.topic?.title||aim?.keyword||'':kind==='fix'?'':clean(f.keyword||kwFrom()[0]?.[0]),hex=(String(val1('codes')).match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi)||[]).slice(0,2);
+ const key=JSON.stringify([kind,see,n,marks,t,hex,noLinks,running&&bits.map(b=>stageOf(b.dataset.k)),...['overlay','coverText','labels','style','colours','size'].map(pic),f.website]);if(key===sheetKey)return;sheetKey=key;
+ const glide=!calm.matches&&$('sheet').offsetParent,top=b=>b.getBoundingClientRect().top-$('paper').getBoundingClientRect().top,was=new Map(glide?bits.filter(b=>!b.hidden).map(b=>[b,top(b)]):[]);
+ const d=$('sheet').dataset;Object.assign(d,{kind,n,run:running?'yes':'',overlay:pic('overlay'),words:pic('coverText')==='No text'?'':'yes',labels:pic('labels')==='No text'?'':'yes',look:pic('style'),tone:pic('colours').split(' ')[0],size:pic('size'),links:noLinks?'':'yes'});
+ hex.forEach((c,i)=>$('sheet').style.setProperty('--c'+(i+1),c));if(!hex.length)for(const c of ['--c1','--c2'])$('sheet').style.removeProperty(c);else if(hex.length<2)$('sheet').style.removeProperty('--c2');
+ $('paper').querySelectorAll('.m').forEach((m,i)=>m.classList.toggle('mark',i<marks));
+ for(const b of bits){const k=b.dataset.k;b.hidden=!see[k];b.dataset.s=running?stageOf(k):'done'}
+ for(const e of document.querySelectorAll('#sheet .t')){e.textContent=short(t,70);e.classList.toggle('bare',!t)}$('snip').querySelector('small').textContent=host(f.website)||'your website';
+ const glideBits=was=>{const z=+$('sheet').querySelector('.desk').style.zoom||1;for(const b of bits){if(b.hidden)continue;b.getAnimations().forEach(a=>{if(a.id==='glide')a.cancel()});const from=was.get(b),dy=from===undefined?0:(from-top(b))/z,frames=from===undefined?[{opacity:0,transform:'scale(.95)'},{}]:Math.abs(dy)>1?[{transform:`translateY(${dy}px)`},{}]:null;if(frames)b.animate(frames,{id:'glide',duration:320,easing:'cubic-bezier(.23,1,.32,1)'})}};
+ const inside=[many1&&f.count?many(+f.count,'keyword'):'',has('Images')?'a cover and 2 images':'',see.faq?'an FAQ':'',see.meta?'metadata':''].filter(Boolean),listed=inside.length>1?inside.slice(0,-1).join(', ')+' and '+inside[inside.length-1]:inside[0];
+ $('caption').textContent=running?'':{blank:'Point at a task to see what you get.',list:x.task===GSC?'What to write next and what to improve, from your own search data.':'A list of keywords, checked against your website.',pics:'A cover and 2 images for your article.',fix:'Your own article, with only the parts you choose changed.'}[kind]||`${many(n,'article')}${listed?`${n>1?', each':''} with ${listed}`:''}.`;sizeSheet();
+ if(glide)glideBits(was)}
 const row=name=>{const l=el('li',{},el('span',{className:'n'},icon('ok')),el('div',{},el('span',{textContent:name}),el('small')));l.dataset.n=name;return l};
 const step=(name,text='')=>{markBusy(true);const l=[...$('steps').children],cur=l.find(x=>x.className==='on');if(cur?.dataset.n===name)return note(text);if(cur)cur.className='ok';
  let li=l.find(x=>x.dataset.n===name&&!x.className);if(!li){li=row(name);cur?cur.after(li):$('steps').append(li)}
@@ -1165,7 +1202,7 @@ async function makeImages(j){
 const copyRich=async html=>{const text=el('div',{innerHTML:DOMPurify.sanitize(html.replace(/<\/(p|h\d|li|tr|ul|ol|table)>/g,'$&\n').replace(/<\/t[dh]>/g,'$&\t'))}).textContent.replace(/[ \t]*\n\s*/g,'\n\n').trim();
  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})])}
  catch{let ok=false;const put=e=>{e.preventDefault();e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',text);ok=true};document.addEventListener('copy',put,{once:true});document.execCommand('copy');document.removeEventListener('copy',put);if(!ok)throw{code:'copy'}}};
-const copyBtn=(label,get,rich)=>{const b=ibtn('copy',label,async()=>{let t='Copied',n='ok';try{await(rich?copyRich(get()):navigator.clipboard.writeText(get()))}catch{t='Copy failed';n='warn'}b.replaceChildren(icon(n),t);setTimeout(()=>b.replaceChildren(icon('copy'),label),1500)});return b};
+const copyBtn=(label,get,rich)=>{const b=ibtn('copy',label,async()=>{let t='Copied',n='ok';try{await(rich?copyRich(get()):navigator.clipboard.writeText(get()))}catch{t='Copy failed';n='warn'}b.replaceChildren(icon(n),t);b.classList.add('did');setTimeout(()=>{b.replaceChildren(icon('copy'),label);b.classList.remove('did')},1500)});return b};
 const val=(name,v,extra)=>{const b=copyBtn('Copy',()=>v);b.setAttribute('aria-label','Copy '+name);return el('div',{className:'val'},el('b',{},name,extra?el('em',{textContent:extra}):null),el('span',{textContent:v}),b)};
 let tab=null;
 
@@ -1350,7 +1387,8 @@ function tabsView(list){ // list: [name, count, content]
  if(!list.some(t=>t[0]===tab))tab=list[0][0];
  const bar=el('div',{className:'tabs'},...list.map(([n,c],i)=>{const b=btn(n,()=>pick(n));if(c)b.append(el('span',{textContent:c}));b.id='tab-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls','panel-'+i);return b}));bar.setAttribute('role','tablist');
  const panels=list.map(([,,k],i)=>{const p=el('div',{className:'panel',id:'panel-'+i,tabIndex:0},...k);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby','tab-'+i);return p});
- const pick=(n,user=true)=>{tab=n;list.forEach((t,i)=>{const on=t[0]===n,b=bar.children[i];b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;panels[i].hidden=!on;if(on&&user){bar.scrollTo({left:b.offsetLeft-60});move(panels[i],{opacity:[0,1]},{duration:.2})}})};
+ const ink=el('i',{className:'ink'}),slide=()=>{const b=bar.querySelector('[aria-selected=true]');if(b?.offsetWidth){ink.style.transform=`translateX(${b.offsetLeft+12}px) scaleX(${b.offsetWidth-24})`;requestAnimationFrame(()=>ink.classList.add('on'))}};ink.setAttribute('role','presentation');bar.append(ink);new ResizeObserver(slide).observe(bar);
+ const pick=(n,user=true)=>{tab=n;list.forEach((t,i)=>{const on=t[0]===n,b=bar.children[i];b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;panels[i].hidden=!on;if(on&&user){bar.scrollTo({left:b.offsetLeft-60});move(panels[i],{opacity:[0,1]},{duration:.16})}});slide()};
  bar.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const i=(list.findIndex(t=>t[0]===tab)+d+list.length)%list.length;pick(list[i][0]);bar.children[i].focus()};
  pick(tab,false);return el('section',{className:'card box'},bar,...panels)}
 const sizeOf=a=>zh()?`${(flat(a.html).match(/\p{Script=Han}/gu)||[]).length.toLocaleString()} characters`:`${a.words.toLocaleString()} words`;
@@ -1678,7 +1716,7 @@ async function go(fn,steps=[]){
  else if(error?.code==='haspage')toOldPage(error);
  else if(error?.code==='cancelled'&&$('run').hidden)say('');
  else if(error){const m=error.code==='cancelled'?half?'Carry on picks up from the last finished step.':'Try again starts from the first step.':why(error);for(const l of $('steps').children)if(l.className==='on')l.className='no';paint();if(!$('run').hidden){$('now').textContent=error.code==='cancelled'?'Stopped':'This step did not finish';$('sub').textContent='';$('stop').hidden=true;$('choice').replaceChildren(el('div',{className:'card stack'},el('p',{id:'why',role:'alert',textContent:m}),el('div',{className:'row'},half?btn('Carry on',inBatch?carryBatch:carryOn,'main'):btn('Try again',()=>go(last,steps),'main'),btn('Go back',back))));bar()}else say(m)}
- else if(!$('result').hidden)view('result')}
+ else if(!$('result').hidden){view('result');if(steps.length>3)$('result').querySelector('.title')?.classList.add('fresh')}}
 const NO_CLAUDE='Claude is not available here. Open this app on claude.ai while signed in.',connect=async()=>{if(!sample){say('Connecting to Claude...');sample=await ready.sample;await learn();say('')}};
 async function start(){
  const m=missing()[0];if(m){if(now!=='form')view('form');return fail(m[0],m[2])}
@@ -1895,10 +1933,10 @@ function partsView(next){
 function imagesView(next){ // next: {text, run} when this comes before making pictures
  if(ctl)return say('Stop the current run first.');onward=next&&{text:next.text,run:()=>{picsAsked();if(trail.length>1&&trail[trail.length-1].key==='picstep')trail.pop();fill();next.run()}};
  const box=el('div',{className:'card fields'});
- const draw=()=>box.replaceChildren(...PICS.map(id=>{const x=FIELDS.find(x=>x.id===id);if(id==='coverText'&&val1('overlay')!=='No overlay')return null;const put=v=>{setPic(id,v);say('Saved for every article.')};
+ const draw=()=>box.replaceChildren(...PICS.map(id=>{const x=FIELDS.find(x=>x.id===id);if(id==='coverText'&&val1('overlay')!=='No overlay')return null;const put=v=>{setPic(id,v);say(v?'Saved for every article.':'Cleared. The standard choice is used.')};
   if(!x.o){const i=el(x.rows?'textarea':'input',{id:'is-'+id,value:f[id]||'',placeholder:x.p,...(x.rows?{rows:x.rows}:{type:'text',autocomplete:'off'}),oninput:e=>put(e.target.value)});return el('div',{},el('label',{className:'ask',htmlFor:'is-'+id,textContent:x.ask}),i)}
-  return el('fieldset',{},el('legend',{textContent:x.ask}),el('div',{className:`opts ${x.o[0][1]?'cards':'seg n'+x.o.length}`},...x.o.map(([l,h])=>el('label',{},el('input',{type:'radio',name:'is-'+id,value:l,checked:val1(id)===l,onchange:()=>{put(l);if(id==='overlay'){draw();box.querySelector('input:checked').focus()}}}),el('span',{},h?el('b',{textContent:l}):l,h?el('small',{textContent:h}):null),h?el('span',{className:'dot'},icon('ok')):null))))}).filter(Boolean));
- draw();$('settings').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'Image settings'}),el('p',{className:'soft hint',textContent:'Saved as you change them and used for every article from now on.'})),box);
+  return el('fieldset',{},el('legend',{},x.ask,el('span',{className:'tag',textContent:'Optional'})),el('div',{className:`opts ${x.o[0][1]?'cards':'seg n'+x.o.length}`},...x.o.map(([l,h])=>el('label',{},el('input',{type:'radio',name:'is-'+id,value:l,checked:f[id]===l,onclick:e=>{if(f[id]!==l)return;const r=e.target;setTimeout(()=>{r.checked=false;put('');if(id==='overlay'){draw();box.querySelector('input').focus()}})},onchange:()=>{put(l);if(id==='overlay'){draw();box.querySelector('input:checked')?.focus()}}}),el('span',{},h?el('b',{textContent:l}):l,h?el('small',{textContent:h}):null),h?el('span',{className:'dot'},icon('ok')):null))))}).filter(Boolean));
+ draw();$('settings').replaceChildren(el('section',{className:'hero'},el('h2',{className:'title',textContent:'Image settings'}),el('p',{className:'soft hint',textContent:'Saved as you change them and used for every article from now on. Click a choice again to clear it. Anything not chosen uses the standard setting.'})),box);
  screen(next?'picstep':'pics',()=>imagesView(next));view('settings')}
 
 // ---------- writing style: learning it
@@ -2026,7 +2064,7 @@ const openSettings=()=>settingsView(null);
 const setLocale=async x=>{locale=trimLocale({...locale,...x});localeTouched=true;f={...f,...locale};const ok=await saveDone();fill();say(ok?'Saved for every new article.':'This change works now, but it could not be saved for next time.')};
 function langCard(){
  const l=el('select',{id:'loc-lang',onchange:()=>setLocale({lang:l.value})},...LANGS.map(v=>el('option',{textContent:v}))),c=el('input',{type:'text',id:'loc-country',value:locale.country,placeholder:'Such as Malaysia',autocomplete:'off',onchange:()=>setLocale({country:c.value})});l.value=locale.lang;c.setAttribute('list','l-country');
- return el('section',{className:'card stack'},el('div',{className:'fields'},el('div',{},el('label',{className:'ask',htmlFor:'loc-lang',textContent:'Language'}),l),el('div',{},el('label',{className:'ask',htmlFor:'loc-country',textContent:'Country the readers are in'}),c)),el('p',{className:'soft',textContent:'Used for every new article. You can choose another one in the setup of any article. Ask a fluent speaker to read the first few in a new language.'}))}
+ return el('section',{className:'card stack loc'},el('div',{className:'fields'},el('div',{},el('label',{className:'ask',htmlFor:'loc-lang',textContent:'Language'}),l),el('div',{},el('label',{className:'ask',htmlFor:'loc-country',textContent:'Country the readers are in'}),c)),el('p',{className:'soft',textContent:'Used for every new article. You can choose another one in the setup of any article. Ask a fluent speaker to read the first few in a new language.'}))}
 function settingsView(next){ // next: {text, run, kept} when this is the step before a fix
  if(ctl)return say('Stop the current run first.');onward=next;
  const reset=btn('Reset everything to default',()=>{const was=custom;setMeta({},'Everything is back to default.').then(()=>{draw();undo.hidden=false;undo.onclick=()=>setMeta(was,'Your settings are back.').then(()=>{draw();reset.focus()});undo.focus()})}),undo=btn('Undo','' ,'quiet');undo.hidden=true;
@@ -2048,9 +2086,17 @@ function settingsView(next){ // next: {text, run, kept} when this is the step be
   if(m==='Focus keyphrase')kids.push(el('p',{className:'soft',textContent:'This is always your exact keyword, because the SEO checks depend on it.'}));
   const rest=el('div',{className:'fields'},...kids),on=el('input',{type:'checkbox',checked:s.on,onchange:e=>put('on',e.target.checked)});
   const d=el('details',{className:'card set',open},el('summary',{},el('span',{},el('b',{textContent:m}),sub),mark,icon('go')),el('div',{className:'fields'},el('label',{className:'tick'},on,'Include this in the metadata'),rest,el('div',{className:'row'},one)));d.dataset.m=m;fresh.call();return d};
- draw();$('settings').replaceChildren(el('section',{className:'hero stack'},el('h2',{className:'title',textContent:next?'Customise your metadata':'Settings'}),el('p',{className:'soft',textContent:next?`Open a field to change how it is written, or press ${next.text} to use these. Changes are saved for next time too.`:'Open a field to change how it is written. Changes save by themselves and apply to the next article or edit.'}),el('div',{className:'row'},reset,undo)),...(next?[]:[stylePick(),(()=>{const b=btn('',()=>imagesView(null),'pick');b.append(el('span',{},el('b',{textContent:'Image settings'}),el('small',{textContent:['overlay','coverText','labels','style','size'].filter(id=>id!=='coverText'||val1('overlay')==='No overlay').map(id=>`${SHORT[id]}: ${val1(id)}`).join(' · ')})),icon('go'));return b})(),el('section',{className:'card fields',id:'link-set'},el('fieldset',{},el('legend',{textContent:'Internal links'}),el('div',{className:'opts cards'},...[['Add internal links','Links to your own pages where they fit the sentence',false],['No internal links','None at all, not even to the product page',true]].map(([l,h,off])=>el('label',{},el('input',{type:'radio',name:'link-set',value:l,checked:noLinks===off,onchange:()=>setLinks(off)}),el('span',{},el('b',{textContent:l}),el('small',{textContent:h})),el('span',{className:'dot'},icon('ok'))))),el('p',{className:'soft hint',textContent:'Used for every article from now on. When you fix an article, tick Links there to keep the ones it has.'}))),langCard(),el('h2',{textContent:'Metadata'})]),list);
+ draw();$('settings').replaceChildren(el('section',{className:'hero stack'},el('h2',{className:'title',textContent:next?'Customise your metadata':'Settings'}),el('p',{className:'soft',textContent:next?`Open a field to change how it is written, or press ${next.text} to use these. Changes are saved for next time too.`:'Open a field to change how it is written. Changes save by themselves and apply to the next article or edit.'}),el('div',{className:'row'},reset,undo)),...(next?[]:[lookCard(),stylePick(),(()=>{const b=btn('',()=>imagesView(null),'pick');b.append(el('span',{},el('b',{textContent:'Image settings'}),el('small',{textContent:['overlay','coverText','labels','style','size'].filter(id=>id!=='coverText'||val1('overlay')==='No overlay').map(id=>`${SHORT[id]}: ${val1(id)}`).join(' · ')})),icon('go'));return b})(),el('section',{className:'card fields',id:'link-set'},el('fieldset',{},el('legend',{textContent:'Internal links'}),el('div',{className:'opts cards'},...[['Add internal links','Links to your own pages where they fit the sentence',false],['No internal links','None at all, not even to the product page',true]].map(([l,h,off])=>el('label',{},el('input',{type:'radio',name:'link-set',value:l,checked:noLinks===off,onchange:()=>setLinks(off)}),el('span',{},el('b',{textContent:l}),el('small',{textContent:h})),el('span',{className:'dot'},icon('ok'))))),el('p',{className:'soft hint',textContent:'Used for every article from now on. When you fix an article, tick Links there to keep the ones it has.'}))),langCard(),el('h2',{textContent:'Metadata'})]),list);
  screen(next?'metastep':'settings',()=>settingsView(next));view('settings')}
 $('b-set').onclick=openSettings;
+// ---------- light or dark. Auto follows the device, or the viewer where it sets a theme. Kept in this browser for a quick start, and with the saved work
+const LOOKS=['Auto','Light','Dark'],lookNow=()=>document.documentElement.dataset.look||'Auto',night=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>{const c=getComputedStyle(document.documentElement).colorScheme;return c==='dark'||(c!=='light'&&night.matches)};
+const lookSync=()=>{const d=isDark(),b=$('b-look');b.replaceChildren(icon(d?'sun':'moon'),el('span',{textContent:d?'Light mode':'Dark mode'}));b.title=d?'Light mode':'Dark mode';b.setAttribute('aria-label',b.title);for(const r of document.getElementsByName('look'))r.checked=r.value===lookNow()};
+const wear=v=>{const r=document.documentElement;if(v==='Light'||v==='Dark')r.dataset.look=v;else delete r.dataset.look;try{if(r.dataset.look)localStorage.setItem('af-look',v);else localStorage.removeItem('af-look')}catch{}lookSync()};
+const setLook=v=>{wear(v);if(db&&opened)saveMain({look:v}).catch(()=>{})};
+$('b-look').onclick=()=>setLook(isDark()?'Light':'Dark');night.addEventListener('change',lookSync);new MutationObserver(lookSync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});lookSync();
+function lookCard(){return el('section',{className:'card'},el('fieldset',{},el('legend',{textContent:'Light or dark'}),el('div',{className:'opts seg n3'},...LOOKS.map(v=>el('label',{},el('input',{type:'radio',name:'look',value:v,checked:lookNow()===v,onchange:()=>setLook(v)}),el('span',{textContent:v==='Auto'?'Match my device':v}))))))}
 
 // ---------- website spaces. Everything about one website sits under sites/<id>/. What belongs to no website sits at the top
 const siteId=u=>host(u).toLowerCase().replace(/[^a-z0-9-]/g,'_').slice(0,120),dayOf=t=>new Date(t).toLocaleDateString();
@@ -2151,7 +2197,7 @@ async function wipe(x){const p=spaceOf(x);for(const c of ['versions','articles',
 let hot=null;
 async function startUp(){
  $('start').disabled=true;say('Loading your work...');
- try{if(db){const m=await db.doc('app/main').get();if(!m.exists&&m.metadata?.fromCache)throw 0;main1=m.exists?copy(m.data()):{v:1};const l=await db.collection('sites').get();sites=l.docs.map(d=>({id:d.id,url:d.data().url,name:d.data().name,at:d.data().at||0})).sort((a,b)=>b.at-a.at);const want=hot?.site??main1.site;site=sites.find(x=>x.id===want)||null}
+ try{if(db){const m=await db.doc('app/main').get();if(!m.exists&&m.metadata?.fromCache)throw 0;main1=m.exists?copy(m.data()):{v:1};if(LOOKS.includes(main1.look))wear(main1.look);const l=await db.collection('sites').get();sites=l.docs.map(d=>({id:d.id,url:d.data().url,name:d.data().name,at:d.data().at||0})).sort((a,b)=>b.at-a.at);const want=hot?.site??main1.site;site=sites.find(x=>x.id===want)||null}
   await loadSpace()}catch{return stuck()}
  $('start').disabled=false;say('');if(now==='settings')view('form');if(db&&main1.remember===undefined&&!sites.length&&now==='form')welcome();else if(now==='form')view('form')}
 fill();view('form');

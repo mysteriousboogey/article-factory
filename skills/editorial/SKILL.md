@@ -56,7 +56,7 @@ Each user has **one** Editorial, and it holds everything they have saved: websit
 
 | Serve as | File |
 | --- | --- |
-| `index.html`, `app.js`, `purify.min.js`, `motion.min.js`, `selawik-400.woff2`, `selawik-600.woff2` | the same names in `app/` |
+| `index.html`, `app.js`, `purify.min.js`, `motion.min.js`, `schibsted-grotesk-latin.woff2`, `schibsted-grotesk-latin-ext.woff2` | the same names in `app/` |
 | `rules/keywords.md`, `rules/article.md`, `rules/writing.md`, `rules/images.md`, `rules/categories.md`, `rules/languages.md` | the same names in `references/` |
 
 3. **If there is none, create it** from the same files, private, with the title "Editorial" and the icon "pencil". Then write `{"v": 1}` to `app/main` in its database (`db_write`), which marks it as theirs, and do **Bring in older articles** below.

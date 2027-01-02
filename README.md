@@ -256,4 +256,4 @@ Your work is stored inside the Editorial app itself, so deleting that app on cla
 
 ## Third-party code
 
-`app/purify.min.js` is DOMPurify (Apache 2.0 or MPL 2.0) and `app/motion.min.js` is Motion (MIT). Their notices are in the files. `app/selawik-400.woff2` and `app/selawik-600.woff2` are Selawik, Microsoft's open font (SIL Open Font License 1.1, in `app/selawik-LICENSE.txt`).
+`app/purify.min.js` is DOMPurify (Apache 2.0 or MPL 2.0) and `app/motion.min.js` is Motion (MIT). Their notices are in the files. `app/schibsted-grotesk-latin.woff2` and `app/schibsted-grotesk-latin-ext.woff2` are Schibsted Grotesk (SIL Open Font License 1.1, in `app/schibsted-grotesk-LICENSE.txt`).

@@ -12,7 +12,7 @@ If the user asks for only one image, or a redo of one, give only that one. If th
 
 Show these questions together, before making any image. In a full run they were already answered in setup.
 
-1. Clickable: "Where does your cover overlay (logo and title) go?"
+1. Clickable: "Cover overlay (logo and title)?"
    - No overlay
    - Left side
    - Right side

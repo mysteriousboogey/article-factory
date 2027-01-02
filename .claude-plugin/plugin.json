@@ -1,6 +1,6 @@
 {
   "name": "editorial",
   "description": "Researches keywords and writes complete SEO articles with an FAQ, metadata and images, ready to paste into WordPress. Use it for general industry articles, articles that lead readers to a product page, keyword research, fixing an existing article or its metadata, or making article images.",
-  "version": "4.8.0",
+  "version": "4.11.1",
   "license": "MIT"
 }
