@@ -53,10 +53,10 @@ const CHECK='Check your choices',GROUPS=[ // wide: takes the full row. The rest 
  {id:'skip',ask:'What should it include?',parts:true,wide:true,hint:'Everything starts on. Untick what you do not need. Fewer parts finish sooner.',when:is(FULL,OWN)},
  {id:'overlay',ask:'Cover overlay (logo and title)?',o:[['No overlay'],['Left side'],['Right side'],['Bottom']],when:cover},
  {id:'labels',ask:'Text on the inside images?',o:[['No text'],['Short labels'],['Labels and a heading']],when:cover},
- {id:'coverText',ask:'Text on the cover?',o:[['No text'],['Article title'],['Short headline']],when:f=>cover(f)&&(!f.overlay||f.overlay==='No overlay')},
  {id:'style',ask:'Image style?',o:[['Illustration'],['Infographic'],['Simple icons']],when:cover},
  {id:'colours',ask:'Brand colours?',o:[["Use my website's colours"],['Dark background'],['Light background']],when:cover},
- {id:'size',ask:'Image sizes?',o:[['Standard','Cover 393 x 179 px, inside 638 x 410 px'],['Large','Cover 1200 x 630 px, inside 1200 x 800 px']],when:cover},
+ {id:'size',ask:'Image sizes?',o:[['Standard','Cover 393 x 179 px, inside 638 x 410 px'],['Large','Cover 1200 x 630 px, inside 1200 x 800 px']],wide:true,when:cover},
+ {id:'coverText',ask:'Text on the cover?',o:[['No text'],['Article title'],['Short headline']],wide:true,when:f=>cover(f)&&(!f.overlay||f.overlay==='No overlay')},
  {id:'codes',ask:'Brand colour codes',p:'#0F3D2A, #B8F5D0',when:cover},
  {id:'imgNotes',ask:'Anything else for every image',p:'Always use a white background',rows:2,when:cover}]],
 [CHECK,[{id:'notes',ask:'Other numbers or instructions',p:'Type here',rows:3,wide:true,when:f=>!!f.task&&f.task!==DRAFT&&f.task!==GSC}]]];
@@ -256,9 +256,8 @@ const named=t=>t!=='Setup'?t:is(DRAFT,IMAGES)(f)?'Your article':f.task===GSC?'Yo
 const show=()=>{const must=new Set(NEED.map(n=>n[0]).filter(id=>(id!=='website'||!noSite())&&(id!=='mains'||f.task!==DRAFT)));
  for(const x of FIELDS){$('w-'+x.id).hidden=!shown(x);$('t-'+x.id).hidden=must.has(x.id);if(x.hintFor)$('h-'+x.id).hidden=x.hintFor!==f.task}
  for(const[,fs]of GROUPS){let half=null;const rows=[];for(const x of fs.filter(shown)){const w=$('w-'+x.id);w.classList.toggle('wide',!!x.wide);if(half&&!x.wide&&!half.o!==!x.o){$('w-'+half.id).classList.add('wide');half=null}if(x.wide||!half)rows.push(x);if(x.wide){if(half)$('w-'+half.id).classList.add('wide');half=null}else half=half?null:x}if(half)$('w-'+half.id).classList.add('wide');const box=$('w-'+fs[0].id).closest('section').style;
-  // Rows of buttons and big boxes share the height that is left. max stops a short step from being stretched too far
-  box.setProperty('--rows',(fs[0].id==='notes'?'max-content ':'')+rows.map(x=>x.id==='task'||x.rows>5||x.id==='notes'?'minmax(min-content,1fr)':x.o||x.parts?'auto':'max-content').join(' '));
-  box.setProperty('--max',rows.some(x=>x.id==='task'||x.rows&&x.id!=='imgNotes'||x.boxes)?'none':rows.reduce((n,x)=>n+(x.parts?340:x.o?300:120),0)+'px')} // one left alone in its row fills it, and buttons never share a row with a text box
+  // Only the tasks and the big text boxes take the height that is left. Buttons keep one size, whatever is chosen
+  box.setProperty('--rows',(fs[0].id==='notes'?'max-content ':'')+rows.map(x=>x.id==='task'||x.rows>5||x.id==='notes'?'minmax(min-content,1fr)':'max-content').join(' '))} // one left alone in its row fills it, and buttons never share a row with a text box
  if(shown(FIELDS.find(x=>x.boxes))&&kwKey!==kwState())kwDraw();
  const l=steps();if(!l.includes(at))at=l[0];const i=l.indexOf(at),stop=l.findIndex(t=>t!==CHECK&&missing(t).length); // later steps open once the ones before are answered
  for(const s of $('form').querySelectorAll('section')){s.hidden=s.dataset.n!==at;if(s.dataset.n!==GROUPS[0][0])s.querySelector('h2').textContent=named(s.dataset.n)}
