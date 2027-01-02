@@ -269,7 +269,7 @@ const show=()=>{const must=new Set(NEED.map(n=>n[0]).filter(id=>(id!=='website'|
   const first=t===GROUPS[0][0],l=fs.filter(shown).map(x=>[x,...answer(x)]),empty=l.filter(x=>x[1]==='Nothing added').map(([x])=>SHORT[x.id]||x.ask),given=l.filter(x=>x[1]!=='Nothing added');
   return el('div',{className:first?'part half':'part'},el('span',{className:'ic'},icon(first?f.task:t)),el('h3',{textContent:first?f.task:named(t)}),b,
    !first&&given.length?el('dl',{style:`--n:${[0,1,2,3,4,3,3,4][given.length]||4}`},...given.map(([x,v,n])=>el('div',{className:v.length>60||v.includes('\n')?'long':''},el('dt',{textContent:SHORT[x.id]||x.ask}),el('dd',{},v,n?el('small',{textContent:n}):null)))):null,
-   first?el('p',{className:'soft',textContent:fs[0].o.find(o=>o[0]===f.task)?.[1]||''}):empty.length?el('p',{className:'soft',textContent:'Left empty: '+empty.join(', ')}):null)});if(is(FULL,OWN)(f))l.splice(1,0,(()=>{const b=btn(style?'Change':'Add yours',()=>styleView(),'fmt');b.setAttribute('aria-label',(style?'Change':'Add')+' your writing style');return el('div',{className:'part half'},el('span',{className:'ic'},icon(OWN)),el('h3',{textContent:'Writing style'}),b,el('p',{className:'soft',textContent:styleName()}))})());$('review').replaceChildren(...l)}drawSheet()};
+   first?el('p',{className:'soft',textContent:fs[0].o.find(o=>o[0]===f.task)?.[1]||''}):empty.length?el('p',{className:'soft',textContent:'Left empty: '+empty.join(', ')}):null)});if(is(FULL,OWN)(f))l.splice(1,0,(()=>{const b=btn(style?'Change':'Add yours',()=>styleView(),'fmt');b.setAttribute('aria-label',(style?'Change':'Add')+' your writing style');return el('div',{className:'part half'},el('span',{className:'ic'},icon(OWN)),el('h3',{textContent:'Writing style'}),b,el('p',{className:'soft',textContent:styleName()}))})());$('review').replaceChildren(...l)}layout()};
 const fill=()=>{for(const x of FIELDS){if(x.parts)$('parts').replaceChildren(...partsBox());else if(x.boxes)kwRead();else if(x.o)for(const r of document.getElementsByName(x.id))r.checked=r.value===f[x.id];else $(x.id).value=x.pick?val1(x.id):x.id==='country'?country():f[x.id]||''}show()};
 // ---------- keyword boxes: a card for each article, a box for each keyword. Kept in f as mains (several articles) or keyword and more (one)
 let kws=[],kwKey='';const KW_MAX=10,kwCut=v=>v.split(/[,;\n\t،؛，、；]+/).map(clean).filter(Boolean),kwState=()=>`${kwCount()}|${f.task}|${f.count}`,kwCount=()=>ownBatch(f)?+f.articles:1;
@@ -296,8 +296,8 @@ $('form').addEventListener('input',e=>{dirty=true;if(PICS.includes(e.target.name
 const keepRich=(box,put)=>box.addEventListener('paste',e=>{const h=e.clipboardData?.getData('text/html'),t=clean(e.clipboardData?.getData('text/plain')),flatWs=s=>s.replace(/\s+/g,'');if(h&&/<(h\d|a|li|table|p)\b/i.test(h)&&!/^\s*</.test(t))setTimeout(()=>{const v=box.value;if(flatWs(v)===flatWs(t))put(h,v)})});
 keepRich($('article'),(rich,richFor)=>{f={...f,rich,richFor}});
 for(const l of $('w-task').querySelectorAll('label')){const v=l.querySelector('input').value;
- l.addEventListener('click',e=>{if(!e.detail||e.target.tagName==='INPUT'||$('start').disabled)return;setTimeout(()=>{if(now==='form'&&at===GROUPS[0][0]&&f.task===v)next()},calm.matches?0:260)});
- l.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){peek=v;drawSheet()}});l.addEventListener('pointerleave',()=>{if(peek){peek='';drawSheet()}})}
+ l.addEventListener('click',e=>{if(!e.detail||e.target.tagName==='INPUT'||$('start').disabled)return;setTimeout(()=>{if(now==='form'&&at===GROUPS[0][0]&&f.task===v)next()},calm.matches?0:260)})}
+
 // An optional choice can be taken back: clicking it again, or Space on the keyboard, clears it. f still holds the old answer when the click arrives
 const optional=id=>!!FIELDS.find(x=>x.id===id)?.o&&!NEED.some(n=>n[0]===id);
 $('form').addEventListener('click',e=>{const r=e.target,id=r.name;if(r.type!=='radio'||!optional(id)||f[id]!==r.value)return;
@@ -339,29 +339,9 @@ const resumed=async()=>{const w=work.run,j=await write(w.keyword,w.t,w);j.found=
 
 // ---------- progress
 let t0=0,tick,part=''; // part: which article of several
-const paint=()=>{const l=[...$('steps').children],i=l.findIndex(x=>/on|no/.test(x.className));$('count').textContent=[part,i>=0&&l.length>1?`Step ${i+1} of ${l.length}`:''].filter(Boolean).join(' · ');const d=l.filter(x=>x.className==='ok').length,bad=l.some(x=>x.className==='no');$('fillbar').className=bad?'no':'';$('fillbar').firstChild.style.transform=`scaleX(${l.length?(d+(i>=0?.5:0))/l.length:0})`;drawSheet()};
-// ---------- the sheet: a small drawing of what will be made. It follows the choices in setup, then fills in as the run gets there.
-// Only a picture of state kept elsewhere: it reads f and the list of steps, and changes neither. The caption says the same in words.
-let peek='',sheetKey='';const sizeSheet=()=>{const d=$('sheet').querySelector('.desk');d.style.zoom=1;if(innerWidth>=960&&document.body.classList.contains('sheet'))d.style.zoom=Math.min(1.5,($('sheet').clientWidth-88)/270,Math.max(.5,($('sheet').clientHeight-76-$('caption').offsetHeight)/d.offsetHeight))};addEventListener('resize',sizeSheet);
-const bits=[...document.querySelectorAll('#paper [data-k],#snip')];
-const LIVE={cover:/images/i,pic:/images/i,title:/topic|keyword/i,row:/keyword|Search Console|themes|compete/i,meta:/^(Writing|Editing|Checking and|Final)/},BODY=/^(Writing|Editing|Checking and|Final|Checking the facts|Quality|Reading your article)/;
-const stageOf=k=>{const l=[...$('steps').children].filter(x=>(LIVE[k]||BODY).test(x.dataset.n));return!l.length?'done':l.some(x=>x.className==='on'||x.className==='no')?'live':l.every(x=>x.className==='ok')?'done':l.some(x=>x.className)?'live':'wait'};
-function drawSheet(){
- const running=now==='run',on=now==='form'||(running&&$('steps').children.length>1&&!$('result').children.length);document.body.classList.toggle('sheet',on);if(!on)return;
- const x={...f,task:(!running&&at===GROUPS[0][0]&&peek)||f.task},has=p=>!(is(FULL,OWN)(x)&&skipped(p)),page=is(FULL,OWN,DRAFT)(x),kind=!x.task?'blank':is(FIND,GSC)(x)?'list':x.task===IMAGES?'pics':x.task===DRAFT?'fix':'page',many1=is(FULL,OWN)(x),n=many1?+val1('articles')||1:1,marks=page?Math.max(1,+(many1&&val1('count'))||1):0;
- const see={cover:(many1&&has('Images'))||kind==='pics'||kind==='blank',pic:(many1&&has('Images'))||kind==='pics',title:kind!=='list'&&kind!=='pics',intro:page||kind==='blank',text:page||kind==='blank',more:page,faq:page&&has('FAQ'),meta:page&&has('Metadata')&&ms(TITLE).on,go:many1&&x.type===PRODUCT,row:kind==='list'};
- const t=running?work.run?.t?.topic?.title||aim?.keyword||'':kind==='fix'?'':clean(f.keyword||kwFrom()[0]?.[0]),hex=(String(val1('codes')).match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi)||[]).slice(0,2);
- const key=JSON.stringify([kind,see,n,marks,t,hex,noLinks,running&&bits.map(b=>stageOf(b.dataset.k)),...['overlay','coverText','labels','style','colours','size'].map(pic),f.website]);if(key===sheetKey)return;sheetKey=key;
- const glide=!calm.matches&&$('sheet').offsetParent,top=b=>b.getBoundingClientRect().top-$('paper').getBoundingClientRect().top,was=new Map(glide?bits.filter(b=>!b.hidden).map(b=>[b,top(b)]):[]);
- const d=$('sheet').dataset;Object.assign(d,{kind,n,run:running?'yes':'',overlay:pic('overlay'),words:pic('coverText')==='No text'?'':'yes',labels:pic('labels')==='No text'?'':'yes',look:pic('style'),tone:pic('colours').split(' ')[0],size:pic('size'),links:noLinks?'':'yes'});
- hex.forEach((c,i)=>$('sheet').style.setProperty('--c'+(i+1),c));if(!hex.length)for(const c of ['--c1','--c2'])$('sheet').style.removeProperty(c);else if(hex.length<2)$('sheet').style.removeProperty('--c2');
- $('paper').querySelectorAll('.m').forEach((m,i)=>m.classList.toggle('mark',i<marks));
- for(const b of bits){const k=b.dataset.k;b.hidden=!see[k];b.dataset.s=running?stageOf(k):'done'}
- for(const e of document.querySelectorAll('#sheet .t')){e.textContent=short(t,70);e.classList.toggle('bare',!t)}$('snip').querySelector('small').textContent=host(f.website)||'your website';
- const glideBits=was=>{const z=+$('sheet').querySelector('.desk').style.zoom||1;for(const b of bits){if(b.hidden)continue;b.getAnimations().forEach(a=>{if(a.id==='glide')a.cancel()});const from=was.get(b),dy=from===undefined?0:(from-top(b))/z,frames=from===undefined?[{opacity:0,transform:'scale(.95)'},{}]:Math.abs(dy)>1?[{transform:`translateY(${dy}px)`},{}]:null;if(frames)b.animate(frames,{id:'glide',duration:320,easing:'cubic-bezier(.23,1,.32,1)'})}};
- const inside=[many1&&f.count?many(+f.count,'keyword'):'',has('Images')?'a cover and 2 images':'',see.faq?'an FAQ':'',see.meta?'metadata':''].filter(Boolean),listed=inside.length>1?inside.slice(0,-1).join(', ')+' and '+inside[inside.length-1]:inside[0];
- $('caption').textContent=running?'':{blank:'Point at a task to see what you get.',list:x.task===GSC?'What to write next and what to improve, from your own search data.':'A list of keywords, checked against your website.',pics:'A cover and 2 images for your article.',fix:'Your own article, with only the parts you choose changed.'}[kind]||`${many(n,'article')}${listed?`${n>1?', each':''} with ${listed}`:''}.`;sizeSheet();
- if(glide)glideBits(was)}
+const paint=()=>{const l=[...$('steps').children],i=l.findIndex(x=>/on|no/.test(x.className));$('count').textContent=[part,i>=0&&l.length>1?`Step ${i+1} of ${l.length}`:''].filter(Boolean).join(' · ');const d=l.filter(x=>x.className==='ok').length,bad=l.some(x=>x.className==='no');$('fillbar').className=bad?'no':'';$('fillbar').firstChild.style.transform=`scaleX(${l.length?(d+(i>=0?.5:0))/l.length:0})`;layout()};
+// Setup and a run in progress share one roomy layout. Results and the other screens have their own
+const layout=()=>document.body.classList.toggle('work',now==='form'||(now==='run'&&$('steps').children.length>1&&!$('result').children.length));
 const row=name=>{const l=el('li',{},el('span',{className:'n'},icon('ok')),el('div',{},el('span',{textContent:name}),el('small')));l.dataset.n=name;return l};
 const step=(name,text='')=>{markBusy(true);const l=[...$('steps').children],cur=l.find(x=>x.className==='on');if(cur?.dataset.n===name)return note(text);if(cur)cur.className='ok';
  let li=l.find(x=>x.dataset.n===name&&!x.className);if(!li){li=row(name);cur?cur.after(li):$('steps').append(li)}
