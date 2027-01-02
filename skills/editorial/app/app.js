@@ -2093,10 +2093,11 @@ function settingsView(next){ // next: {text, run, kept} when this is the step be
 $('b-set').onclick=openSettings;
 // ---------- light or dark. Auto follows the device, or the viewer where it sets a theme. Kept in this browser for a quick start, and with the saved work
 const LOOKS=['Auto','Light','Dark'],lookNow=()=>document.documentElement.dataset.look||'Auto',night=matchMedia('(prefers-color-scheme: dark)');
-const isDark=()=>{const c=getComputedStyle(document.documentElement).colorScheme;return c==='dark'||(c!=='light'&&night.matches)};
+// The person's own choice first. What the browser reports can be pinned to one theme, and the button would then do nothing
+const isDark=()=>{const l=lookNow();if(l!=='Auto')return l==='Dark';const c=getComputedStyle(document.documentElement).colorScheme;return c==='dark'||(c!=='light'&&night.matches)};
 const lookSync=()=>{const d=isDark(),b=$('b-look');b.replaceChildren(icon(d?'sun':'moon'),el('span',{textContent:d?'Light mode':'Dark mode'}));b.title=d?'Light mode':'Dark mode';b.setAttribute('aria-label',b.title);for(const r of document.getElementsByName('look'))r.checked=r.value===lookNow()};
 // Every colour changes in one go. Left to fade, cards and their words could be caught half way, white on white
-const wear=v=>{const r=document.documentElement;r.classList.add('flip');if(v==='Light'||v==='Dark')r.dataset.look=v;else delete r.dataset.look;for(const e of document.querySelectorAll('body *'))getComputedStyle(e).color;r.classList.remove('flip');try{if(r.dataset.look)localStorage.setItem('af-look',v);else localStorage.removeItem('af-look')}catch{}lookSync()};
+const wear=v=>{const r=document.documentElement;r.classList.add('flip');if(v==='Light'||v==='Dark')r.dataset.look=v;else delete r.dataset.look;if(r.dataset.look)r.style.setProperty('color-scheme',v==='Dark'?'dark':'only light','important');else r.style.removeProperty('color-scheme');for(const e of document.querySelectorAll('body *'))getComputedStyle(e).color;r.classList.remove('flip');try{if(r.dataset.look)localStorage.setItem('af-look',v);else localStorage.removeItem('af-look')}catch{}lookSync()};
 let early=''; // a choice made before the saved work has been read. It wins over the saved one
 const setLook=v=>{wear(v);if(db&&opened)saveMain({look:v}).catch(()=>{});else early=v};
 $('b-look').onclick=()=>setLook(isDark()?'Light':'Dark');night.addEventListener('change',lookSync);new MutationObserver(lookSync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});lookSync();
