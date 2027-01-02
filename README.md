@@ -188,6 +188,8 @@ Press **Settings** in the app to change how each field is written: length, websi
 
 Tables are copied at full width, because many WordPress themes shrink them. If your theme or editor removes that, set the table to full width in WordPress.
 
+**Light or dark** sets the colours of the app, or matches your device. The button at the top switches between the two.
+
 Changes save by themselves and carry over to the next run. Reset one field, or press **Reset everything to default**.
 
 ## Please check before publishing

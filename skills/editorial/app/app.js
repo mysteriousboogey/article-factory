@@ -78,7 +78,9 @@ const icon=n=>{const t=document.createElement('template');t.innerHTML=svg(n);ret
 const ibtn=(n,text,onclick,c)=>{const b=btn(text,onclick,c);b.prepend(icon(n));return b};
 const chip=(t,n,c=n==='warn'?n:'')=>el('span',{className:'chip '+c},n?icon(n):null,t);
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const EASE=[.23,1,.32,1],move=(e,to,o)=>{if(!calm.matches&&window.Motion)try{Motion.animate(e,to,{duration:.26,ease:EASE,...o})}catch{}};
+const EASE=[.23,1,.32,1],move=(e,to,o)=>{if(!calm.matches&&window.Motion)try{Motion.animate(e,to,{duration:.26,ease:EASE,...o});if(!o?.repeat)setTimeout(unstick,1500,e)}catch{}};
+// A page in the background does not play animations, so whatever has not begun by then is shown as finished
+const unstick=e=>{for(const x of e instanceof Element?[e]:e)for(const a of x.getAnimations?.()||[])if(!a.currentTime)try{a.finish()}catch{}};
 // The gaps shrink and stop growing after the fifth item, so a long list never keeps anyone waiting
 const GAPS=[0,.04,.07,.09,.1],enter=list=>{list=[...list].flatMap(e=>e.matches('.box')?[...e.children].slice(1):e.matches('.hero')?[]:[e]).filter(e=>e.offsetParent);if(list.length)move(list,{opacity:[0,1],transform:['translateY(8px)','none']},{delay:i=>GAPS[Math.min(i,4)]})};
 // ---------- metadata settings
@@ -2093,8 +2095,10 @@ $('b-set').onclick=openSettings;
 const LOOKS=['Auto','Light','Dark'],lookNow=()=>document.documentElement.dataset.look||'Auto',night=matchMedia('(prefers-color-scheme: dark)');
 const isDark=()=>{const c=getComputedStyle(document.documentElement).colorScheme;return c==='dark'||(c!=='light'&&night.matches)};
 const lookSync=()=>{const d=isDark(),b=$('b-look');b.replaceChildren(icon(d?'sun':'moon'),el('span',{textContent:d?'Light mode':'Dark mode'}));b.title=d?'Light mode':'Dark mode';b.setAttribute('aria-label',b.title);for(const r of document.getElementsByName('look'))r.checked=r.value===lookNow()};
-const wear=v=>{const r=document.documentElement;if(v==='Light'||v==='Dark')r.dataset.look=v;else delete r.dataset.look;try{if(r.dataset.look)localStorage.setItem('af-look',v);else localStorage.removeItem('af-look')}catch{}lookSync()};
-const setLook=v=>{wear(v);if(db&&opened)saveMain({look:v}).catch(()=>{})};
+// Every colour changes in one go. Left to fade, cards and their words could be caught half way, white on white
+const wear=v=>{const r=document.documentElement;r.classList.add('flip');if(v==='Light'||v==='Dark')r.dataset.look=v;else delete r.dataset.look;for(const e of document.querySelectorAll('body *'))getComputedStyle(e).color;r.classList.remove('flip');try{if(r.dataset.look)localStorage.setItem('af-look',v);else localStorage.removeItem('af-look')}catch{}lookSync()};
+let early=''; // a choice made before the saved work has been read. It wins over the saved one
+const setLook=v=>{wear(v);if(db&&opened)saveMain({look:v}).catch(()=>{});else early=v};
 $('b-look').onclick=()=>setLook(isDark()?'Light':'Dark');night.addEventListener('change',lookSync);new MutationObserver(lookSync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});lookSync();
 function lookCard(){return el('section',{className:'card'},el('fieldset',{},el('legend',{textContent:'Light or dark'}),el('div',{className:'opts seg n3'},...LOOKS.map(v=>el('label',{},el('input',{type:'radio',name:'look',value:v,checked:lookNow()===v,onchange:()=>setLook(v)}),el('span',{textContent:v==='Auto'?'Match my device':v}))))))}
 
@@ -2109,7 +2113,7 @@ const use=s=>{if(s?.locale&&!localeTouched)locale=trimLocale(s.locale);done=[...
 function clearSpace(){clearTimeout(workTimer);clearTimeout(picTimer);opened=false;done=[];custom={};touched=false;style=null;styleTouched=false;pics={};picsTouched=false;noLinks=false;linksTouched=false;locale={lang:ENGLISH,country:''};localeTouched=false;refs=[{}];toCheck=null;work={};dirty=false;job=null;aim=null;siteName='';onward=null;strays=[];pages1=[];pageMap=new Map();scan1=null;snaps=[];picked=null;against='';intents.clear();siteSeen.clear();trail.length=0;lib={q:'',folder:'',label:''};shelf=[];folders=[];at=GROUPS[0][0];editing=false;f={...DEFAULTS};for(const id of ['result','past','settings'])$(id).replaceChildren()}
 async function loadSpace(){
  if(db){const s=await db.doc(inSpace('app/settings')).get();if(!s.exists&&s.metadata?.fromCache)throw{code:'offline'};if(s.exists)use(s.data())}else try{use(JSON.parse(localStorage.getItem('af')))}catch{}
- await loadWork();if(!f.lang)f={...f,...locale};if(site&&(!f.website||!related(host(f.website),site.name)))f.website=site.url;opened=true;fill();
+ await loadWork();if(!f.lang)f={...f,...locale};if(site&&(!f.website||!related(host(f.website),site.name)))f.website=site.url;opened=true;if(early&&db){const look=early;early='';saveMain({look}).catch(()=>{})}fill();
  {const n=site?site.name:'Websites';$('b-site').lastChild.textContent=n;$('b-site').title=site?'Change website':'';$('b-site').setAttribute('aria-label',site?`${n}. Change website`:n)}$('b-site').hidden=!db||now==='run';
  await loadPages();strays=site?await findStrays():[];$('b-past').hidden=!db}
 // Closes this space and opens another. form: setup answers to take along
@@ -2197,7 +2201,7 @@ async function wipe(x){const p=spaceOf(x);for(const c of ['versions','articles',
 let hot=null;
 async function startUp(){
  $('start').disabled=true;say('Loading your work...');
- try{if(db){const m=await db.doc('app/main').get();if(!m.exists&&m.metadata?.fromCache)throw 0;main1=m.exists?copy(m.data()):{v:1};if(LOOKS.includes(main1.look))wear(main1.look);const l=await db.collection('sites').get();sites=l.docs.map(d=>({id:d.id,url:d.data().url,name:d.data().name,at:d.data().at||0})).sort((a,b)=>b.at-a.at);const want=hot?.site??main1.site;site=sites.find(x=>x.id===want)||null}
+ try{if(db){const m=await db.doc('app/main').get();if(!m.exists&&m.metadata?.fromCache)throw 0;main1=m.exists?copy(m.data()):{v:1};if(!early&&LOOKS.includes(main1.look))wear(main1.look);const l=await db.collection('sites').get();sites=l.docs.map(d=>({id:d.id,url:d.data().url,name:d.data().name,at:d.data().at||0})).sort((a,b)=>b.at-a.at);const want=hot?.site??main1.site;site=sites.find(x=>x.id===want)||null}
   await loadSpace()}catch{return stuck()}
  $('start').disabled=false;say('');if(now==='settings')view('form');if(db&&main1.remember===undefined&&!sites.length&&now==='form')welcome();else if(now==='form')view('form')}
 fill();view('form');
